@@ -1,0 +1,77 @@
+# DentalFlow AI
+
+DentalFlow AI is a synthetic dental operations demo. Milestone 01 provides a Nuxt 3 and Vue
+foundation, strict TypeScript, a local Supabase stack and test tooling. Use fictional data only.
+
+## Local setup from a fresh clone
+
+1. Install Node.js 22 (22.13 or newer within that release line) or Node.js 24, npm, Git,
+   Docker Desktop in Linux container mode, and VS Code. Node.js 24 is the verified runtime.
+   Launch Docker Desktop and wait until `docker version` reports a server.
+2. From the repository root, install the locked dependencies, then start the local Supabase project.
+
+   ```sh
+   npm ci
+   npx supabase start
+   npx supabase status
+   ```
+
+   Initial setup can take several minutes while Docker pulls the images. The project configuration
+   is already committed. Run these commands against the local Docker stack and keep it running
+   while developing and testing.
+
+3. Copy `.env.example` to `.env` and set `SUPABASE_URL` and `SUPABASE_KEY` to the local **Project
+   URL** and **Publishable** key shown by `npx supabase status`. A legacy local anon key is also
+   accepted. Leave the AI provider keys and AWS function blank, and keep `AI_MOCK_MODE=true`.
+   Local development uses no paid credentials. If the CLI outputs JSON, the public fields are
+   `API_URL` and `PUBLISHABLE_KEY`. Share only the public URL or redacted output when recording
+   verification evidence.
+
+   ```powershell
+   Copy-Item .env.example .env
+   ```
+
+   On macOS or Linux, run `cp .env.example .env`. The installed Nuxt module also accepts
+   `NUXT_PUBLIC_SUPABASE_URL` and `NUXT_PUBLIC_SUPABASE_KEY`. Use those names when injecting settings
+   into a built server. Keep privileged keys out of these public settings. Never commit `.env`.
+
+4. Run `npm run dev` and open <http://localhost:3000>. The page displays the product name and the
+   fictional-data notice. The Supabase status output shows the local Studio URL.
+
+On Windows PowerShell, use `npm.cmd` and `npx.cmd` in place of `npm` and `npx` if PowerShell blocks
+their `.ps1` shims. To free the project ports after development, run `npx supabase stop`.
+
+## Verification
+
+```sh
+npm run format:check
+npm run lint
+npm run typecheck
+npm run test
+npm run build
+npx playwright install chromium
+npm run test:e2e
+```
+
+Stop any manually started Nuxt server before running the Playwright smoke test. Playwright starts
+its own instance on port 3000. The unit tests exercise runtime configuration validation without
+external services. Use `npm run format` to format supported files.
+
+## Runtime settings
+
+The Nuxt app uses a public Supabase URL and publishable key. Provider secrets and AWS settings live
+in server-only Nuxt runtime configuration. The default mock mode allows startup without AI keys.
+Milestone 01 makes no AI, Lambda or email calls. Worker secrets are configured separately when
+Supabase Edge Functions are added. See the implementation tracker for evidence and current limits.
+
+| Setting                                             | Purpose                                                                                                     |
+| --------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `SUPABASE_URL`, `SUPABASE_KEY`                      | Local API URL and publishable key. The `NUXT_PUBLIC_` names described above take precedence.                |
+| `AI_MOCK_MODE`                                      | Defaults to `true`. `NUXT_AI_MOCK_MODE` is the runtime override. Disabling mock mode requires both AI keys. |
+| `OPENAI_EMBEDDING_MODEL`                            | Defaults to `text-embedding-3-small`. `NUXT_OPENAI_EMBEDDING_MODEL` is the runtime override.                |
+| `NUXT_OPENAI_API_KEY`, `NUXT_ANTHROPIC_API_KEY`     | Private settings for later AI integrations.                                                                 |
+| `NUXT_AWS_REGION`, `NUXT_AWS_NOTIFICATION_FUNCTION` | Private settings for the later notification integration. The default region is `us-east-1`.                 |
+
+[Nuxt Supabase configuration](https://supabase.nuxtjs.org/getting-started/introduction) ·
+[Supabase CLI](https://supabase.com/docs/guides/local-development/cli/getting-started) ·
+[Implementation status](docs/implementation-status.md)

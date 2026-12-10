@@ -1,0 +1,52 @@
+{
+  "name": "dentalflow-ai",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "nuxt build",
+    "dev": "nuxt dev --host 127.0.0.1",
+    "preview": "nuxt preview",
+    "postinstall": "nuxt prepare",
+    "lint": "eslint . --max-warnings=0",
+    "typecheck": "nuxt typecheck",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.20.0",
+    "@aws-sdk/client-lambda": "3.1189.0",
+    "@nuxt/ui": "3.3.7",
+    "@nuxtjs/supabase": "2.1.0",
+    "@supabase/supabase-js": "2.120.0",
+    "date-fns": "4.4.0",
+    "nuxt": "3.21.11",
+    "openai": "7.72.0",
+    "tailwindcss": "4.3.5",
+    "vue": "3.5.47",
+    "vue-router": "4.6.5",
+    "zod": "4.6.7"
+  },
+  "engines": {
+    "node": "^22.13.0 || ^24.0.0"
+  },
+  "devDependencies": {
+    "@faker-js/faker": "10.6.0",
+    "@nuxt/eslint": "1.17.0",
+    "@playwright/test": "1.66.0",
+    "@types/node": "22.20.8",
+    "eslint": "10.16.0",
+    "prettier": "3.10.2",
+    "supabase": "3.6.0",
+    "typescript": "5.9.3",
+    "vitest": "5.1.2",
+    "vue-tsc": "3.4.1"
+  },
+  "overrides": {
+    "@mapbox/node-pre-gyp": {
+      "tar": "8.1.7"
+    },
+    "readdir-glob": {}
+  }
+}

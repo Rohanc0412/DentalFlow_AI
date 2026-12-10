@@ -1,0 +1,17 @@
+.nuxt/
+.output/
+.data/
+.nitro/
+.cache/
+dist/
+coverage/
+playwright-report/
+test-results/
+supabase/.branches/
+supabase/.temp/
+types/database.types.ts
+package-lock.json
+
+# Preserve the supplied specification and the milestone evidence tables.
+docs/CODING_STANDARDS.md
+docs/implementation-status.md
