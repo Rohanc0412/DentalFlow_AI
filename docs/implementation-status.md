@@ -1,29 +1,29 @@
 # DentalFlow AI implementation status
 
-**Planning baseline, 2026-12-10.** All 15 milestones are awaiting implementation. Milestone 01
-awaits user approval. Every later milestone requires verification of its immediate predecessor and
-approval to start. The PDFs and [shared coding standards](CODING_STANDARDS.md) define the full
-requirements. The summaries below track the dependencies and verification gates.
+**Updated 2026-12-10.** Milestone 01 is complete and verified. Milestone 02 awaits user approval.
+Milestones 02–15 require verification of their immediate predecessor and approval to start. The
+PDFs and [shared coding standards](CODING_STANDARDS.md) define the full requirements. The records
+below track dependencies, verification and evidence.
 
 ## Repository and documentation review
 
-- Git reports an unborn `main` branch with zero configured remotes. The initial workspace
+- The initial Git repository had an unborn `main` branch and zero configured remotes. The workspace
   contained the specification PDFs, the coding standards and empty `AGENTS.md` and `CLAUDE.md`
-  files. There is no package manifest, lockfile, application scaffold, Supabase project or test
-  suite.
+  files. The package manifest, lockfile, application scaffold, Supabase project and tests were added
+  in Milestone 01 on `milestone-01/foundation`.
 - Reviewed all 64 pages across 15 PDFs using a local text extractor. The two standardized addendum
   pages were checked across all PDFs and match one another by section.
 - This preparation added project instructions in [AGENTS.md](../AGENTS.md), a Claude Code import
   and instructions in [CLAUDE.md](../CLAUDE.md), and this tracker.
-- A read-only tool preflight ran for V01.01. Application, database, browser, CI, benchmark and
-  live-service checks have not run.
+- The Milestone 01 record below contains the current local verification evidence. CI, benchmarking
+  and approved live-service verification belong to later milestones.
 
 ## Dependencies and specification questions
 
 | Milestones | Finding and planning interpretation |
 | --- | --- |
-| 01 | The workstation reports Node.js `v24.18.0`, npm `11.16.0` via `npm.cmd`, and Git `2.55.0.windows.1`. Validate Node against the selected Nuxt 3 packages under the PDF's compatible-runtime allowance. Docker CLI `29.6.2` is installed. `docker version` exited 1 because the Docker Desktop Linux engine endpoint was unavailable. Restore the local engine for V01.01 and local Supabase verification. |
-| 01, 07–09 | The foundation PDF gives an illustrative environment contract. Verify exact Nuxt module variable names against the selected locked versions and document separate worker secret configuration. Local development and CI use mocks. Live verification needs explicit authorization and credentials through the designated secret stores. |
+| 01 | Node.js `v24.18.0`, npm `11.16.0`, Git `2.55.0.windows.1` and Docker `29.6.2` were verified on Windows. The initial Docker preflight failed while Docker Desktop was closed. It passed after the Linux engine started. |
+| 01, 07–09 | The locked Supabase module accepts the original `SUPABASE_URL`/`SUPABASE_KEY` environment names and Nuxt's `NUXT_PUBLIC_SUPABASE_URL`/`NUXT_PUBLIC_SUPABASE_KEY`. The README documents the private Nuxt runtime settings and the separate worker secret store. Live verification needs explicit authorization. |
 | 02–03 | The schema comes before fully implemented tenant policies. Keep newly created tables unavailable to public and ordinary client roles until intended policies and grants are in place. Verify this in V02.06. |
 | 02, 08 | The early data model lists a knowledge embedding field. M08 specifies enabling pgvector and using `vector(1536)` for the default model. The PDFs leave the M02 field representation and migration transition unspecified. Resolve the schema boundary while preserving both milestones' checks. |
 | 02, 04, 09 | M04 requires transactional notification rows and stale reminder invalidation before M09 ships the dispatcher. M02 provides the base job table. M04 needs the booking-side contract. M09 adds scheduled dispatch, retry and SES behavior. |
@@ -47,9 +47,8 @@ proceeding.
 
 ### Shared quality checks for all 15 milestones
 
-Each row applies to every milestone and is **BLOCKED** pending its approved implementation. The
-repository inventory above is planning evidence. The shared standards govern the eventual full
-quality review, including all untracked changes and milestone-specific checks.
+Each row applies to every milestone. The table gives the default for milestones awaiting
+implementation. The Milestone 01 record gives its current results for these same six checks.
 
 | ID | Required verification | Baseline |
 | --- | --- | --- |
@@ -66,33 +65,73 @@ quality review, including all untracked changes and milestone-specific checks.
 
 [Milestone 01 specification](milestones/01_foundation_and_local_setup.pdf)
 
-**State** · Implementation approved and in progress  
-**Dependencies** · Existing Git repository, local toolchain and user approval  
+**State** · Complete. All 13 required checks passed.
+
+**Dependencies** · Existing Git repository, local toolchain and user approval.
+
 **Completion criteria** · Scaffold Nuxt 3 with compatible locked dependencies, strict TypeScript, environment validation, local mocks, formatting, lint, unit and E2E scripts. Start local Supabase and document a clean setup with a real smoke test and a tracked lockfile.
 
 #### Implementation checklist
 
-1. [ ] Read the project sources, inspect Git and the workspace, verify Node/npm/Git/Docker and
+1. [x] Read the project sources, inspect Git and the workspace, verify Node/npm/Git/Docker and
    VS Code, and establish an initial commit and milestone feature branch.
-2. [ ] Scaffold the official Nuxt 3 starter in the existing repository and preserve project docs.
-3. [ ] Install and lock the compatible Nuxt/Vue, Supabase, Zod, provider SDK, date, Nuxt UI and
+2. [x] Scaffold the official Nuxt 3 starter in the existing repository and preserve project docs.
+3. [x] Install and lock the compatible Nuxt/Vue, Supabase, Zod, provider SDK, date, Nuxt UI and
    Tailwind packages, plus TypeScript, ESLint, Prettier, Vitest, Playwright, Supabase CLI and Faker.
-4. [ ] Establish strict TypeScript, lint and format rules, environment and artifact ignore rules,
+4. [x] Establish strict TypeScript, lint and format rules, environment and artifact ignore rules,
    npm scripts, private runtime config, validated environment values and default mock behavior.
-5. [ ] Initialize the local Supabase project, start it with Docker and check DB, Auth and Studio.
-6. [ ] Add meaningful unit and browser smoke tests and document setup from a fresh clone.
-7. [ ] Run V01.01–V01.07 and Q.01–Q.06, fix failures, repeat the completion gate and record
+5. [x] Initialize the local Supabase project, start it with Docker and check DB, Auth and Studio.
+6. [x] Add meaningful unit and browser smoke tests and document setup from a fresh clone.
+7. [x] Run V01.01–V01.07 and Q.01–Q.06, fix failures, repeat the completion gate and record
    commands, observed outcomes, supporting evidence and any remaining blockers.
 
-| ID | Check and expected outcome | Baseline |
-| --- | --- | --- |
-| V01.01 | Tool versions succeed and Docker server responds. | FAIL · Docker server unavailable in preflight |
-| V01.02 | `npm ls nuxt` reports major version 3. | BLOCKED |
-| V01.03 | `npx supabase start` and `npx supabase status` show local DB, Auth and Studio. | BLOCKED |
-| V01.04 | `npm ci`, lint, typecheck, test and build succeed with a real smoke test. | BLOCKED |
-| V01.05 | `npm run dev` renders `http://localhost:3000` without console or server errors. | BLOCKED |
-| V01.06 | Check `.env` is ignored, `.env.example` and `package-lock.json` are tracked, and the diff contains no secrets or generated artifacts. | BLOCKED |
-| V01.07 | Repeat README setup in a fresh clone with local Supabase and mocks, without paid credentials. | BLOCKED |
+#### Verification on 2026-12-10
+
+Windows commands used `npm.cmd` and `npx.cmd`. `--no-install` kept npx on the locked CLI.
+
+| ID | Command or procedure | Expected result | Actual result and supporting evidence | Status |
+| --- | --- | --- | --- | --- |
+| V01.01 | `node -v`, `npm -v`, `git --version`, `docker version`, and `code --version`. | Tools report versions and the Docker server responds. | Node `v24.18.0`, npm `11.16.0`, Git `2.55.0.windows.1`, VS Code `1.150.0`, Docker client and Linux server `29.6.2`. Docker Desktop was initially closed. After starting it, `docker version` showed `Server: Docker Desktop 4.83.0`. | PASS |
+| V01.02 | `npm ls nuxt`. | The installed Nuxt major version is 3. | Exit 0. `nuxt@3.21.11` at the root and deduplicated for the Nuxt builder and Nitro server. | PASS |
+| V01.03 | `npx supabase init`, `npx supabase start`, `npx supabase status`, `pg_isready` in the Postgres container, and HTTP checks for Auth health and Studio. | Local Postgres, Auth, and Studio are available without modifying hosted services. | `start` and `status` exited 0. Postgres reported `accepting connections`. The Auth health endpoint at `127.0.0.1:54321` and Studio at `127.0.0.1:54323` returned HTTP 200. Status had no linked hosted project. | PASS |
+| V01.04 | `npm ci`, `npm run lint`, `npm run typecheck`, `npm run test`, and `npm run build`. | Exit 0 for each command, with a nonempty smoke suite and a successful production build. | All five commands exited 0. The install added 1,001 packages and ran `nuxt prepare`. Vitest reported one file and 10 passing tests. Nitro reported `Build complete!` and produced `.output/server/index.mjs`. The build issued a size warning for a 605.29 kB minified client chunk. | PASS |
+| V01.05 | `npm run test:e2e` started `npm run dev` and opened `http://localhost:3000` in Chromium. Repeated without the shell's conflicting `NO_COLOR` setting. | The page renders without browser console or server errors. | Exit 0 with `1 passed (20.1s)` on the clean repeat. The test asserted HTTP 200, the heading, the fictional-data notice, no browser console errors or server 5xx responses, and the absence of private config names in the HTML. The clean run's dev output contained no server errors. | PASS |
+| V01.06 | `git check-ignore .env`, `git ls-files -- .env.example package-lock.json`, Git diff review and a redacted scan of tracked files and public build assets. | `.env` is ignored. Only the template is tracked alongside a committed lockfile, with no credentials or generated build/test output in Git. | Git returned `.env`, `.env.example`, and `package-lock.json` from the relevant commands. `git diff --check` was clean. Exact current local credential values matched zero tracked files. A separate scan of eight public build assets found zero private local values. No generated or local environment artifacts were tracked. | PASS |
+| V01.07 | Use `git clone --no-local --branch milestone-01/foundation` into a clean temporary folder. Follow the README with `npm ci`, `npx supabase start`, `npx supabase status`, a fresh `.env` copied from the template, format, lint, typecheck, unit and build commands, `npx playwright install chromium` and `npm run test:e2e`. | The app starts with local Supabase and mocks, without paid credentials, from a clean checkout. | Clone `6884908` initially had no `.env` or `node_modules`. Install, Supabase checks and all npm commands exited 0. Postgres accepted connections and Auth and Studio returned HTTP 200. Only local Supabase settings were filled in. Vitest reported 10 passed and Chromium reported `1 passed (17.0s)`. Git stayed clean. | PASS |
+
+| ID | Command or procedure | Expected result | Actual result and supporting evidence | Status |
+| --- | --- | --- | --- | --- |
+| Q.01 | `npm run format:check`. | Exit 0 with no formatting violations in supported files. | Exit 0. Prettier reported `All matched files use Prettier code style!` after formatting the README and Supabase JSONC. The supplied coding specification and this evidence tracker are excluded to preserve their source formatting and tables. | PASS |
+| Q.02 | `npm run lint` and `npm run typecheck`. | Exit 0 with no lint errors or warnings, no type errors, and justified types. | Both exited 0. ESLint used `--max-warnings=0`. Nuxt reported no type errors. The implementation uses strict TypeScript without lint disables or unsafe casts. | PASS |
+| Q.03 | `git status --short`, `git diff --stat`, `git diff --cached --stat`, and a manual check of names and placement. | All changes follow project naming and framework conventions. | Reviewed the 25 added files from the staged stat. Verified `pages/index.vue`, the runtime config schema and Nitro plugin, unit and E2E paths, and separate local Supabase configuration. | PASS |
+| Q.04 | Review the full source diff, generated CLI config, lockfile changes, and checked-in file inventory. Run `git diff --check`. | Maintainable, scoped code with no dead or duplicated feature logic, temporary debug output, or unrelated changes. | Diff check exited 0. Reviewed the public configuration guard, server-only runtime settings, tests, and bootstrap files. The tar override under `@mapbox/node-pre-gyp` selects `8.1.7` and its `create` and `extract` exports were checked. | PASS |
+| Q.05 | `npm run test`, `npm run build`, and milestone-specific checks. Repeat lint, typecheck, unit and build in the clean clone. | Required regression and milestone verification succeeds without hidden skips. | Unit tests and build ran successfully in both checkouts. Each checkout reported 10 unit tests and one Chromium smoke test passing, with no skipped tests. All V01 checks passed. | PASS |
+| Q.06 | Compare `AGENTS.md`, `CLAUDE.md`, README, the implementation tracker, and the Milestone 01 PDF check IDs. | Instructions, setup and recorded evidence agree. | Shared instructions and the Claude Code import agree. The README paths and environment names match the configuration and clean-clone procedure. This tracker records the executed procedure, expected and actual result, evidence and status for all seven V01 and six quality checks. | PASS |
+
+#### Changes and decisions
+
+- Initial project specification commit `3fad816` and foundation commit `6884908` on
+  `milestone-01/foundation`. The foundation added the Nuxt shell and index page, Tailwind styles,
+  private runtime configuration validation, Supabase CLI config, formatting and ignore rules,
+  the npm manifest and lockfile, and Vitest and Playwright tests. See [README](../README.md) for setup.
+- Locked Nuxt `3.21.11`, Vue `3.5.47`, Vue Router `4.6.5`, Nuxt UI `3.3.7`, Tailwind `4.3.5`,
+  Supabase CLI `3.6.0`, Supabase Nuxt module `2.1.0`, TypeScript `5.9.3`, ESLint `10.16.0`,
+  Prettier `3.10.2`, Vitest `5.1.2`, Playwright `1.66.0`, and the requested Supabase client,
+  Zod, provider SDKs, Lambda SDK, date utilities and Faker. See [package.json](../package.json).
+- The app binds to loopback for development. Mock mode defaults to on. The foundation calls no AI,
+  Lambda or email services. Supabase initializes the local stack with seeding and optional log
+  aggregation disabled. App tables and seed records belong to Milestone 02.
+- `npm audit` reported 15 moderate advisories and zero high or critical findings for the final
+  dependency tree. Vue and the scoped tar dependency were updated to address high findings.
+  Remaining recommendations include upgrades that require Nuxt 4. The locked app preserves the
+  required Nuxt 3 stack.
+- One non-interactive Supabase status capture printed the built-in local development credentials
+  in command output. The disposable stack was stopped and replaced. The CLI reused its built-in
+  local defaults. Subsequent verification prints only selected redacted status fields. The
+  credential and build scans in V01.06 found no private values in tracked files or public assets.
+- The local stack was stopped after the clean-clone verification. To reopen the demo, start
+  Docker Desktop if needed, then run `npx.cmd supabase start` and `npm.cmd run dev` from this
+  workspace and open `http://localhost:3000`. The ignored `.env` is already configured locally.
 
 ### 02 · Database migrations and data model
 
