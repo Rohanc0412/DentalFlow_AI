@@ -13,7 +13,7 @@ import {
 } from '~/shared/appointment.schema'
 import { clinicDate } from '~/shared/clinic-time'
 
-const props = defineProps<{ clinic: ClinicMembership }>()
+const props = defineProps<{ clinic: ClinicMembership; intakeOverview?: boolean }>()
 const staff = props.clinic.role !== 'patient'
 const clinicQuery = { clinicId: props.clinic.clinicId }
 const view = ref<'upcoming' | 'history'>('upcoming')
@@ -101,7 +101,9 @@ async function updateStatus(visit: Appointment, next: AppointmentStatus) {
     <div class="mx-auto max-w-5xl space-y-5">
       <SchedulingHeader
         :clinic="clinic"
-        :title="staff ? 'Clinic appointments' : 'My appointments'"
+        :title="
+          staff ? 'Clinic appointments' : intakeOverview ? 'My patient intake' : 'My appointments'
+        "
       />
       <div class="flex flex-wrap gap-2">
         <template v-if="staff">
@@ -279,7 +281,9 @@ async function updateStatus(visit: Appointment, next: AppointmentStatus) {
             @reschedule="beginReschedule(visit)"
             @cancel="cancel(visit)"
             @status="updateStatus(visit, $event)"
-          />
+          >
+            <AppointmentIntakeLink v-if="!staff" :appointment="visit" :clinic="clinic" />
+          </AppointmentCard>
         </div>
       </section>
       <div v-if="page > 1 || listing.data.value?.hasNextPage" class="flex items-center gap-3">

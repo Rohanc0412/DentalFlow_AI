@@ -11,6 +11,8 @@ matrix, and verification procedures.
 Milestone 04 adds patient booking, a clinic schedule, provider availability, and live appointment
 updates. See the [appointment scheduling guide](docs/appointments.md) for setup, API contracts,
 and browser and Studio checks.
+Milestone 05 adds digital patient intake drafts, versioned submissions and a clinic review queue.
+See the [intake guide](docs/intake.md) for the API, lifecycle and local verification walkthrough.
 
 ## Local setup from a fresh clone
 
@@ -27,7 +29,8 @@ and browser and Studio checks.
 
    Initial setup can take several minutes while Docker pulls the images. The project configuration
    is already committed. Run these commands against the local Docker stack and keep it running
-   while developing and testing.
+   while developing and testing. For an existing local stack, preview pending migrations with
+   `npx supabase db push --local --dry-run`, then apply them with `npx supabase db push --local`.
 
 3. Copy `.env.example` to `.env` and set `SUPABASE_URL` and `SUPABASE_KEY` to the local **Project
    URL** and **Publishable** key shown by `npx supabase status`. A legacy local anon key is also
@@ -60,11 +63,15 @@ npm run test
 npm run build
 npx playwright install chromium
 npm run test:e2e
+npx supabase test db
 ```
 
 Stop any manually started Nuxt server before running the Playwright smoke test. Playwright starts
 its own instance on port 3000. The unit tests exercise runtime configuration validation without
 external services. Use `npm run format` to format supported files.
+
+To verify that the built app starts, run `npm run preview -- --port 3107` after the build and open
+<http://127.0.0.1:3107>. The preview uses the local Supabase settings from `.env`.
 
 ## Runtime settings
 

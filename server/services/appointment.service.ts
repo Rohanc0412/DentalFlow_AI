@@ -60,6 +60,7 @@ async function appointmentLabels(client: ClinicClient, clinicId: string) {
 export async function listAppointments(
   client: ClinicClient,
   input: AppointmentQuery,
+  includeIntake: boolean,
 ): Promise<AppointmentList> {
   const timezone = await clinicTimezone(client, input.clinicId)
   const offset = (input.page - 1) * APPOINTMENT_PAGE_SIZE
@@ -91,11 +92,34 @@ export async function listAppointments(
   if (error) schedulingError(error)
   if (!data.length) return { appointments: [], timezone, hasNextPage: false }
 
-  const { providers, serviceNames } = await appointmentLabels(client, input.clinicId)
+  const rows = data.slice(0, APPOINTMENT_PAGE_SIZE)
+  const [labels, intakes] = await Promise.all([
+    appointmentLabels(client, input.clinicId),
+    includeIntake
+      ? client
+          .from('latest_intake_forms')
+          .select('id, appointment_id, status')
+          .eq('clinic_id', input.clinicId)
+          .in(
+            'appointment_id',
+            rows.map((row) => row.id),
+          )
+          .abortSignal(AbortSignal.timeout(8_000))
+      : null,
+  ])
+  if (intakes?.error) schedulingError(intakes.error)
+  const byAppointment = new Map(
+    intakes?.data.flatMap((form) =>
+      form.appointment_id && form.id && form.status
+        ? [[form.appointment_id, { id: form.id, status: form.status }] as const]
+        : [],
+    ),
+  )
   return {
-    appointments: data
-      .slice(0, APPOINTMENT_PAGE_SIZE)
-      .map((row) => toAppointment(row, providers, serviceNames)),
+    appointments: rows.map((row) => ({
+      ...toAppointment(row, labels.providers, labels.serviceNames),
+      intake: byAppointment.get(row.id),
+    })),
     timezone,
     hasNextPage: data.length > APPOINTMENT_PAGE_SIZE,
   }

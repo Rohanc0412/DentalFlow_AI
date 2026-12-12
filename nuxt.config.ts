@@ -7,6 +7,8 @@ const supabase = supabasePublicConfigSchema.partial().parse({
 
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
+  // Keep the dev server from regenerating templates while Nitro bundles a production build.
+  buildDir: process.env.NODE_ENV === 'development' ? '.cache/nuxt-dev' : '.nuxt',
   devtools: { enabled: false },
   experimental: { enforceModuleCompatibility: true },
   modules: ['@nuxt/eslint', '@nuxt/ui', '@nuxtjs/supabase'],

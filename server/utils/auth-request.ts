@@ -8,9 +8,13 @@ export function checkAuthWriteOrigin(event: H3Event) {
   }
 }
 
-export async function readAuthBody<Output>(event: H3Event, schema: z.ZodType<Output>) {
+export async function readAuthBody<Output>(
+  event: H3Event,
+  schema: z.ZodType<Output>,
+  maxBytes = 4096,
+) {
   const length = Number(getHeader(event, 'content-length'))
-  if (!Number.isInteger(length) || length < 1 || length > 4096) {
+  if (!Number.isInteger(length) || length < 1 || length > maxBytes) {
     throw createError({ statusCode: 400, statusMessage: 'Invalid request body.' })
   }
   if (!getHeader(event, 'content-type')?.startsWith('application/json')) {

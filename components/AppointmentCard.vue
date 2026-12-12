@@ -74,5 +74,6 @@ const actions = computed(() => appointmentActions(props.appointment, props.staff
         }}
       </UButton>
     </div>
+    <slot />
   </article>
 </template>

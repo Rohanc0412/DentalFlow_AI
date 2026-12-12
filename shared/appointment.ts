@@ -1,4 +1,5 @@
 import type { AppointmentStatus } from './appointment.schema'
+import type { IntakeSummary } from './intake'
 
 export const APPOINTMENT_STATUS_LABELS: Record<AppointmentStatus, string> = {
   scheduled: 'Scheduled',
@@ -19,6 +20,7 @@ export interface Appointment {
   startsAt: string
   endsAt: string
   status: AppointmentStatus
+  intake?: IntakeSummary
 }
 
 export interface AppointmentSlot {

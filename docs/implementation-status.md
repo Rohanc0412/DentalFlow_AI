@@ -1,7 +1,8 @@
 # DentalFlow AI implementation status
 
-**Updated 2026-12-12.** Milestones 01, 02, and 03 are complete. Milestone 04 has passed automated
-verification and awaits independent manual confirmation.
+**Updated 2026-12-12.** Milestones 01–04 were reported complete by the project owner when
+authorizing Milestone 05. Milestone 05 has passed local automated verification and awaits
+independent project-owner confirmation.
 Milestones 02–15 require verification of their immediate predecessor and approval to start. The
 PDFs and [shared coding standards](CODING_STANDARDS.md) define the full requirements. The records
 below track dependencies, verification and evidence.
@@ -455,18 +456,118 @@ query reported `0:0:0` for test appointments, windows, and Auth users before the
 
 [Milestone 05 specification](milestones/05_digital_patient_intake.pdf)
 
-**State** · Not started  
+**State** · Implemented and verified locally on `milestone-05/digital-patient-intake`. Independent
+project-owner verification is pending.
+
 **Dependencies** · 04, booked appointments and patient ownership  
 **Completion criteria** · Deliver a multi-step synthetic intake with shared Zod validation, draft and submission APIs, immutable submitted versions, and an authorized staff queue with missing fields, review notes, corrections and audit events.
 
-| ID | Check and expected outcome | Baseline |
-| --- | --- | --- |
-| V05.01 | An incomplete draft persists after reload and resumes for its owner. | BLOCKED |
-| V05.02 | Missing required fields produce field errors through both UI and direct API. | BLOCKED |
-| V05.03 | A valid submission appears with its appointment and original version in the staff queue. | BLOCKED |
-| V05.04 | Changes requested, resubmission and approval work with earlier versions preserved. | BLOCKED |
-| V05.05 | Reject edits to approved or submitted records outside the correction workflow. | BLOCKED |
-| V05.06 | Unrelated patients and cross-clinic staff cannot view or change intake. Audit events contain metadata only. | BLOCKED |
+#### Implementation checklist
+
+1. Review M01–M05 specs, the existing authorization contract, appointment composite key, lifecycle
+   enums and prior evidence. Verify the M04 baseline using clean synthetic fixtures.
+2. Define Zod contracts for personal and emergency contact information, appointment context,
+   visit history, acknowledgments, bounded drafts and complete submissions.
+3. Add authenticated transactions for draft creation, saves, resubmission and staff review.
+   Serialize against appointment lifecycle changes. Verify stale revisions, idempotency,
+   tenant ownership, preservation of prior JSONB, and task and audit rollback.
+4. Connect the six intake endpoints to appointment cards, a patient wizard, version history,
+   and the staff and administrator queues. Keep internal notes under a separate RLS policy.
+5. Regenerate database types, exercise the actual database and browser, review the complete diff,
+   and record the manual walkthrough, results and remaining owner confirmation.
+
+#### Implementation and decisions
+
+- The existing `intake_forms` JSONB and appointment/clinic/patient composite key back the
+  workflow. The migration adds `under_review`, a concurrent edit revision, review timestamps,
+  correction text and a latest-visible-version view. Incomplete drafts remain editable only
+  while their appointment is eligible. A correction save adds the next version. Submitted
+  JSONB remains unchanged. Cancellation closes patient writes and rescheduling preserves
+  the relationship.
+- Clinic-scoped RPCs enforce authorization and transitions even for direct Supabase invocations.
+  Submission locks the appointment, validates the saved revision, writes one linked review task
+  and records metadata-only audit events. Review decisions close that version's task. Staff
+  notes use a separate table because patients retain table-level reads of their own forms.
+  Queue entries represent the latest version visible to staff, so a private correction draft
+  does not replace the prior staff-visible submission until the patient submits it.
+- The default Docker database lacked the M04 scheduling functions and had additional demo rows.
+  Its database run failed before implementation. A Nuxt process already occupied port 3000.
+  The clean local QA stack used database port 55322, Studio 55323, and app port 3105. An initial
+  baseline Chromium run exposed a mismatched local Auth site URL. Correcting the disposable
+  configuration gave 12 existing Chromium tests, 229 pgTAP assertions and 16 unit tests passing.
+  The original stack and its demo records were preserved. Historical M04 evidence above is
+  retained, with the owner's completion statement treated as approval to start M05.
+- The first combined browser run passed both intake tests and exposed two scheduling failures
+  caused by the new test fixture creating visits without provider windows. Adding the windows and
+  removing them during test cleanup restored the full suite. No scheduling assertion was changed.
+  The raw generated snapshot retains one tool-generated whitespace-only line and is excluded
+  from lint and format checks as specified in the shared coding standards.
+
+#### Verification on 2026-12-12
+
+PowerShell blocked the npm and npx script shims, so verification used the corresponding
+`.cmd` launchers. All database and browser checks used the disposable local stack.
+
+| Verification ID | Command or procedure | Expected result | Actual result | Status | Evidence |
+| --- | --- | --- | --- | --- | --- |
+| V05.01 | `npm.cmd run test:e2e`, mobile intake workflow | Owner can resume an incomplete draft after reload | The form stayed in draft, the changed synthetic name persisted, and the appointment card reopened the saved version | PASS | Chromium at 375 px and rollback pgTAP owner assertions |
+| V05.02 | Chromium Next and Submit actions and direct Nitro submit | UI and API reject missing fields with field messages | UI showed date and acknowledgment errors. Direct submit returned 400 with structured field errors | PASS | Chromium, Vitest schema cases and direct RPC validation |
+| V05.03 | Submit valid fixture and open scoped staff queue | Staff see submitted version, appointment and original fields | Harbor staff found version 1 with the matching Demo cleaning appointment and complete-field status | PASS | Chromium exercised search, status filter and detail |
+| V05.04 | Start review, request changes, resubmit and approve | Valid transitions succeed without prior submission changes | Version 1 remained changes requested. Version 2 was approved. Original JSONB and the staff-only note remained accessible to authorized staff | PASS | Chromium history, pgTAP JSONB equality and two closed tasks |
+| V05.05 | Attempt edits to submitted and approved forms and race two saves | Out-of-workflow and stale writes are rejected | Writes returned 409. Concurrent saves returned one 200 and one 409. Repeated submit produced one version, one task and one audit event | PASS | Actual local API and pgTAP direct writes |
+| V05.06 | Anonymous, unrelated patient and cross-clinic staff trials and audit inspection | Unauthorized access is denied and audit stores metadata only | Anonymous API returned 401, other-clinic calls returned 403/404, and same-clinic unrelated patient read/write attempts were denied. Patients could not approve or read private notes | PASS | Chromium API assertions and pgTAP roles, policies and audit scan |
+| M05.A | `npx.cmd supabase --workdir <local QA> db reset --local`, `test db`, and `gen types typescript --local` | Reset and tests pass with matching regenerated types | Seven migrations and fixtures applied. Four SQL files and 284 assertions passed, including 55 intake assertions. Snapshot matched exactly | PASS | Loopback target 55322. `Result: PASS`. SHA-256 `ab82a8bbcefe07452f3551be6988ba5d2a7a410f7011755226a0be10051779c8` |
+| M05.B | Local Studio health, constraint inspection and post-test fixture cleanup | Studio responds, composite key and intake RLS policies exist, browser fixtures are removed | Studio returned 200. One composite appointment reference and two intake policies found. Intake, note, linked task and test appointment and availability counts were zero. The disposable stack was stopped and removed | PASS | Local Studio on 55323, Postgres catalog, `0:0:0:0:0` cleanup query and the original stack still running |
+| M05.M | Project owner follows the [independent manual walkthrough](intake.md#independent-powershell-browser-and-studio-verification) | Owner confirms browser, mobile, PowerShell and Studio results | Independent confirmation has not been supplied. The Chromium and database counterparts ran locally | BLOCKED | Pending project-owner confirmation |
+| Q.01 | `npm.cmd run format:check` | Exit 0 with all supported files formatted | Exit 0 | PASS | `All matched files use Prettier code style!` |
+| Q.02 | `npm.cmd run lint` and `npm.cmd run typecheck` | Exit 0 with strict types and no lint warnings | Both exit 0 | PASS | ESLint `--max-warnings=0`. Nuxt uses locked 3.21.11 |
+| Q.03 | `git status --short --branch --untracked-files=all`, `git diff --stat` and new-file inventory | Scoped paths and standardized names | Feature-branch working tree reviewed, including bracketed Nuxt routes and new SQL files | PASS | Changed-file inventory below |
+| Q.04 | Review all changed files for whitespace, role boundaries, transactions and secrets | Maintainable milestone scope and no private values in source or public assets | Handwritten whitespace checks passed. The scan found zero exact private-value matches across 144 source files and 48 browser assets | PASS | Reviewed SQL grants, RLS and rollback. Raw generated types retain a whitespace-only line |
+| Q.05 | `npm.cmd run test`, `npm.cmd run test:e2e`, `npm.cmd run build` and DB suite | Existing and new checks pass without skips | 29 Vitest tests, 14 Chromium tests and 284 database assertions passed. The production build completed | PASS | Chromium `14 passed (29.9s)`, including 12 pre-existing workflows and two intake flows. Nitro `Build complete!` |
+| Q.06 | Review shared instructions, milestone PDF, README, tracker and local verification guide | Instructions and actual evidence agree | API, lifecycle, database and independent verification steps documented. Independent status and blockers recorded separately | PASS | [Digital patient intake guide](intake.md) |
+
+#### Changed files
+
+- `README.md`, `nuxt.config.ts`, `docs/intake.md`, and `docs/implementation-status.md`.
+- `components/AppointmentBoard.vue`, `AppointmentCard.vue`, `AppointmentIntakeLink.vue`,
+  `ClinicDashboard.vue`, `IntakeDetail.vue`, `IntakeFormSummary.vue`, `IntakeReviewActions.vue`,
+  `IntakeReviewQueue.vue`, and `PatientIntakeForm.vue` under `components/`.
+- `composables/useIntakeForm.ts`, and `index.vue` and `[id].vue` under each of
+  `pages/patient/intake/`, `pages/staff/intake/`, and `pages/admin/intake/`.
+- `server/api/appointments/index.get.ts` and the six handlers under `server/api/intake/`.
+- `server/services/appointment.service.ts`, `server/services/intake.service.ts`,
+  `server/utils/auth-request.ts`, `server/utils/intake-request.ts`, `shared/appointment.ts`,
+  `shared/intake.ts`, `shared/intake-fields.ts` and `shared/intake.schema.ts`.
+- `supabase/migrations/20261212000700_add_digital_patient_intake.sql`, generated
+  `types/database.types.ts`, `supabase/tests/database/digital_patient_intake.test.sql`,
+  `tests/support/intake-fixture.ts`, `tests/unit/intake.schema.test.ts`, and
+  `tests/e2e/patient-intake.spec.ts`.
+
+This is a local checkpoint. Milestone 05 remains open pending independent confirmation.
+
+#### Functional recheck on 2026-12-12
+
+- The existing app on port 3000 pointed to the local database on port 54322, which lacked the two
+  scheduling migrations and the intake migration. A dry run identified only versions 005–007.
+  Applied those three with `npx.cmd supabase db push --local`. Row fingerprints matched before
+  and after for two clinics, eight profiles, five patients, four appointments and two tasks.
+  Chromium verified patient appointments and intake, the staff queue, and anonymous and
+  cross-clinic denial on the running app.
+- Starting the Windows production bundle initially failed with `ERR_INVALID_ARG_VALUE` because
+  a development icon template was picked up by the build while the dev server was running.
+  `nuxt.config.ts` now places development output in `.cache/nuxt-dev`, separate from the
+  production build directory. Rebuilt with the app on port 3000 active and started the resulting
+  Nitro server on port 3107. Chromium verified the 375 px form, validation, save and reload, secure
+  HTTP-only session cookies, absence of draft content from the initial HTML, staff draft
+  isolation, and 401/403 access denials. No page errors were observed.
+  [Related Nuxt Icon issue](https://github.com/nuxt/icon/issues/354)
+- Formatting, lint, strict typecheck, 29 Vitest tests and the production build passed.
+  The clean local regression stack passed all 284 database assertions and the Chromium suite
+  reported `14 passed (32.4s)` on the final run. Regenerated database types matched exactly.
+  The independent project-owner walkthrough remains pending.
+- The browser recheck surfaced a Nuxt UI loading icon from an uninstalled Lucide collection.
+  The intake start and save controls now show text while requests are pending. Chromium verified
+  both messages in the production build with delayed requests against the local database.
 
 ### 06 · Private document storage and jobs
 
