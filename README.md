@@ -8,6 +8,9 @@ and database tests.
 Milestone 03 adds authentication and clinic-specific access. See the
 [authentication guide](docs/authentication.md) for the demo accounts, local email inbox, permission
 matrix, and verification procedures.
+Milestone 04 adds patient booking, a clinic schedule, provider availability, and live appointment
+updates. See the [appointment scheduling guide](docs/appointments.md) for setup, API contracts,
+and browser and Studio checks.
 
 ## Local setup from a fresh clone
 

@@ -43,6 +43,20 @@ const { signingOut, error, signOut } = useClinicSignOut()
         <p class="font-medium">{{ viewer?.name }}</p>
         <p class="text-sm text-muted">{{ viewer?.email }}</p>
       </section>
+      <div v-if="activeClinic" class="mt-5 flex flex-wrap gap-3">
+        <UButton
+          v-if="role === 'patient'"
+          :to="{ path: '/patient/book', query: { clinic: activeClinic.clinicId } }"
+        >
+          Book an appointment
+        </UButton>
+        <UButton
+          :to="{ path: `/${role}/appointments`, query: { clinic: activeClinic.clinicId } }"
+          variant="outline"
+        >
+          {{ role === 'patient' ? 'My appointments' : 'Clinic appointments' }}
+        </UButton>
+      </div>
       <nav
         v-if="viewer && viewer.memberships.length > 1"
         aria-label="Your clinic portals"

@@ -1,6 +1,7 @@
 # DentalFlow AI implementation status
 
-**Updated 2026-12-12.** Milestones 01, 02, and 03 are complete. Milestone 04 awaits approval.
+**Updated 2026-12-12.** Milestones 01, 02, and 03 are complete. Milestone 04 has passed automated
+verification and awaits independent manual confirmation.
 Milestones 02–15 require verification of their immediate predecessor and approval to start. The
 PDFs and [shared coding standards](CODING_STANDARDS.md) define the full requirements. The records
 below track dependencies, verification and evidence.
@@ -316,23 +317,139 @@ navigation. The forms now enable after mounting, and tests wait for the destinat
 interacting with it. The final build exited 0 with existing chunk-size guidance and warnings about
 dependency annotations in Zod. No hosted or billable services were part of this verification.
 
+#### Local regression recheck on 2026-12-12
+
+Rechecked the cumulative Milestones 01–03 implementation at `cfa80e8` using synthetic fixtures
+and the existing local Supabase stack. This run used the installed migrations. The original
+empty-database reset evidence remains in the milestone records above.
+
+| Checks | Command or procedure | Status | Evidence |
+| --- | --- | --- | --- |
+| V01.01–V01.03 | Tool versions, `npm.cmd ls nuxt --depth=0`, Supabase status and health checks | PASS | Node 24.18.0, npm 11.16.0, Git 2.55.0, Docker 29.6.2 and Nuxt 3.21.11. Local Postgres accepted connections and Auth and Studio returned HTTP 200. |
+| V01.07 (fresh checkout) | Fresh local clone, `npm.cmd ci --no-audit`, loopback Supabase settings and Chromium | PASS | Install added 1,001 packages. The browser suite reported `10 passed (32.4s)` with clean startup output and an empty Git status. |
+| V02.02, V02.04, V02.06, V03.04, Q.05 | `npx.cmd --no-install supabase test db --local`, local type generation and catalog checks | PASS | `Files=2, Tests=166`, `Result: PASS`. Generated types matched the committed snapshot. Catalog showed two fictional clinics, 19 RLS-enabled public tables, 17 public policies and one patient-object policy. |
+| V01.05, V03.01–V03.03, V03.05–V03.06, M03.B, Q.05 | `npm.cmd run test:e2e` against local Supabase and the local email inbox | PASS | Initial run reported `10 passed (41.3s)` but Nuxt logged `#app-manifest` pre-transform errors on startup. After moving the generated workspace Vite cache aside, all 10 passed again in 32.5s with clean startup output. Zero synthetic browser-test accounts or emails remained. |
+| V01.06, V03.06, M03.C | Git ignore check, a redacted text and asset scan, and production preview in Chromium | PASS | `.env` was ignored and both `.env.example` and the lockfile were tracked. Zero exact private-value matches across 71 tracked text files and 28 public assets. Preview verified the 375 px form and keyboard password control, Secure HTTP-only SameSite=Lax cookies, and protected HTML without credential fields. |
+| Q.01, Q.02 | `npm.cmd run format:check`, `npm.cmd run lint` and `npm.cmd run typecheck` | PASS | All exited 0. Prettier reported all matched files use its code style. |
+| V01.04, Q.05 | `npm.cmd run test` and `npm.cmd run build` | PASS | Vitest reported `10 passed (10)`. Nitro reported `Build complete!` with the existing chunk-size and Zod annotation warnings. |
+| Q.03, Q.04, Q.06 | Check Git status, diff statistics, whitespace, milestone scopes and verification evidence | PASS | The only tracked change for this recheck is this tracker entry. The existing untracked Studio snippet was excluded from the test procedures. |
+
+#### Build and startup follow-up on 2026-12-12
+
+`nuxt.config.ts` rebuilds Vite's dependency pre-bundle at development startup, omits the unused
+Supabase browser plugin, and filters the two specific Zod 4.6.7 annotation diagnostics. Rollup
+already discards those invalid annotations. Nitro retains authenticated Supabase access. Updated
+`docs/authentication.md` and this tracker with the change and evidence. The temporary verification
+checkout was verified clean and moved to the Windows Recycle Bin.
+
+| Checks | Status | Evidence |
+| --- | --- | --- |
+| V01.04, Q.05 | PASS | Production build exited 0. The largest browser chunk fell from 611.91 kB to 366.33 kB minified (192.49 kB to 126.27 kB gzip). The size and Zod annotation diagnostics were absent. |
+| V01.05, V03.01–V03.03, V03.05–V03.06, M03.B | PASS | Full Chromium suite reported `10 passed (29.7s)`. Two consecutive smoke runs against the existing workspace cache each logged `Forced re-optimization of dependencies` and passed in 9.8s and 9.7s with zero manifest or pre-transform errors. |
+| V03.04, Q.05 | PASS | Vitest reported `10 passed (10)`. Local Supabase reported `Files=2, Tests=166` and `Result: PASS`. Generated types matched the committed snapshot. |
+| V03.06, M03.C | PASS | Production preview verified patient sign-in and the protected portal, Secure HTTP-only SameSite=Lax cookies, 375 px layout and keyboard use. Chromium observed zero page errors or direct Supabase requests. A scan found zero exact private-value matches in 28 public build assets. |
+| Q.01–Q.04, Q.06 | PASS | Prettier, ESLint, Nuxt typecheck and `git diff --check` exited 0. Reviewed the Nuxt configuration and both documentation diffs. The existing untracked Studio snippet is outside the change. |
+
 ### 04 · Appointment scheduling and Realtime
 
 [Milestone 04 specification](milestones/04_appointment_scheduling_and_realtime.pdf)
 
-**State** · Not started  
-**Dependencies** · 03, plus the appointment and notification job schema from 02  
+**State** · Implemented and locally verified on `milestone-04/appointment-scheduling`. Independent
+manual confirmation is pending.
+
+**Dependencies** · 03, plus the appointment and notification job schema from 02
+
 **Completion criteria** · Implement service and provider availability, clinic-aware booking, rescheduling, cancellation and staff status changes. Enforce half-open overlap protection in Postgres, create outbox rows transactionally, and deliver authorized Realtime updates.
 
-| ID | Check and expected outcome | Baseline |
-| --- | --- | --- |
-| V04.01 | Book through the patient UI and confirm server-derived duration, correct clinic time and an outbox row. | BLOCKED |
-| V04.02 | Two concurrent overlaps yield exactly one active appointment and one 409 response. | BLOCKED |
-| V04.03 | Past, out-of-window, invalid-duration and cross-clinic requests leave no appointment or orphan job. | BLOCKED |
-| V04.04 | Reschedule and cancel, verifying persisted time, invalidated reminders and a freed slot. | BLOCKED |
-| V04.05 | Reject patient check-in/completion and invalid staff transitions. Accept valid staff transitions. | BLOCKED |
-| V04.06 | Across two browser sessions, authorized staff receive live updates and unrelated patients and clinics receive no private data. | BLOCKED |
-| V04.07 | Timezone, DST and adjacent half-open slot tests pass. | BLOCKED |
+#### Implementation checklist
+
+1. Reconfirm the existing authentication, database policies, and test baseline on clean fixtures.
+   Preserve the working-tree startup follow-up and existing manual demo data.
+2. Reuse the service, provider and availability tables. Add protected catalog maintenance and
+   serialize provider window edits with bookings so edits preserve active visits.
+3. Generate clinic-day slots with Postgres timezone rules. Expose only available start/end times
+   and enforce the same rules on database writes.
+4. Add bounded, authorized REST endpoints backed by transactional RPCs. Retain the overlap
+   constraint and write outbox and audit records in the same transaction as each change.
+5. Add patient booking and appointment management, and a scoped staff schedule and catalog.
+6. Connect authorized Supabase Realtime to appointment list refresh and clean up subscriptions.
+7. Regenerate types, test migrations, races, lifecycle, tenant isolation and browser behavior,
+   then audit the changes and record V04.01–V04.07 and Q.01–Q.06 with manual instructions.
+
+#### Architecture and scope
+
+- The two ordered migrations keep the original schema and exclusion constraint. Scheduling RPCs
+  use the verified caller's clinic role, check patient ownership or a permitted staff-selected
+  patient, and serialize booking and availability edits on the provider row. Postgres derives
+  duration and generates clinic-day slots without exposing other appointments. The mutation
+  transaction also writes outbox jobs and audit metadata.
+- The patient pages provide booking and upcoming and previous appointments. The staff and
+  administrator schedules share the daily and weekly layouts, filters, patient search, booking,
+  status actions, and service and availability editors.
+- The private Realtime trigger publishes only a change signal. RLS authorizes clinic staff and
+  the appointment's patient account. Nitro relays signals over an authenticated same-origin
+  event stream with a 20-second lifetime. Browser scopes dispose the stream and its timers.
+  The Supabase bearer stays on the server.
+- The REST contract, transition rules, synthetic accounts, exact routes, Studio inspection SQL,
+  and scope-limited manual cleanup are in [Appointment scheduling and Realtime](appointments.md).
+  Hosted rate limits would need a shared ingress quota. The local Nitro limit is per process.
+
+#### Changed files
+
+- `components/AppointmentBoard.vue`, `AppointmentBookingForm.vue`, `AppointmentCard.vue`,
+  `ClinicDashboard.vue`, `ProviderAvailabilityForm.vue`, `SchedulingHeader.vue`,
+  `SchedulingSettings.vue`, and `ServiceCatalogForm.vue`.
+- `composables/useAppointmentRealtime.ts` and `useSchedulingClinic.ts`.
+- `pages/patient/book.vue`, `pages/patient/appointments.vue`, `pages/staff/appointments.vue`,
+  and `pages/admin/appointments.vue`.
+- `server/api/appointments/` for list, booking, details, changes, cancellation, status, slots,
+  timezone, patient search, and the Realtime stream. Catalog routes are
+  `server/api/services.get.ts`, `services.post.ts`, `providers.get.ts`, and
+  `providers/availability.get.ts` and `availability.post.ts`.
+- `server/services/appointment.service.ts`, `availability.service.ts`,
+  `server/utils/scheduling-error.ts`, `scheduling-request.ts`, and
+  `shared/appointment.schema.ts`, `appointment.ts`, and `clinic-time.ts`.
+- `supabase/migrations/20261212000500_add_appointment_scheduling.sql` and
+  `20261212000600_add_private_appointment_broadcast.sql`, and regenerated
+  `types/database.types.ts`.
+- `supabase/tests/database/appointment_scheduling.test.sql`, `tests/unit/clinic-time.test.ts`,
+  `tests/e2e/appointment-booking.spec.ts`, and `tests/support/local-demo.ts`. The existing
+  authentication suite now shares local test configuration without changing its assertions.
+- `nuxt.config.ts`, `eslint.config.mjs`, and `playwright.config.ts`. Dependency versions and
+  the lockfile were retained.
+- `README.md`, `docs/appointments.md`, and this tracker. The existing Milestone 03 startup
+  follow-up and user-owned Studio snippet are separate from this milestone.
+
+#### Verification on 2026-12-12
+
+The baseline unit suite passed. The default local database had manually created authentication
+records, so its exact fixture-count assertions failed. The same two database test files passed
+all 166 assertions on an isolated clean seed before implementation. Final checks use that
+disposable project on database port 55322, local Auth and email capture, and app port 3304. The
+default demo and the user account data were preserved. No hosted or billable service was used.
+
+| Verification ID | Command or procedure | Expected result | Actual result | Status | Evidence |
+| --- | --- | --- | --- | --- | --- |
+| V04.01 | Chromium at 375 px. Book the Harbor demo exam and inspect its outbox using local SQL. | The displayed clinic time is correct. A server-derived 30-minute appointment and confirmation job persist together. | Booked 9:00–9:30 a.m. EDT. SQL returned `1800:booking_confirmation`. | PASS | `appointment-booking.spec.ts`, mobile workflow. |
+| V04.02 | Send two real authenticated POST requests concurrently for the same provider, with 30-minute windows starting 15 minutes apart. | Exactly one 201 and one 409, one active appointment, and no jobs from the rejected request. | Responses were `[201, 409]`. SQL returned `1:2` for persisted active appointments and jobs. | PASS | `appointment-booking.spec.ts`, concurrency workflow. |
+| V04.03 | Chromium API requests and rollback pgTAP for expired and out-of-window times, supplied duration, inactive service, unavailable provider, and foreign clinic IDs. | Reject invalid writes and leave no partial booking or orphan job. | API returned 400 for invalid input and 403 across clinics. SQL assertions verified no partial records. | PASS | `appointment-booking.spec.ts` and `appointment_scheduling.test.sql`. |
+| V04.04 | Reschedule to 10:00 a.m., try an occupied slot, and cancel. Query old and new slots and outbox jobs. | The move persists atomically, an occupied move preserves the old time, and cancellation frees the slot. Invalidate obsolete reminders. | Both freed slots reappeared. Staff displayed the changed time and cancellation without refresh. pgTAP confirmed the occupied move rolled back and both obsolete reminders were cancelled. | PASS | Chromium lifecycle and pgTAP outbox assertions. |
+| V04.05 | Try patient check-in and completion, an invalid staff jump, the valid staff sequence, and timed no-show cases. | Patient staff-only calls return 403. Invalid changes conflict. Valid transitions persist. | Observed 403 for both patient calls, 409 for the staff jump, and successful confirmation, check-in, and completion. pgTAP also verified no-show timing and terminal states. | PASS | Chromium API and pgTAP transition assertions. |
+| V04.06 | Open separate Harbor patient, Harbor staff, and Mesa staff Chromium sessions. Check event-stream tenancy and disposal, and exercise Realtime message RLS in pgTAP. | Authorized views update without reload. Cross-tenant and anonymous access are denied. Leaving a view closes its stream. | Harbor staff saw booking, move, and cancellation live, and the patient saw staff confirmation live. Mesa remained isolated. Cross-clinic and anonymous streams returned 403 and 401. RLS denied other topics and the browser closed its stream on navigation. | PASS | Chromium event-stream assertions and rollback message RLS tests. |
+| V04.07 | `npm.cmd run test` and `npx.cmd --no-install supabase --workdir .cache/dentalflow-m04-local test db --local`. | Clinic-local boundaries and DST formatting are correct. Back-to-back half-open bookings succeed. | Six timezone assertions passed, including 23- and 25-hour days. The database distinguished both repeated-hour instants and allowed adjacent appointments. | PASS | `clinic-time.test.ts` and `appointment_scheduling.test.sql`. |
+| M04.A | Verify loopback port 55322, run `supabase db reset --local` on the disposable project, then regenerate and compare TypeScript types. | All migrations and synthetic fixtures apply from empty. CLI output matches the working snapshot exactly. | All six migrations and the seed applied. The regenerated file matched byte for byte. | PASS | `Target: local stack (127.0.0.1:55322)` and exact generated-type comparison. |
+| Q.01 | `npm.cmd run format:check`. | All matched files follow the configured format. | Exit 0. `All matched files use Prettier code style!` | PASS | Prettier output. |
+| Q.02 | `npm.cmd run lint` and `npm.cmd run typecheck`. | Zero lint warnings or errors. Strict TypeScript passes. | Both exited 0. The Vue void-element rule matches Prettier. | PASS | ESLint with `--max-warnings=0` and Nuxt typecheck. |
+| Q.03 | `git status --short --branch --untracked-files=all`, `git diff --stat`, and review of new paths. | Scoped files follow the Vue, Nuxt, SQL, and test naming rules. | Reviewed 42 new milestone files, with zero whitespace issues. Existing Studio and authentication work was identified separately. | PASS | Git output and changed-file inventory above. |
+| Q.04 | Independent review of the diff, locks and retry paths, RLS and streams, and redacted credential scan. | Readable implementation with tenant boundaries intact and no privileged values exposed. | `git diff --check` passed. The scan found zero private-value matches in 113 source files and 35 public assets. The Realtime bearer stays in Nitro. | PASS | Full source review, redacted scan counts, and browser and pgTAP authorization evidence. |
+| Q.05 | `npm.cmd run test`, `npm.cmd run build`, `npm.cmd run test:e2e -- --workers=1`, and local pgTAP. | New and prior local verification pass. | 16 Vitest tests, 12 Chromium tests, and 229 pgTAP assertions passed. Nitro reported `Build complete!`. | PASS | Chromium reported `12 passed (37.8s)`. pgTAP reported `Files=3, Tests=229` and `Result: PASS`. |
+| Q.06 | Review instructions, milestone PDF, tracker, README, and the browser and Studio walkthrough. | Documentation reflects the implemented API and contains observable evidence. | Documented all seven milestone checks, shared checks, decisions, file scope, and independent manual steps. | PASS | [Appointment scheduling and Realtime](appointments.md). |
+| M04.M | Independent manual verification with the browser, PowerShell, and Studio. | The project owner confirms the walkthrough and expected results. | Project-owner confirmation is pending. The browser suite and rollback SQL verified the automated counterparts. | BLOCKED | [Manual browser checks](appointments.md#manual-browser-checks). |
+
+Earlier isolated regression runs encountered a stale Auth template mount after Nuxt regenerated
+its build folder. Restarting the disposable stack from its stable test directory restored the
+templates. The final run passed the original confirmation and recovery assertions. The cleanup
+query reported `0:0:0` for test appointments, windows, and Auth users before the stack was stopped.
 
 ### 05 · Digital patient intake
 

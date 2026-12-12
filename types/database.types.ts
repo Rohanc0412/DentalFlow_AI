@@ -442,12 +442,34 @@ isOneToOne: false
             "accept_clinic_invitation":
 { Args: { "invitation_id": string }; Returns: string
                            },
+"available_appointment_slots":
+{ Args: { "local_day": string,"replacing_appointment"?: string,"target_clinic": string,"target_provider": string,"target_service": string }; Returns: {
+              "ends_at": string,"starts_at": string
+            }[]
+                           },
+"book_appointment":
+{ Args: { "requested_start": string,"staff_patient"?: string,"target_clinic": string,"target_provider": string,"target_service": string }; Returns: string
+                           },
+"change_appointment":
+{ Args: { "appointment_action": string,"requested_start"?: string,"requested_status"?: Database["public"]['Enums']["appointment_status"],"target_appointment": string,"target_clinic": string }; Returns: string
+                           },
 "issue_clinic_invitation":
 { Args: { "invited_role": Database["public"]['Enums']["clinic_role"],"recipient_email": string,"target_clinic": string }; Returns: string
+                           },
+"manage_provider_availability":
+{ Args: { "target_clinic": string,"target_provider": string,"target_window"?: string,"window_action": string,"window_end"?: string,"window_start"?: string }; Returns: string
                            },
 "registration_clinics":
 { Args: Record<PropertyKey, never>; Returns: {
               "id": string,"name": string
+            }[]
+                           },
+"save_scheduling_service":
+{ Args: { "service_active": boolean,"service_minutes": number,"service_name": string,"target_clinic": string,"target_service"?: string }; Returns: string
+                           },
+"scheduling_providers":
+{ Args: { "target_clinic": string }; Returns: {
+              "bookable": boolean,"id": string,"name": string,"specialization": string
             }[]
                            }
           }

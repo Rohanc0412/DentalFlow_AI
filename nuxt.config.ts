@@ -14,6 +14,39 @@ export default defineNuxtConfig({
   typescript: { strict: true },
   ui: { fonts: false, colorMode: false },
   icon: { fallbackToApi: false },
+  hooks: {
+    'app:resolve'(app) {
+      // Auth and the Realtime relay use Nitro; the browser needs no Supabase plugin.
+      app.plugins = app.plugins.filter(
+        ({ src }) => !src.endsWith('/@nuxtjs/supabase/dist/runtime/plugins/supabase.client.js'),
+      )
+    },
+  },
+  vite: {
+    optimizeDeps: {
+      // Rebuild the dev-only dependency cache so stale Nuxt manifest imports are not reused.
+      force: true,
+      include: ['zod'],
+    },
+    build: {
+      rollupOptions: {
+        onwarn(warning, warn) {
+          // Zod 4.6.7 mentions @__PURE__ in two explanatory comments. Rollup already removes them.
+          const zodCore = '/node_modules/zod/v4/core/'
+          const file = warning.id?.replaceAll('\\', '/')
+          if (
+            warning.code === 'INVALID_ANNOTATION' &&
+            ((file?.endsWith(zodCore + 'util.js') && warning.message.includes('Wrapped in a')) ||
+              (file?.endsWith(zodCore + 'regexes.js') &&
+                warning.message.includes('Anchors a pattern source')))
+          ) {
+            return
+          }
+          warn(warning)
+        },
+      },
+    },
+  },
   supabase: {
     url: supabase.url ?? '',
     key: supabase.key ?? '',

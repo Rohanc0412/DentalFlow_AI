@@ -1,16 +1,15 @@
 import { defineConfig } from '@playwright/test'
-
-const baseURL = 'http://127.0.0.1:3000'
+import { appOrigin } from './tests/support/local-demo'
 
 export default defineConfig({
   testDir: './tests/e2e',
   use: {
-    baseURL,
+    baseURL: appOrigin,
     trace: 'retain-on-failure',
   },
   webServer: {
-    command: 'npm run dev',
-    url: baseURL,
+    command: `npm run dev -- --port ${new URL(appOrigin).port}`,
+    url: appOrigin,
     env: { NUXT_AI_MOCK_MODE: 'true' },
     stdout: 'pipe',
   },

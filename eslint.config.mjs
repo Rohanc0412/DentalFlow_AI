@@ -13,4 +13,13 @@ export default withNuxt({
     '**/test-results/**',
     'types/database.types.ts',
   ],
+}).append({
+  files: ['**/*.vue'],
+  rules: {
+    // Prettier writes native void elements such as date and radio inputs with a closing slash.
+    'vue/html-self-closing': [
+      'warn',
+      { html: { void: 'always', normal: 'never', component: 'always' } },
+    ],
+  },
 })

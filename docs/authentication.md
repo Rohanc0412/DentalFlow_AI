@@ -23,6 +23,8 @@ DentalFlow AI uses fictional accounts and clinics. Use the local stack for the v
   Middleware handles routing. Each protected API and database policy checks access independently.
   Signing out clears the app session and revokes its refresh session. Supabase access tokens have
   a one-hour lifetime. Password reset signs the account out of its existing sessions.
+- The browser calls Nitro for the current workflows. The Nuxt configuration skips the Supabase
+  browser plugin so these workflows do not ship or initialize an unused client.
 
 ## Permission matrix
 

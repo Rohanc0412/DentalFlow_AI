@@ -1,9 +1,7 @@
-import { execFileSync } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test'
+import { appOrigin, demoPassword, inbox, localSql } from '../support/local-demo'
 
-const appOrigin = 'http://127.0.0.1:3000'
-const inbox = 'http://127.0.0.1:54324'
 const harbor = '10000000-0000-4000-8000-000000000001'
 const mesa = '10000000-0000-4000-8000-000000000002'
 const patientA = '30000000-0000-4000-8000-000000000001'
@@ -11,29 +9,6 @@ const patientB = '30000000-0000-4000-8000-000000000003'
 const unclaimedA = '30000000-0000-4000-8000-000000000002'
 
 test.use({ trace: 'off' })
-
-function localSql(sql: string, variables: Record<string, string> = {}) {
-  return execFileSync(
-    'docker',
-    [
-      'exec',
-      '-i',
-      'supabase_db_dentalflow-ai',
-      'psql',
-      '-U',
-      'postgres',
-      '-AtXq',
-      '-v',
-      'ON_ERROR_STOP=1',
-      ...Object.entries(variables).flatMap(([key, value]) => ['-v', `${key}=${value}`]),
-    ],
-    { input: sql, encoding: 'utf8' },
-  ).trim()
-}
-
-function demoPassword(id: number) {
-  return `LocalDemo!20000000-0000-4000-8000-00000000000${id}`
-}
 
 async function signIn(page: Page, email: string, password: string) {
   await page.goto('/login')
