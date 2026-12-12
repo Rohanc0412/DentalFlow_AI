@@ -2,6 +2,9 @@
 
 DentalFlow AI is a synthetic dental operations demo. Milestone 01 provides a Nuxt 3 and Vue
 foundation, strict TypeScript, a local Supabase stack and test tooling. Use fictional data only.
+Milestone 02 adds the clinic database model and repeatable local fixtures. See the
+[database model and verification guide](docs/database-model.md) for the ER diagrams, Studio checks,
+and database tests.
 
 ## Local setup from a fresh clone
 

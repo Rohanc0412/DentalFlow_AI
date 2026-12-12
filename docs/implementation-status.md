@@ -1,6 +1,6 @@
 # DentalFlow AI implementation status
 
-**Updated 2026-12-10.** Milestone 01 is complete and verified. Milestone 02 awaits user approval.
+**Updated 2026-12-12.** Milestones 01 and 02 are complete.
 Milestones 02–15 require verification of their immediate predecessor and approval to start. The
 PDFs and [shared coding standards](CODING_STANDARDS.md) define the full requirements. The records
 below track dependencies, verification and evidence.
@@ -25,7 +25,7 @@ below track dependencies, verification and evidence.
 | 01 | Node.js `v24.18.0`, npm `11.16.0`, Git `2.55.0.windows.1` and Docker `29.6.2` were verified on Windows. The initial Docker preflight failed while Docker Desktop was closed. It passed after the Linux engine started. |
 | 01, 07–09 | The locked Supabase module accepts the original `SUPABASE_URL`/`SUPABASE_KEY` environment names and Nuxt's `NUXT_PUBLIC_SUPABASE_URL`/`NUXT_PUBLIC_SUPABASE_KEY`. The README documents the private Nuxt runtime settings and the separate worker secret store. Live verification needs explicit authorization. |
 | 02–03 | The schema comes before fully implemented tenant policies. Keep newly created tables unavailable to public and ordinary client roles until intended policies and grants are in place. Verify this in V02.06. |
-| 02, 08 | The early data model lists a knowledge embedding field. M08 specifies enabling pgvector and using `vector(1536)` for the default model. The PDFs leave the M02 field representation and migration transition unspecified. Resolve the schema boundary while preserving both milestones' checks. |
+| 02, 08 | M02 adds a nullable `real[]` knowledge embedding field and leaves it empty in the fixtures. M08 specifies enabling pgvector and migrating the column to `vector(1536)` for the default model. |
 | 02, 04, 09 | M04 requires transactional notification rows and stale reminder invalidation before M09 ships the dispatcher. M02 provides the base job table. M04 needs the booking-side contract. M09 adds scheduled dispatch, retry and SES behavior. |
 | 03–08 | M04 enumerates routes for workflows delivered by other milestones. M03 owns the initial auth behavior. Treat the remaining route inventory as cross-milestone planning and reconcile the exact paths against the relevant feature PDFs before shipping each workflow. M03 verification and reset mail can be exercised with local Auth email capture. |
 | 06–07, 10 | M06 describes a side-by-side review surface and calls for an extraction placeholder. M07 supplies real extraction behavior, human correction and one review task per result. M02 supplies the task table and M10 expands task triggers and staff operations. Preserve the single-result and single-task checks when layering these features. |
@@ -137,18 +137,90 @@ Windows commands used `npm.cmd` and `npx.cmd`. `--no-install` kept npx on the lo
 
 [Milestone 02 specification](milestones/02_database_migrations_and_data_model.pdf)
 
-**State** · Not started  
-**Dependencies** · 01 and local Supabase  
-**Completion criteria** · Create the full specified schema, including both job tables, with UUIDs, tenant-consistent foreign keys, integrity constraints and indexes. Seed two fictional clinics and reproducible identities. Commit generated types and keep tables inaccessible until their policies are ready.
+**State** · Complete and locally verified on `milestone-02/database-model`.
 
-| ID | Check and expected outcome | Baseline |
-| --- | --- | --- |
-| V02.01 | Local-only `npx supabase db reset` applies migrations and seed from empty. | BLOCKED |
-| V02.02 | `npx supabase gen types typescript --local` matches committed `types/database.types.ts` and typecheck passes. | BLOCKED |
-| V02.03 | Local Studio shows all specified tables and relationships, including both job tables. | BLOCKED |
-| V02.04 | Rollback tests reject duplicate membership, invalid duration or time ranges, and cross-clinic foreign keys. | BLOCKED |
-| V02.05 | Query indexes and verify two reproducible synthetic clinic fixture sets. | BLOCKED |
-| V02.06 | `npx supabase test db` passes and no table is publicly readable. | BLOCKED |
+**Dependencies** · Milestone 01 and local Supabase. Verified PostgreSQL 17.12 on Docker 29.6.2.
+The project is unlinked, and local reset preflight confirmed loopback host `127.0.0.1` and port
+`54322`. The first reset began with zero public tables. The existing lockfile and dependency
+versions were retained.
+
+#### Implementation checklist
+
+1. [x] Read the project instructions, Milestone 02 PDF and shared contracts in the dependent
+   milestone PDFs. Inspect Git, Docker, Nuxt and the Supabase configuration.
+2. [x] Reconfirm the foundation with an install, quality checks and the Chromium smoke test,
+   including a clean clone of the Milestone 01 branch.
+3. [x] Add clinical and workflow tables in dependency order, with tenant-consistent foreign keys,
+   status enums, appointment overlap protection, required indexes and closed client access.
+4. [x] Seed both fictional clinics and separate patient, staff and administrator accounts.
+5. [x] Generate the database types with the locked CLI and connect them to the Nuxt Supabase module.
+6. [x] Add rollback tests, ER diagrams and manual verification instructions.
+7. [x] Commit the verified changes after user approval.
+
+#### Schema and fixtures
+
+- `20261212000100_create_clinical_schema.sql` creates `clinics`, `profiles`,
+  `clinic_memberships`, `patients`, `providers`, `services`, `availability` and
+  `appointments`. Memberships link Auth-backed profiles to clinics. Composite foreign keys
+  enforce tenant consistency. The partial GiST exclusion constraint applies to active
+  appointments and uses half-open timestamp ranges.
+- `20261212000200_create_workflow_schema.sql` creates `intake_forms`, `documents`,
+  `document_jobs`, `ai_extractions`, `tasks`, `knowledge_documents`, `knowledge_chunks`,
+  `notifications`, `notification_jobs` and `audit_logs`. Intake versions link to their
+  appointment and its patient. Document jobs, extractions, knowledge chunks and outbox rows
+  reference parents in their own clinics. Tasks, notifications and audit actors reference
+  memberships where applicable. The full schema has 23 foreign keys.
+- All application tables use deny-by-default RLS and explicitly revoke client grants. Milestone 03
+  will add role-specific policies and grants. The M04 appointment exclusion constraint is already
+  in place as requested here. M04 still owns booking transactions, duration enforcement and API
+  status transitions. Milestone 08 will migrate nullable `real[]` embeddings to pgvector. The
+  fixtures do not populate embeddings.
+- Each fictional clinic has three profiles, three memberships, two patients (one unclaimed),
+  one provider, two services, one availability window, two appointments and one task. Across both
+  clinics there are six Auth users and six email identities. Fixed IDs and domain values matched
+  across two resets. Insert timestamps and salted password hashes are generated on load. Intake,
+  file, knowledge, notification and audit tables seed empty.
+
+#### Verification on 2026-12-12
+
+Windows commands use `npm.cmd` and `npx.cmd`. All service checks used local Docker.
+The locked CLI prints a deprecation warning for the explicit `--local` flag.
+
+| Verification ID | Command or procedure | Expected result | Actual result | Status | Evidence |
+| --- | --- | --- | --- | --- | --- |
+| V02.01 | `npx.cmd --no-install supabase db reset --local` twice after checking the local URI and Docker container | Both ordered migrations and the seed apply from empty | Both resets exited 0 and reloaded the seed | PASS | CLI logged both migration names and `Target: local stack (127.0.0.1:54322)` |
+| V02.02 | `npx.cmd --no-install supabase gen types typescript --local`, exact comparison, and `npm.cmd run typecheck` | Fresh types match the committed snapshot and typecheck exits 0 | Exact match with the snapshot and exit 0 for typecheck. The user approved committing the snapshot | PASS | Snapshot SHA-256 `43d24fc5546447648adadc3ba75e1ea6af708e8175f3d41d14218774d48a5a42` |
+| V02.03 | Inspect local Studio's Table Editor and Schema Visualizer in Chromium and compare edges with `pg_constraint` | All specified tables and relationships appear, including both job tables | All 18 public tables, both fictional clinic rows and all 23 foreign key edges appeared | PASS | Studio rendered the document-job and notification-job edges and all three appointment references |
+| V02.04 | Run rollback pgTAP inserts, including duplicate membership, invalid duration and time ranges, and cross-clinic references | Each invalid insert fails with the expected database error | All targeted assertions passed | PASS | Tests verified `23505` (unique), `23514` (check) and `23503` (foreign key) |
+| V02.05 | Query `pg_indexes`, count fixtures and fingerprint their domain values before and after reset | Membership, appointment, task and due-job indexes exist and clinic fixtures repeat | Required indexes were present. Fixture counts and fingerprints matched | PASS | Two clinics, six accounts, six memberships, four patients, two providers, four services, two windows, four appointments and two tasks |
+| V02.06 | `npx.cmd --no-install supabase test db --local` and local REST read checks | Database tests pass and both client roles are denied on every table | One file and 114 assertions passed. All 18 tables rejected reads from each role | PASS | `Result: PASS`; REST returned `42501` with HTTP 401 for anonymous and 403 for authenticated requests |
+| M02.A | Start Supabase and check CLI status, `pg_isready`, Auth and Studio. Sign in with the six fixture identities against local Auth | Local stack is healthy and each fixture identity signs in | Postgres accepted connections, Auth health and Studio returned 200, and six sign-ins returned the expected user IDs | PASS | Docker container `supabase_db_dentalflow-ai`; API and Studio on loopback |
+| M02.B | Open two PostgreSQL sessions and insert overlapping active appointments for the same provider | At most one write persists | The second insert waited for the first, then failed after the first committed. Exactly one row persisted | PASS | Rejected with `23P01`; the temporary appointment was removed |
+| M02.C | Repeat Milestone 01 preflight and clean-clone setup. Run `npm.cmd run test:e2e` again with the Milestone 02 files | Foundation page and fictional-data notice still render without browser or server errors | Foundation install, checks and Chromium passed in both baseline checkouts. M02 passed in the temporary checkout and again in the workspace after a clean dependency reinstall | PASS | Baseline ran 10 unit tests and one Chromium test per checkout. Final workspace Chromium run reported `1 passed (9.4s)` without dev-server errors |
+| Q.01 | `npm.cmd run format:check` | Supported files pass formatting | Exit 0 | PASS | `All matched files use Prettier code style!` |
+| Q.02 | `npm.cmd run lint` and `npm.cmd run typecheck` | Both exit 0 with strict TypeScript and zero lint warnings | Both exited 0 | PASS | ESLint ran with `--max-warnings=0`; Nuxt consumed the generated schema types |
+| Q.03 | `git status --short --branch --untracked-files=all`, `git diff --stat`, and per-file `git diff --no-index --stat` | Only scoped files, with standard names and locations | Reviewed tracked edits and all new paths on the milestone feature branch | PASS | Changed-file inventory below |
+| Q.04 | Review tracked and new sources, migration order, generated output, secrets and whitespace | Readable, maintainable changes with no private values in the source or public bundle | Handwritten checks passed. The raw CLI-generated file retains generator whitespace and is excluded from formatting and lint | PASS | `git diff --check` and new-file whitespace checks; zero known private matches across 35 source files and eight public assets; only `.env.example` tracked |
+| Q.05 | `npm.cmd run test`, `npm.cmd run build` and milestone-specific local checks | Tests and build succeed | 10 Vitest tests passed; build and required local database procedures exited 0 | PASS | Nitro reported `Build complete!`; baseline 605.29 kB minified chunk warning persisted |
+| Q.06 | Compare `AGENTS.md`, `CLAUDE.md`, both READMEs, the database guide, the milestone PDF and this evidence | Instructions, schema and evidence agree | Manual verification instructions and all required checks are recorded | PASS | [Database model and verification guide](database-model.md) |
+
+#### Changed files
+
+- `supabase/migrations/20261212000100_create_clinical_schema.sql`
+- `supabase/migrations/20261212000200_create_workflow_schema.sql`
+- `supabase/seed.sql`, `supabase/config.jsonc` and `supabase/tests/database/data_model.test.sql`
+- `types/database.types.ts` and `nuxt.config.ts`
+- `README.md`, `supabase/README.md`, `docs/database-model.md` and
+  `docs/implementation-status.md`
+
+Local verification required no hosted deployment, paid provider, or email dispatch. The user
+requested Milestone 03 and subsequently approved the Milestone 02 commit.
+
+An earlier workspace smoke run passed its browser assertions but logged Vite `#app-manifest`
+pre-transform errors during startup. The isolated checkout had clean output with the same app
+changes. Moving the old local dependency directory aside and reinstalling from the unchanged
+lockfile produced a clean repeat in the workspace. The build's existing chunk-size warning and the
+lockfile's 15 moderate npm advisories were unchanged.
 
 ### 03 · Authentication and tenant authorization
 

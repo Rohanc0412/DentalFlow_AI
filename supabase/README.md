@@ -1,7 +1,8 @@
 # Supabase
 
-This directory holds the local configuration for your Supabase project, along with the migrations, functions, and seed data you add over time. Commit it to version control, but leave out local CLI state such as `.temp/` and any file with secrets, like `functions/.env`.
+This directory contains the local configuration, ordered migrations, fictional seed data, and
+rollback-based database tests. The [database verification guide](../docs/database-model.md)
+documents the schema, local reset checks, and type comparison.
 
-Run `supabase --help` to see what the CLI can do, or read the [local development guide](https://supabase.com/docs/guides/local-development).
-
-[Supabase](https://supabase.com) is an open source Postgres development platform.
+Keep local CLI state such as `.temp/` and files with secrets such as `functions/.env` out of Git.
+Run database resets and load these fictional fixtures only in a local Supabase stack.

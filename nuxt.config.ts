@@ -17,7 +17,6 @@ export default defineNuxtConfig({
     url: supabase.url ?? '',
     key: supabase.key ?? '',
     redirect: false,
-    types: false,
   },
   runtimeConfig: {
     openaiApiKey: '',

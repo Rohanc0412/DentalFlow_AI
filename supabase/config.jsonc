@@ -76,8 +76,7 @@
 
     "seed": {
       // If enabled, seeds the database after migrations during a db reset.
-      // Milestone 02 introduces the seed file and enables seeding.
-      "enabled": false,
+      "enabled": true,
       // Specifies an ordered list of seed files to load during db reset.
       // Supports glob patterns relative to supabase directory: "./seeds/*.sql"
       "sql_paths": ["./seed.sql"],
