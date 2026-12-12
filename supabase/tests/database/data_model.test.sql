@@ -21,13 +21,16 @@ from expected_tables as expected
 left join pg_class as relation on relation.oid = to_regclass('public.' || expected.name)
 order by expected.name;
 
--- Inspect effective privileges, including privileges inherited from PUBLIC.
+-- Check effective grants. Milestone 03 allows scoped reads and keeps direct writes closed.
 select ok(
   has_table_privilege(client.name, 'public.' || expected.name,
-    'SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN') = false
+    'INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN') = false
   and has_any_column_privilege(client.name, 'public.' || expected.name,
-    'SELECT, INSERT, UPDATE, REFERENCES') = false,
-  client.name || ' has no table or column access to ' || expected.name
+    'INSERT, UPDATE, REFERENCES') = false
+  and has_any_column_privilege(client.name, 'public.' || expected.name, 'SELECT') = (
+    client.name = 'authenticated' and expected.name not in ('document_jobs', 'notification_jobs')
+  ),
+  client.name || ' has the intended table and column grants on ' || expected.name
 )
 from expected_tables as expected
 cross join (values ('anon'), ('authenticated')) as client(name)

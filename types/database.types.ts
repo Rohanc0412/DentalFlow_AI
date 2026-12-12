@@ -121,6 +121,32 @@ isOneToOne: false
       referencedColumns: ["clinic_id","id"]
     }
                   ]
+                },"clinic_invitations": {
+                  Row: {
+                    "accepted_at": string | null,"clinic_id": string,"created_at": string,"created_by": string,"email": string,"expires_at": string,"id": string,"role": Database["public"]['Enums']["clinic_role"]
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "accepted_at"?: string | null,"clinic_id": string,"created_at"?: string,"created_by": string,"email": string,"expires_at"?: string,"id"?: string,"role": Database["public"]['Enums']["clinic_role"]
+                  }
+                  Update: {
+                    "accepted_at"?: string | null,"clinic_id"?: string,"created_at"?: string,"created_by"?: string,"email"?: string,"expires_at"?: string,"id"?: string,"role"?: Database["public"]['Enums']["clinic_role"]
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "clinic_invitations_clinic_id_created_by_fkey"
+      columns: ["clinic_id","created_by"]
+isOneToOne: false
+      referencedRelation: "clinic_memberships"
+      referencedColumns: ["clinic_id","user_id"]
+    },{
+      foreignKeyName: "clinic_invitations_clinic_id_fkey"
+      columns: ["clinic_id"]
+isOneToOne: false
+      referencedRelation: "clinics"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"clinic_memberships": {
                   Row: {
                     "clinic_id": string,"created_at": string,"role": Database["public"]['Enums']["clinic_role"],"user_id": string
@@ -413,7 +439,17 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            [_ in never]: never
+            "accept_clinic_invitation":
+{ Args: { "invitation_id": string }; Returns: string
+                           },
+"issue_clinic_invitation":
+{ Args: { "invited_role": Database["public"]['Enums']["clinic_role"],"recipient_email": string,"target_clinic": string }; Returns: string
+                           },
+"registration_clinics":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "id": string,"name": string
+            }[]
+                           }
           }
           Enums: {
             "appointment_status": "scheduled"|"confirmed"|"checked_in"|"completed"|"cancelled"|"no_show","clinic_role": "patient"|"staff"|"admin","document_job_status": "pending"|"processing"|"succeeded"|"failed","document_processing_status": "pending"|"processing"|"review_required"|"approved"|"failed","extraction_review_status": "review_required"|"changes_requested"|"approved","intake_status": "draft"|"submitted"|"changes_requested"|"approved","notification_event_type": "booking_confirmation"|"appointment_reminder"|"appointment_rescheduled"|"appointment_cancelled"|"intake_reminder","notification_job_status": "pending"|"processing"|"accepted"|"delivered"|"failed"|"uncertain"|"cancelled","task_priority": "low"|"normal"|"high"|"urgent","task_status": "open"|"in_progress"|"completed"|"cancelled"

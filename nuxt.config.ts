@@ -13,10 +13,18 @@ export default defineNuxtConfig({
   css: ['~/assets/css/main.css'],
   typescript: { strict: true },
   ui: { fonts: false, colorMode: false },
+  icon: { fallbackToApi: false },
   supabase: {
     url: supabase.url ?? '',
     key: supabase.key ?? '',
     redirect: false,
+    // Nitro owns the cookie session and does not serialize it into the page payload.
+    useSsrCookies: false,
+    cookieOptions: {
+      httpOnly: true,
+      sameSite: 'lax',
+      secure: process.env.NODE_ENV === 'production',
+    },
   },
   runtimeConfig: {
     openaiApiKey: '',

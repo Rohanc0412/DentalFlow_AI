@@ -5,6 +5,9 @@ foundation, strict TypeScript, a local Supabase stack and test tooling. Use fict
 Milestone 02 adds the clinic database model and repeatable local fixtures. See the
 [database model and verification guide](docs/database-model.md) for the ER diagrams, Studio checks,
 and database tests.
+Milestone 03 adds authentication and clinic-specific access. See the
+[authentication guide](docs/authentication.md) for the demo accounts, local email inbox, permission
+matrix, and verification procedures.
 
 ## Local setup from a fresh clone
 
@@ -38,7 +41,7 @@ and database tests.
    `NUXT_PUBLIC_SUPABASE_URL` and `NUXT_PUBLIC_SUPABASE_KEY`. Use those names when injecting settings
    into a built server. Keep privileged keys out of these public settings. Never commit `.env`.
 
-4. Run `npm run dev` and open <http://localhost:3000>. The page displays the product name and the
+4. Run `npm run dev` and open <http://127.0.0.1:3000>. The page displays the product name and the
    fictional-data notice. The Supabase status output shows the local Studio URL.
 
 On Windows PowerShell, use `npm.cmd` and `npx.cmd` in place of `npm` and `npx` if PowerShell blocks

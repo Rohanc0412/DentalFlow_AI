@@ -1,8 +1,8 @@
 -- Local demonstration data only. All names, identities and appointments are fictional.
 create temporary table demo_accounts (
   user_id uuid primary key,
-  clinic_id uuid not null,
-  role public.clinic_role not null,
+  clinic_id uuid,
+  role public.clinic_role,
   name text not null,
   email text not null
 ) on commit drop;
@@ -19,7 +19,9 @@ insert into demo_accounts (user_id, clinic_id, role, name, email) values
   ('20000000-0000-4000-8000-000000000005', '10000000-0000-4000-8000-000000000002',
     'staff', 'Demo Provider B', 'staff.b@example.invalid'),
   ('20000000-0000-4000-8000-000000000006', '10000000-0000-4000-8000-000000000002',
-    'admin', 'Demo Admin B', 'admin.b@example.invalid');
+    'admin', 'Demo Admin B', 'admin.b@example.invalid'),
+  ('20000000-0000-4000-8000-000000000007', null,
+    null, 'Demo Unassigned Account', 'unassigned@example.invalid');
 
 insert into auth.users (
   instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
@@ -51,7 +53,7 @@ insert into public.profiles (id, name, email)
 select user_id, name, email from demo_accounts;
 
 insert into public.clinic_memberships (clinic_id, user_id, role)
-select clinic_id, user_id, role from demo_accounts;
+select clinic_id, user_id, role from demo_accounts where clinic_id is not null;
 
 insert into public.patients (id, clinic_id, user_id, name) values
   ('30000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000001',

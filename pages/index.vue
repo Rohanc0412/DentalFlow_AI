@@ -12,7 +12,11 @@ useHead({
       <h1 class="text-3xl font-semibold tracking-tight text-highlighted sm:text-4xl">
         DentalFlow AI
       </h1>
-      <p class="mt-3 text-base text-muted">Local development foundation</p>
+      <p class="mt-3 text-base text-muted">Access your fictional clinic portal.</p>
+      <div class="mt-5 flex flex-wrap gap-3">
+        <UButton to="/login">Sign in</UButton>
+        <UButton to="/register" color="neutral" variant="outline">Register as a patient</UButton>
+      </div>
       <p class="mt-6 border-t border-default pt-4 text-sm text-toned">
         Synthetic patient data only. For demonstration use.
       </p>

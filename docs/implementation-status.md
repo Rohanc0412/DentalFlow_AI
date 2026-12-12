@@ -1,6 +1,6 @@
 # DentalFlow AI implementation status
 
-**Updated 2026-12-12.** Milestones 01 and 02 are complete.
+**Updated 2026-12-12.** Milestones 01, 02, and 03 are complete. Milestone 04 awaits approval.
 Milestones 02–15 require verification of their immediate predecessor and approval to start. The
 PDFs and [shared coding standards](CODING_STANDARDS.md) define the full requirements. The records
 below track dependencies, verification and evidence.
@@ -226,18 +226,95 @@ lockfile's 15 moderate npm advisories were unchanged.
 
 [Milestone 03 specification](milestones/03_authentication_and_tenant_authorization.pdf)
 
-**State** · Not started  
-**Dependencies** · 02 and two clinics with seeded role identities  
-**Completion criteria** · Implement patient-only registration, verification, login, logout, reset and protected invitations. Derive roles from clinic membership. Enforce server authorization and role-specific RLS on exposed tables and Storage. Record audit metadata and verify a fresh reset and generated types.
+**State** · Complete and locally verified on `milestone-03/authentication`.
 
-| ID | Check and expected outcome | Baseline |
-| --- | --- | --- |
-| V03.01 | Register with forged `role=admin` metadata and confirm patient-only access. | BLOCKED |
-| V03.02 | Log in and out as each seeded role and verify direct protected navigation. | BLOCKED |
-| V03.03 | Unauthenticated or forged-ID API requests return 401 or 403/404 without exposure or mutation. | BLOCKED |
-| V03.04 | `npx supabase test db` proves ownership and cross-patient/cross-clinic read and write isolation. | BLOCKED |
-| V03.05 | Patient and other-clinic admin grants fail. Same-clinic admin grant succeeds. | BLOCKED |
-| V03.06 | Audit metadata is present and browser bundle/network contain no privileged keys or sensitive content. | BLOCKED |
+**Dependencies** · Milestones 01 and 02. After the user approved the predecessor commit, Milestone 02
+was recorded as `966a90b` and the Milestone 03 branch was created from it. Before implementation,
+the foundation smoke test and 10 Vitest tests passed, the 114 existing database assertions passed,
+and local generation matched the Milestone 02 type snapshot.
+
+#### Implementation checklist
+
+1. [x] Review the authoritative PDFs, Git state, schema, RLS, Supabase configuration, and previous
+   verification evidence. Identify the predecessor commit gate and resolve it with approval.
+2. [x] Enable local confirmation and recovery mail. Add patient registration, login, logout,
+   verification, recovery, and cookie-backed session handling.
+3. [x] Use verified Supabase identities and authoritative clinic membership at each boundary. Guard
+   role routes and independently enforce scoping in protected Nitro handlers and RLS.
+4. [x] Add expiring, verified-address invitations for clinic administrators and transactional audit
+   metadata for invitation issuance and role grants.
+5. [x] Seed an unassigned fixture, regenerate types, and add rollback pgTAP and Chromium tests.
+6. [x] Document the permission matrix, local account setup, user flows, and manual verification.
+7. [x] Commit the Milestone 03 changes and generated types for the requested GitHub push.
+
+#### Architecture and scope
+
+- Migration `20261212000300_add_clinic_authorization.sql` adds patient bootstrap, a limited public
+  clinic directory, nonrecursive role checks under a private schema, authenticated read policies,
+  and a private patient-object read policy. The clinic and user composite keys from Milestone 02
+  were preserved. Direct client writes remain closed. Worker tables retain no client grant.
+- Migration `20261212000400_add_clinic_invitations.sql` adds a clinic-scoped invitation table and
+  two restricted operations. An administrator can share a three-day link for staff or admin access.
+  Only the verified recipient can accept it. Issuance and acceptance are audited without storing
+  the email address or invitation link in audit events. The app does not need a service-role key.
+- The local Supabase configuration enables confirmation and recovery templates and uses the
+  Docker-hosted inbox. Verification and recovery links require a user action before consumption.
+  Same-origin JSON writes use bounded validation. Auth cookies are HTTP-only, same-site and
+  secure in production. Nitro does not put raw sessions into rendered pages. Access tokens follow
+  the Supabase expiration configured in the local stack.
+- The 114 Milestone 02 assertions remain in place. The grant assertions now expect scoped
+  authenticated reads where Milestone 03 authorizes them, while continuing to reject direct
+  writes and client reads of both job tables. The pre-change results are recorded above.
+- Booking, intake and document workflows still own their business mutations and audit events in
+  their respective milestones. Milestone 03 authorizes the existing schema and supplies the
+  access patterns those workflows will use.
+
+#### Verification on 2026-12-12
+
+All services and email delivery used Docker on the local machine. PowerShell commands use the
+`.cmd` launchers. The locked CLI reports a deprecation warning for the explicit local flag.
+
+| Verification ID | Command or procedure | Expected result | Actual result | Status | Evidence |
+| --- | --- | --- | --- | --- | --- |
+| V03.01 | Chromium registration with additional `role=admin`, plus Auth bootstrap pgTAP | Verified account gets patient access only | Registration and confirmation succeeded and the authoritative membership was patient | PASS | Chromium opened Patient portal; pgTAP verified untrusted role metadata |
+| V03.02 | Chromium login and logout for both patient, staff and administrator fixtures and the unassigned account | Correct portal and clinic, with unauthorized routes denied | Each role entered its own portal, cross-clinic routes were denied, and unassigned account saw the access-unavailable page | PASS | Six role tests and the unassigned account scenario |
+| V03.03 | Anonymous, malformed-session, wrong-origin, and forged-resource Nitro requests | Reject with 401, 403, or 404 without disclosure | Valid same-clinic access returned 200. Missing and malformed sessions returned 401, unauthorized clinics 403, and hidden patients 404 | PASS | Chromium request assertions against local Nitro |
+| V03.04 | `npx.cmd --no-install supabase test db --local` using real database roles and different authenticated claims | Ownership, cross-clinic reads and writes, job and Storage access behave as intended | 166 assertions passed in two files, including 114 model assertions and 52 authorization assertions | PASS | `Files=2, Tests=166`, `Result: PASS` |
+| V03.05 | Issue an invitation as patient, another clinic administrator, and the correct administrator. Accept under the correct and wrong email, then attempt replay | Only authorized issue and verified acceptance succeeds | Unauthorized issuance, wrong-recipient acceptance and replay were denied. Same-clinic issuance and acceptance granted staff | PASS | pgTAP and Chromium. Browser scenario also verified separate patient and staff memberships in two clinics |
+| V03.06 | Inspect issuance/grant audit rows, session cookies, browser responses, and build assets | Metadata-only audit and no privileged values exposed | End-to-end tests confirmed two metadata events. Production preview verified secure HTTP-only cookies, same-origin requests, and no raw access token in protected HTML. The scan found zero known private values | PASS | Chromium, SQL, and redacted scans of 71 source files and 28 public build files |
+| M03.A | Loopback preflight, `supabase db reset --local`, and fresh type generation | All migrations and fixtures apply from empty and types match | Four migrations applied, fixture seed reloaded, regenerated types matched exactly | PASS | CLI reported `Target: local stack (127.0.0.1:54322)`; snapshot SHA-256 `8985588e14851463b3ebd9d8bf7f08f4dc08b13d0475a9e6a71acab4e32bddf3` |
+| M03.B | Chromium with the local email inbox, confirmation and recovery links, reload, login and logout | Unverified and old passwords are rejected, session survives reload, and logout removes the session | Complete flow passed, including confirmation, recovery, old-password rejection, new-password sign-in, and no remaining session after logout | PASS | Local inbox on port 54324; authenticated browser and Auth session assertions |
+| M03.C | Local Studio and production preview browser inspection | RLS and scoped policies are visible, the sign-in form works on mobile and via keyboard | Studio showed the invitation and appointment policies. At 375 px, the form fit and the password visibility control worked via keyboard | PASS | Studio in Chromium and policy catalog, showing 19 RLS-enabled public tables, 17 public policies, and one patient-object policy |
+| Q.01 | `npm.cmd run format:check` | Supported files use expected format | Exit 0 | PASS | Prettier reported all files matched |
+| Q.02 | `npm.cmd run lint` and `npm.cmd run typecheck` | Zero warnings and strict type checks pass | Both passed in final verification sequence | PASS | ESLint used `--max-warnings=0`; shared Zod and generated database types are checked |
+| Q.03 | `git status --short --untracked-files=all`, tracked and new-file diff statistics | Standard names and milestone-only changes | Inspected all implementation paths and the unrelated Studio snippet | PASS | File inventory below. The user-owned snippet remained separate |
+| Q.04 | Review migrations, policies, routes, tests, types, and source diff | No regression in clinic boundaries or private credential exposure | Reviewed privilege boundaries, raw generated output and fixture-only artifacts. Source and public bundle scans passed | PASS | No new dependencies. Formatting exemptions apply to generated types and evidence tables |
+| Q.05 | `npm.cmd run test`, `npm.cmd run test:e2e`, `npm.cmd run build` and database tests | App, browser and database regression checks pass | 10 unit tests, 10 Chromium tests and 166 database assertions passed. Production build succeeded | PASS | Chromium reported `10 passed (29.2s)`. DB and inbox reported zero remaining E2E accounts and messages |
+| Q.06 | Review the four project instruction/specification files, README, tracker and manual guide | Documentation reflects the implementation and results | Auth flows, seed accounts, permission matrix, implementation boundaries and evidence documented | PASS | [Authentication and clinic access](authentication.md) |
+
+#### Changed files
+
+- `nuxt.config.ts`, `playwright.config.ts`, `README.md`, and `pages/index.vue`.
+- `components/AuthCard.vue`, `components/PasswordField.vue`, `components/ClinicDashboard.vue`,
+  `components/ClinicInvitationForm.vue`, `composables/useAuthForm.ts`,
+  `composables/useClinicViewer.ts`, `composables/useClinicSignOut.ts`, and
+  `middleware/clinic-access.ts`.
+- `pages/login.vue`, `pages/register.vue`, `pages/confirm-email.vue`,
+  `pages/forgot-password.vue`, `pages/reset-password.vue`, `pages/accept-invitation.vue`,
+  `pages/no-access.vue`, `pages/portal.vue`, and the three `*/dashboard.vue` role pages.
+- `shared/auth.schema.ts`, `server/utils/auth.ts`, `server/utils/auth-request.ts`,
+  `server/middleware/auth-headers.ts`, the three auth handlers in `server/api/auth/`, and the
+  protected patient and invitation handlers in `server/api/clinics/` and
+  `server/api/invitations/`.
+- The two Milestone 03 migrations, `supabase/config.jsonc`, `supabase/seed.sql`, the two email
+  templates, `types/database.types.ts`, both database tests, and
+  `tests/e2e/authentication.spec.ts`.
+- `docs/authentication.md` and `docs/implementation-status.md`.
+
+Initial browser runs exposed form interaction before hydration and test timing around client
+navigation. The forms now enable after mounting, and tests wait for the destination page before
+interacting with it. The final build exited 0 with existing chunk-size guidance and warnings about
+dependency annotations in Zod. No hosted or billable services were part of this verification.
 
 ### 04 · Appointment scheduling and Realtime
 
