@@ -32,20 +32,38 @@ describe('runtime configuration', () => {
     ])
   })
 
+  it('requires a deliberate choice to use mock AI with a hosted database', () => {
+    const hosted = {
+      ...mockConfig,
+      public: {
+        supabase: { ...mockConfig.public.supabase, url: 'https://example.supabase.co' },
+      },
+    }
+    expect(runtimeConfigSchema.safeParse(hosted).error?.issues[0]?.path).toEqual([
+      'allowHostedAiMocks',
+    ])
+    expect(runtimeConfigSchema.safeParse({ ...hosted, allowHostedAiMocks: 'true' }).success).toBe(
+      true,
+    )
+  })
+
   it('rejects invalid boolean strings', () => {
     const result = runtimeConfigSchema.safeParse({ ...mockConfig, aiMockMode: 'enabled' })
 
     expect(result.error?.issues[0]?.path).toEqual(['aiMockMode'])
   })
 
-  it.each(['not a URL', 'https://user:password@example.test'])('rejects URL %s', (url) => {
-    const result = runtimeConfigSchema.safeParse({
-      ...mockConfig,
-      public: { supabase: { ...mockConfig.public.supabase, url } },
-    })
+  it.each(['not a URL', 'https://user:password@example.test', 'http://example.test'])(
+    'rejects URL %s',
+    (url) => {
+      const result = runtimeConfigSchema.safeParse({
+        ...mockConfig,
+        public: { supabase: { ...mockConfig.public.supabase, url } },
+      })
 
-    expect(result.error?.issues[0]?.path).toEqual(['public', 'supabase', 'url'])
-  })
+      expect(result.error?.issues[0]?.path).toEqual(['public', 'supabase', 'url'])
+    },
+  )
 
   it.each([
     ['', false],

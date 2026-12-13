@@ -26,6 +26,8 @@ function cleanup(day: string) {
        select id from public.appointments
        where clinic_id = :'clinic' and starts_at >= :'day'::date
          and starts_at < :'day'::date + 1;
+     delete from public.tasks where appointment_id in (select id from test_visits);
+     delete from public.notifications where appointment_id in (select id from test_visits);
      delete from public.notification_jobs where appointment_id in (select id from test_visits);
      delete from public.audit_logs where entity_id in (select id from test_visits);
      delete from public.appointments where id in (select id from test_visits);
@@ -249,6 +251,14 @@ test('simultaneous bookings return one 201 and one 409 and reject invalid or una
       }),
     ])
     expect(races.map((response) => response.status()).sort()).toEqual([201, 409])
+    const conflict = races.find((response) => response.status() === 409)
+    if (!conflict) throw new Error('Expected one scheduling conflict.')
+    expect(await conflict.json()).toEqual({
+      error: true,
+      statusCode: 409,
+      statusMessage: expect.any(String),
+      requestId: conflict.headers()['x-request-id'],
+    })
     const booked = races.find((response) => response.status() === 201)
     if (!booked) throw new Error('Expected one successful booking.')
     const { id }: { id: string } = await booked.json()

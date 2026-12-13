@@ -1,4 +1,8 @@
-export function useAppointmentRealtime(clinicId: string, refresh: () => void | Promise<void>) {
+export function useAppointmentRealtime(
+  clinicId: string,
+  refresh: () => void | Promise<void>,
+  scope?: 'operations',
+) {
   const state = ref<'connecting' | 'live' | 'retrying'>('connecting')
   let source: EventSource | undefined
   let retry: ReturnType<typeof setTimeout> | undefined
@@ -17,7 +21,8 @@ export function useAppointmentRealtime(clinicId: string, refresh: () => void | P
   function connect() {
     if (closed) return
     const stream = new EventSource(
-      '/api/appointments/realtime?' + new URLSearchParams({ clinicId }),
+      '/api/appointments/realtime?' +
+        new URLSearchParams(scope ? { clinicId, scope } : { clinicId }),
     )
     source = stream
     stream.addEventListener('ready', () => {

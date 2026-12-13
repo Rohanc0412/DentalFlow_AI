@@ -85,7 +85,9 @@ export async function listDocuments(
     .order('created_at', { ascending: false })
     .order('id')
     .range(offset, offset + DOCUMENT_PAGE_SIZE)
-  if (input.status) query.eq('processing_status', input.status)
+  if (input.status === 'awaiting_processing')
+    query.in('processing_status', ['pending', 'processing'])
+  else if (input.status) query.eq('processing_status', input.status)
   if (staff && input.search) {
     query.ilike('original_filename', `%${escapeSchedulingSearch(input.search)}%`)
   }

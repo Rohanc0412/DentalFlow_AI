@@ -8,6 +8,8 @@ import {
 } from '~/shared/appointment'
 import {
   clinicQuerySchema,
+  appointmentIdSchema,
+  appointmentStatusSchema,
   statusChangeSchema,
   type AppointmentStatus,
 } from '~/shared/appointment.schema'
@@ -16,11 +18,17 @@ import { clinicDate } from '~/shared/clinic-time'
 const props = defineProps<{ clinic: ClinicMembership; intakeOverview?: boolean }>()
 const staff = props.clinic.role !== 'patient'
 const clinicQuery = { clinicId: props.clinic.clinicId }
+const route = useRoute()
+const filteredVisit = computed(() => {
+  const result = appointmentIdSchema.safeParse({ id: route.query.visit })
+  return staff && result.success ? result.data.id : undefined
+})
 const view = ref<'upcoming' | 'history'>('upcoming')
 const startDate = ref('')
 const days = ref(1)
 const providerId = ref('')
-const status = ref<AppointmentStatus | ''>('')
+const initialStatus = appointmentStatusSchema.safeParse(route.query.status)
+const status = ref<AppointmentStatus | ''>(staff && initialStatus.success ? initialStatus.data : '')
 const searchInput = ref('')
 const search = ref('')
 const page = ref(1)
@@ -31,7 +39,9 @@ const notice = ref('')
 const { pending, error, submit } = useAuthForm()
 const query = computed(() => ({
   ...clinicQuery,
-  startDate: staff ? startDate.value || undefined : undefined,
+  appointmentId: filteredVisit.value,
+  upcomingOnly: staff && route.query.upcoming === 'true' ? 'true' : undefined,
+  startDate: staff && !filteredVisit.value ? startDate.value || undefined : undefined,
   days: days.value,
   providerId: providerId.value || undefined,
   status: status.value || undefined,
@@ -106,6 +116,13 @@ async function updateStatus(visit: Appointment, next: AppointmentStatus) {
         "
       />
       <div class="flex flex-wrap gap-2">
+        <UButton
+          v-if="filteredVisit"
+          :to="{ path: route.path, query: { clinic: clinic.clinicId } }"
+          variant="outline"
+        >
+          Clear appointment selection
+        </UButton>
         <template v-if="staff">
           <UButton
             :variant="showBooking ? 'outline' : 'solid'"

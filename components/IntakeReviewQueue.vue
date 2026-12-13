@@ -3,6 +3,7 @@ import type { ClinicMembership } from '~/shared/auth.schema'
 import { formatClinicTime } from '~/shared/clinic-time'
 import { INTAKE_STATUS_LABELS, intakeRoute, type IntakeList } from '~/shared/intake'
 import type { IntakeStatus } from '~/shared/intake.schema'
+import { intakeStatusSchema } from '~/shared/intake.schema'
 
 const props = defineProps<{ clinic: ClinicMembership }>()
 const statuses = (Object.keys(INTAKE_STATUS_LABELS) as IntakeStatus[]).filter(
@@ -10,7 +11,15 @@ const statuses = (Object.keys(INTAKE_STATUS_LABELS) as IntakeStatus[]).filter(
 )
 const searchInput = ref('')
 const search = ref('')
-const selectedStatus = ref<IntakeStatus | ''>('')
+const route = useRoute()
+const initialStatus = intakeStatusSchema.safeParse(route.query.status)
+const selectedStatus = ref<IntakeStatus | 'pending_review' | ''>(
+  route.query.status === 'pending_review'
+    ? 'pending_review'
+    : initialStatus.success
+      ? initialStatus.data
+      : '',
+)
 const page = ref(1)
 const { data, pending, error, refresh } = useFetch<IntakeList>('/api/intake', {
   query: computed(() => ({
@@ -55,6 +64,7 @@ function changePage(offset: number) {
             @change="page = 1"
           >
             <option value="">All statuses</option>
+            <option value="pending_review">Awaiting review</option>
             <option v-for="value in statuses" :key="value" :value="value">
               {{ INTAKE_STATUS_LABELS[value] }}
             </option>

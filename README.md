@@ -88,6 +88,16 @@ Follow the [assistant setup and verification guide](docs/assistant.md) to config
 `dispatch-notifications` in mock mode and set its dedicated `NOTIFICATION_WORKER_SECRET` in
 the Playwright terminal as described in the [notification guide](docs/notifications.md).
 
+For the staff dashboard, open `/staff/dashboard` or `/admin/dashboard` with a seeded clinic
+account. The [staff operations guide](docs/staff-operations.md) covers clinic workflows, metric
+definitions, optional local data, and the independent browser and Studio walkthrough.
+
+Run `npm run test:coverage` for the Vitest report in `coverage/index.html` and the 85% critical
+line gate. Run
+`npm run test:integration` with the dedicated local Supabase URL and publishable key to
+exercise real Auth, PostgREST and Storage. The [Milestone 11 walkthrough](docs/milestone-11-testing.md)
+includes disposable stack setup, browser and Studio checks, and the full verification commands.
+
 To verify that the built app starts, run `npm run preview -- --port 3107` after the build and open
 <http://127.0.0.1:3107>. The preview uses the local Supabase settings from `.env`.
 
@@ -97,6 +107,11 @@ The Nuxt app uses a public Supabase URL and publishable key. Nuxt's private sett
 from extraction worker credentials. The extraction Edge Function reads `OPENAI_API_KEY` and
 `ANTHROPIC_API_KEY` from its own secret store when real mode is explicitly enabled. The default
 mock mode allows startup and extraction without paid credentials.
+With a hosted Supabase URL, set `NUXT_ALLOW_HOSTED_AI_MOCKS=true` to opt in to mock AI,
+or explicitly configure live mode. Hosted Edge Functions require `AI_MOCK_MODE` for
+extraction and embedding and `NOTIFICATION_PROVIDER` for dispatch.
+Supabase identifies hosted invocations through its deployment environment.
+[Supabase Edge Function environment variables](https://supabase.com/docs/guides/functions/secrets#default-secrets).
 
 | Setting                                             | Purpose                                                                                                                  |
 | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |

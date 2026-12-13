@@ -1,5 +1,5 @@
 <script setup lang="ts">
-definePageMeta({ middleware: 'clinic-access', clinicRole: 'staff' })
+definePageMeta({ middleware: 'clinic-access', clinicRole: 'staff', layout: 'staff' })
 useHead({ title: 'Intake review | DentalFlow AI' })
 const clinic = useSchedulingClinic('staff')
 </script>

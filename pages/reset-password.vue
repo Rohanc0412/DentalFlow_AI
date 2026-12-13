@@ -20,7 +20,7 @@ function resetPassword() {
 
 <template>
   <AuthCard title="Choose a new password">
-    <form class="space-y-4" @submit.prevent="resetPassword">
+    <form method="post" class="space-y-4" @submit.prevent="resetPassword">
       <PasswordField v-model="password" autocomplete="new-password" />
       <p v-if="error" role="alert" class="text-sm text-error">{{ error }}</p>
       <UButton type="submit" :disabled="pending" :aria-busy="pending" block>

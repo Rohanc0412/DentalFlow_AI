@@ -8,7 +8,7 @@ const patientA = '30000000-0000-4000-8000-000000000001'
 const patientB = '30000000-0000-4000-8000-000000000003'
 const unclaimedA = '30000000-0000-4000-8000-000000000002'
 
-test.use({ trace: 'off' })
+test.use({ trace: 'off', screenshot: 'off' })
 
 async function signIn(page: Page, email: string, password: string) {
   await page.goto('/login')

@@ -1,20 +1,26 @@
 import { createEventStream } from 'h3'
-import { clinicQuerySchema } from '~/shared/appointment.schema'
+import { operationsRealtimeSchema } from '~/shared/staff-operations.schema'
 
 const STREAM_LIFETIME_MS = 20_000
 
 export default defineEventHandler(async (event) => {
-  const { clinicId } = schedulingQuery(event, clinicQuerySchema)
-  const { client, user, membership } = await requireSchedulingRole(event, clinicId)
+  const { clinicId, scope } = schedulingQuery(event, operationsRealtimeSchema)
+  const { client, user, membership } = await requireSchedulingRole(
+    event,
+    clinicId,
+    scope === 'operations' ? SCHEDULING_STAFF : undefined,
+  )
   const { data, error } = await client.auth.getSession()
   if (error || !data.session) {
     throw createError({ statusCode: 401, statusMessage: 'Sign in to continue.' })
   }
 
   const topic =
-    membership.role === 'patient'
-      ? `appointments:patient:${clinicId}:${user.id}`
-      : `appointments:staff:${clinicId}`
+    scope === 'operations'
+      ? `operations:staff:${clinicId}`
+      : membership.role === 'patient'
+        ? `appointments:patient:${clinicId}:${user.id}`
+        : `appointments:staff:${clinicId}`
 
   // The bearer stays on the server. RLS authorizes each new Realtime join and Nitro relays signals.
   await client.realtime.setAuth(data.session.access_token)

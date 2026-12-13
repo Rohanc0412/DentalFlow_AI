@@ -9,8 +9,13 @@ const staff = computed(() => props.clinic.role !== 'patient')
 const title = computed(() => (staff.value ? 'Clinic documents' : 'My documents'))
 const selected = computed(() => documentIdSchema.safeParse({ id: route.query.document }))
 const page = ref(1)
-const status = ref<DocumentStatus | undefined>(
-  staff.value && route.query.review === 'required' ? 'review_required' : undefined,
+const status = ref<DocumentStatus | 'awaiting_processing' | undefined>(
+  staff.value && route.query.review === 'required'
+    ? 'review_required'
+    : staff.value &&
+        (route.query.status === 'failed' || route.query.status === 'awaiting_processing')
+      ? route.query.status
+      : undefined,
 )
 const search = ref('')
 const appliedSearch = ref('')
@@ -105,6 +110,7 @@ const listLocation = computed(() => ({
               @change="page = 1"
             >
               <option :value="undefined">All statuses</option>
+              <option value="awaiting_processing">Awaiting processing</option>
               <option v-for="value in processingStatuses" :key="value" :value="value">
                 {{ documentStatusLabel(value, staff) }}
               </option>

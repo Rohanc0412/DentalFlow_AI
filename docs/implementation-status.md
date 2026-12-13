@@ -1,8 +1,7 @@
 # DentalFlow AI implementation status
 
-**Updated 2026-12-13.** Milestone 08 has a local mock checkpoint. The owner approved proceeding
-while the Milestone 07 live checks and independent confirmation remain open. The earlier
-verification records are preserved below.
+**Updated 2026-12-13.** Milestone 11 is closed with an owner-approved exception for five
+moderate dependency findings. Earlier verification and approval records follow.
 Milestones 02–15 require verification of their immediate predecessor and approval to start. The
 PDFs and [shared coding standards](CODING_STANDARDS.md) define the full requirements. The records
 below track dependencies, verification and evidence.
@@ -355,8 +354,8 @@ checkout was verified clean and moved to the Windows Recycle Bin.
 
 [Milestone 04 specification](milestones/04_appointment_scheduling_and_realtime.pdf)
 
-**State** · Implemented and locally verified on `milestone-04/appointment-scheduling`. Independent
-manual confirmation is pending.
+**State** · Complete. Local verification passed on `milestone-04/appointment-scheduling`. The
+project owner confirmed the independent walkthrough on 2026-12-13.
 
 **Dependencies** · 03, plus the appointment and notification job schema from 02
 
@@ -445,7 +444,9 @@ default demo and the user account data were preserved. No hosted or billable ser
 | Q.04 | Independent review of the diff, locks and retry paths, RLS and streams, and redacted credential scan. | Readable implementation with tenant boundaries intact and no privileged values exposed. | `git diff --check` passed. The scan found zero private-value matches in 113 source files and 35 public assets. The Realtime bearer stays in Nitro. | PASS | Full source review, redacted scan counts, and browser and pgTAP authorization evidence. |
 | Q.05 | `npm.cmd run test`, `npm.cmd run build`, `npm.cmd run test:e2e -- --workers=1`, and local pgTAP. | New and prior local verification pass. | 16 Vitest tests, 12 Chromium tests, and 229 pgTAP assertions passed. Nitro reported `Build complete!`. | PASS | Chromium reported `12 passed (37.8s)`. pgTAP reported `Files=3, Tests=229` and `Result: PASS`. |
 | Q.06 | Review instructions, milestone PDF, tracker, README, and the browser and Studio walkthrough. | Documentation reflects the implemented API and contains observable evidence. | Documented all seven milestone checks, shared checks, decisions, file scope, and independent manual steps. | PASS | [Appointment scheduling and Realtime](appointments.md). |
-| M04.M | Independent manual verification with the browser, PowerShell, and Studio. | The project owner confirms the walkthrough and expected results. | Project-owner confirmation is pending. The browser suite and rollback SQL verified the automated counterparts. | BLOCKED | [Manual browser checks](appointments.md#manual-browser-checks). |
+| M04.M | Independent manual verification with the browser, PowerShell, and Studio. | The project owner confirms the walkthrough and expected results. | On 2026-12-13, the project owner reported that all walkthrough results matched expectations. | PASS | Project-owner confirmation in chat and [manual browser checks](appointments.md#manual-browser-checks). |
+
+The owner confirmation updated only `docs/implementation-status.md`.
 
 Earlier isolated regression runs encountered a stale Auth template mount after Nuxt regenerated
 its build folder. Restarting the disposable stack from its stable test directory restored the
@@ -456,9 +457,8 @@ query reported `0:0:0` for test appointments, windows, and Auth users before the
 
 [Milestone 05 specification](milestones/05_digital_patient_intake.pdf)
 
-**State** · Implemented and verified locally on `milestone-05/digital-patient-intake`. Independent
-project-owner verification was pending at the local checkpoint. The project owner subsequently
-reported Milestone 05 complete when authorizing Milestone 06.
+**State** · Complete. Local verification passed on `milestone-05/digital-patient-intake`. The project
+owner confirmed the independent walkthrough on 2026-12-13.
 
 **Dependencies** · 04, booked appointments and patient ownership  
 **Completion criteria** · Deliver a multi-step synthetic intake with shared Zod validation, draft and submission APIs, immutable submitted versions, and an authorized staff queue with missing fields, review notes, corrections and audit events.
@@ -519,7 +519,7 @@ PowerShell blocked the npm and npx script shims, so verification used the corres
 | V05.06 | Anonymous, unrelated patient and cross-clinic staff trials and audit inspection | Unauthorized access is denied and audit stores metadata only | Anonymous API returned 401, other-clinic calls returned 403/404, and same-clinic unrelated patient read/write attempts were denied. Patients could not approve or read private notes | PASS | Chromium API assertions and pgTAP roles, policies and audit scan |
 | M05.A | `npx.cmd supabase --workdir <local QA> db reset --local`, `test db`, and `gen types typescript --local` | Reset and tests pass with matching regenerated types | Seven migrations and fixtures applied. Four SQL files and 284 assertions passed, including 55 intake assertions. Snapshot matched exactly | PASS | Loopback target 55322. `Result: PASS`. SHA-256 `ab82a8bbcefe07452f3551be6988ba5d2a7a410f7011755226a0be10051779c8` |
 | M05.B | Local Studio health, constraint inspection and post-test fixture cleanup | Studio responds, composite key and intake RLS policies exist, browser fixtures are removed | Studio returned 200. One composite appointment reference and two intake policies found. Intake, note, linked task and test appointment and availability counts were zero. The disposable stack was stopped and removed | PASS | Local Studio on 55323, Postgres catalog, `0:0:0:0:0` cleanup query and the original stack still running |
-| M05.M | Project owner follows the [independent manual walkthrough](intake.md#independent-powershell-browser-and-studio-verification) | Owner confirms browser, mobile, PowerShell and Studio results | Independent confirmation has not been supplied. The Chromium and database counterparts ran locally | BLOCKED | Pending project-owner confirmation |
+| M05.M | Project owner follows the [independent manual walkthrough](intake.md#independent-powershell-browser-and-studio-verification) | Owner confirms browser, mobile, PowerShell and Studio results | On 2026-12-13, the project owner confirmed that they verified the intake walkthrough | PASS | Project-owner confirmation in chat |
 | Q.01 | `npm.cmd run format:check` | Exit 0 with all supported files formatted | Exit 0 | PASS | `All matched files use Prettier code style!` |
 | Q.02 | `npm.cmd run lint` and `npm.cmd run typecheck` | Exit 0 with strict types and no lint warnings | Both exit 0 | PASS | ESLint `--max-warnings=0`. Nuxt uses locked 3.21.11 |
 | Q.03 | `git status --short --branch --untracked-files=all`, `git diff --stat` and new-file inventory | Scoped paths and standardized names | Feature-branch working tree reviewed, including bracketed Nuxt routes and new SQL files | PASS | Changed-file inventory below |
@@ -544,7 +544,7 @@ PowerShell blocked the npm and npx script shims, so verification used the corres
   `tests/support/intake-fixture.ts`, `tests/unit/intake.schema.test.ts`, and
   `tests/e2e/patient-intake.spec.ts`.
 
-This is a local checkpoint. Milestone 05 remains open pending independent confirmation.
+The owner confirmation updated only `docs/implementation-status.md`.
 
 #### Functional recheck on 2026-12-12
 
@@ -565,7 +565,6 @@ This is a local checkpoint. Milestone 05 remains open pending independent confir
 - Formatting, lint, strict typecheck, 29 Vitest tests and the production build passed.
   The clean local regression stack passed all 284 database assertions and the Chromium suite
   reported `14 passed (32.4s)` on the final run. Regenerated database types matched exactly.
-  The independent project-owner walkthrough remains pending.
 - The browser recheck surfaced a Nuxt UI loading icon from an uninstalled Lucide collection.
   The intake start and save controls now show text while requests are pending. Chromium verified
   both messages in the production build with delayed requests against the local database.
@@ -723,6 +722,22 @@ and 57324. The database suite passed all 336 assertions.
 | M06.M owner confirmation | BLOCKED | Codex completed the walkthrough above. Project-owner confirmation remains pending. |
 
 Only this tracker changed. `npm.cmd run format:check` passed. Milestone 07 remains pending approval.
+
+#### Owner-requested walkthrough recheck on 2026-12-13
+
+Codex repeated the local walkthrough using synthetic fixtures, the current Milestone 09 checkout,
+and a disposable Supabase project. The project API, Studio and Nuxt used loopback ports 57321,
+57323 and 3108.
+
+| Check | Status | Observed result |
+| --- | --- | --- |
+| Local database | PASS | `supabase test db --local` reported `Files=8, Tests=441` and `Result: PASS`. |
+| Browser and private Storage | PASS | Four supported files uploaded. SVG, oversized TXT and mismatched PNG were rejected without extra rows. Keyboard upload worked at 375 px. The signed PNG matched the fixture bytes, and an uncached request failed after expiration. Harbor staff and admin previewed the PNG. Signed-out, cross-clinic, unrelated same-clinic and unsigned Storage requests were denied. The unrelated Harbor patient confirmed signup through the local inbox. |
+| Studio and PowerShell | PASS | Six read-only queries returned their expected results in Studio. `Invoke-WebRequest` replay returned `201`, `200` and `True` with one matching document, object and pending job. Deleting the queued JPEG returned `200` and removed its document, object and job. |
+| Worker and recovery | PASS | The CLI reported temporary and permanent failures, then succeeded after a staff retry. A repeat returned idle. The same job key persisted after three attempts with zero extraction rows. Crash simulation left an active lease, a second claim returned idle, and the worker recovered after expiry with two attempts. |
+| Document Chromium suite and recovery sweep | PASS | The full `document-storage.spec.ts` run reported `3 passed (2.2m)`. The suite used its five-second signed-link setting and a 150-second test timeout after early runs hit the manual walkthrough's ten-second link setting and the cold dev server's default timeout. The CLI reported `Document cleanup removed 0; 0 remain for recovery.` |
+| Disposable teardown | PASS | `supabase stop --no-backup` reported `Stopped supabase local development setup.` for `dentalflow-ai-documents-owner-run`. Docker still listed the regular `supabase_db_dentalflow-ai` container. |
+| M06.M owner confirmation | BLOCKED | The owner requested that Codex perform the walkthrough. Independent project-owner confirmation is pending. |
 
 ### 07 · AI extraction and human review
 
@@ -1123,36 +1138,239 @@ mail was sent, and no changes were committed or pushed.
 
 [Milestone 10 specification](milestones/10_staff_operations_and_analytics.pdf)
 
-**State** · Not started  
-**Dependencies** · 09, plus appointment, intake, extraction, assistant and notification events  
-**Completion criteria** · Support task creation, assignment, filters and staff transitions. Aggregate accurate clinic-scoped KPIs with defined denominators and clinic-day boundaries. Provide paginated analytics APIs and a responsive live dashboard.
+**State** · Local verification passed on `milestone-10/staff-operations-and-analytics`. Independent owner walkthrough is pending.
 
-| ID | Check and expected outcome | Baseline |
+**Dependencies** · The owner approved starting Milestone 10 locally with V09.07 (live SES sandbox)
+and M09.M (independent owner walkthrough) still BLOCKED. Earlier milestone verification records
+remain in this tracker.
+
+#### Implementation checklist and scope
+
+1. [x] Reviewed the project instructions, milestone guides, tracker, dependency workflows, current
+   types and migrations, staff and administrator routes, and working tree. Created the milestone
+   branch from `e18603f`, preserving the owner's tracker edits. The preliminary unit suite passed
+   99 tests. The existing local database had data drift. The pre-change database suite passed all
+   441 assertions across eight files after replaying the 12 prior migrations and both ordinary
+   seeds in a disposable loopback project.
+2. [x] Added transactional task assignment and revision checks. Reused intake and extraction
+   review tasks and added idempotent incomplete intake, correction, extraction failure,
+   notification failure and assistance tasks. Added clinic-authorized assignee lookup and
+   metadata-only audit events.
+3. [x] Defined appointment, intake, automation, notification and task metric populations.
+   Implemented checked SQL aggregation over clinic-local half-open intervals and measured
+   representative local query plans.
+4. [x] Integrated existing workflows through responsive staff and administrator navigation,
+   a daily schedule, patient profiles, filtered work queue, task editor, notification failures,
+   admin activity, and Chart.js analytics with a text alternative. Reused the appointment
+   EventSource relay for private, debounced, tenant-authorized dashboard refresh signals.
+5. [x] Added reproducible synthetic SQL and Chromium fixtures. The optional walkthrough seed is
+   separate from the ordinary seeds so previous regression datasets stay predictable.
+6. [x] Documented definitions, API contracts, limitations, verification and the independent
+   PowerShell, browser and Studio walkthrough in [Staff operations and analytics](staff-operations.md).
+
+#### Changed files and architectural decisions
+
+- Database · `supabase/migrations/20261213000400_add_administrative_tasks.sql` and
+  `20261213000500_add_staff_analytics.sql`. Extended task references and indexes for clinic,
+  assignee, patient, status and created-time queries. Reused the appointment and document
+  date indexes. Added clinic/date indexes for analytical cohorts, worker timing fields and
+  the authorized operations broadcast. Regenerated `types/database.types.ts` from local SQL.
+  `supabase/seed-operations.sql` adds optional, idempotent demonstration records.
+- Server and shared contracts · new handlers under `server/api/{analytics,staff,tasks}/`,
+  `server/api/assistant/assistance.post.ts` and `server/api/audit-logs.get.ts`.
+  Added `server/services/staff-operations.service.ts`, `staff-patient.service.ts`,
+  `shared/staff-navigation.ts` and `shared/staff-operations.schema.ts`. Extended the appointment
+  relay and existing appointment, document and intake list services and schemas for deep links.
+  Shared auth titles preserve cross-portal navigation.
+- Vue · `app.vue`, `layouts/staff.vue`, shared routes under `pages/{staff,admin}/` and the new
+  `components/Staff*.vue` and `components/AnalyticsChart.vue`. Existing `AppointmentBoard`,
+  `AppointmentCard`, `IntakeReviewQueue`, `DocumentPortal`, `AssistantChat` and `ClinicDashboard`
+  received integration changes. `composables/useAppointmentRealtime.ts` supports the operations
+  scope. `package.json`, `package-lock.json` and `nuxt.config.ts` pin and prebundle Chart.js 4.6.3
+  on Nuxt 3.21.11.
+- Verification and documentation · `supabase/tests/database/staff_operations.test.sql`,
+  `clinic_authorization.test.sql`, `data_model.test.sql` and `digital_patient_intake.test.sql`,
+  `tests/e2e/staff-operations.spec.ts`, `README.md`, `docs/staff-operations.md` and this tracker.
+  The two existing exact task fixture counts were updated for the tasks now generated on booking.
+  Previous assertions still apply to the updated fixture counts and tenant boundaries.
+
+The protected aggregate functions return fixed metrics and recheck staff authorization in SQL.
+Appointment utilization clips and unions availability windows. Provider usage and elapsed
+durations require recorded metadata. Audit activity requires the clinic administrator role.
+The PDF does not require exports. The walkthrough uses local mock services.
+
+#### Local query observations
+
+`EXPLAIN (ANALYZE, BUFFERS)` on the local seeded Harbor clinic reported 4.850 ms for the
+appointments aggregate RPC, which appeared as a Result node and recorded 2,729 shared-buffer hits.
+The two-row day-list query took 0.240 ms and used `appointments_clinic_starts_at_idx`. The
+three-row active queue query took 0.176 ms, filtered using the clinic prefix of
+`tasks_clinic_patient_idx` and sorted 25 kB in memory. These are single local fixture observations.
+The browser limit is 20 records per list page, and custom aggregate windows are capped at 93 days.
+
+#### Verification on 2026-12-13
+
+| Verification ID | Command or procedure | Expected result | Actual result | Status | Evidence |
+| --- | --- | --- | --- | --- | --- |
+| V10.01 | Submit the same patient intake twice and settle a simulated permanent extraction failure twice | One task per workflow and correct same-clinic priority | Intake submission created one normal review task and closed the incomplete task. Fenced job settlement produced one high-priority failure task in the originating clinic | PASS | `digital_patient_intake.test.sql`, `staff_operations.test.sql` |
+| V10.02 | Create, assign, start and complete tasks and attempt stale, invalid and out-of-clinic updates | Valid transitions persist and invalid requests are rejected | PostgreSQL rejected a foreign assignee, skipped transition, stale revision and reopening. Completion persisted with one audit event. Chromium assigned a same-clinic staff member, completed the task and verified its removal from the active queue | PASS | `staff_operations.test.sql`, `staff-operations.spec.ts` |
+| V10.03 | Compare SQL metrics with independently derived fixture totals | Counts, rates, latency and acceptance agree, with unavailable zero-denominator rates | All 14 dashboard counts matched. A hand fixture produced 4 visits, 25% cancellation, 33.33% no-show, 30 of 180 available minutes, 120 s mean document-job duration, 200 ms AI latency, and 66.67% acceptance with zero confirmed deliveries. Future-only completion rate was null | PASS | `staff_operations.test.sql`, notification mock integration |
+| V10.04 | Query across the New York spring clock change and exercise browser date filters | Correct clinic-midnight boundaries, inclusive dates and empty ranges | SQL admitted exactly four starts in the 23-hour local day and rejected ranges over 93 days. Chromium showed two visits on the seeded day and zero on an empty custom day | PASS | `staff_operations.test.sql`, `staff-operations.spec.ts` |
+| V10.05 | Use a patient and second-clinic staff account against direct RPCs and APIs | Roles, tenant data, pagination and filters are enforced | SQL rejected cross-clinic aggregate and job queries. Chromium verified 401 for anonymous analytics, 403 for patient and foreign-clinic APIs and Realtime, and 404 for a foreign patient under Mesa’s scope. Patient search and task filters remained scoped | PASS | SQL authorization and Chromium |
+| V10.06 | Open responsive dashboards and book a synthetic appointment in a second session | Authorized live update appears and subscriptions do not duplicate | Chromium observed a same-day booking on the desktop dashboard through one operations stream. The 375 × 812 mobile test opened navigation, recovered from an injected dashboard 503 and rendered analytics without page overflow | PASS | `staff-operations.spec.ts` |
+| Q.01 | `npm run format:check` | All matched files use the project style | Exit 0, “All matched files use Prettier code style!” | PASS | Prettier output |
+| Q.02 | `npm run lint` and `npm run typecheck` | No lint violations or type errors | Both exited 0 | PASS | ESLint with `--max-warnings=0`, Nuxt strict typecheck |
+| Q.03 | `git status --short --branch --untracked-files=all`, `git diff --stat` and changed path inspection | Scoped files with consistent names and layers | Reviewed the feature-branch inventory, including untracked migrations, layouts, handlers, services, components and tests | PASS | Changed-file inventory above |
+| Q.04 | Review full changes, run `git diff --check` and scan source and browser assets | Readable code, no unrelated edits, no private values in tracked or public output | Diff check passed. Exact-value scans found zero private matches in 310 repository files and 99 public build assets. Generated types retain generator formatting | PASS | File review, Git and exact-value scan |
+| Q.05 | `npm run test`, `npm run build`, `npx supabase test db --local`, `npm run test:e2e -- --workers=1` | Existing and new tests pass on the applicable mock/local setup | 99 unit tests in seven files, 496 pgTAP assertions in nine files, and Nitro “Build complete!” Chromium passed all 23 tests in 1.5 minutes, including local mock extraction, RAG and notification dispatch. The dev server reported a non-blocking loader icon warning. | PASS | Vitest, PostgreSQL, Nitro and Playwright |
+| Q.06 | Review project instructions and milestone documentation | Consistent instructions with actual evidence and documented blockers | AGENTS.md and CLAUDE.md remain aligned. Added the operations guide, README and this verification record | PASS | Project instructions and [operations guide](staff-operations.md) |
+| M10.DB | Replay migrations, independently regenerate and compare types, repeat optional synthetic seed | Clean replay, matching output and no duplicate demo data | All 14 migrations and ordinary seeds replayed on `127.0.0.1:55322`. Regenerated types matched exactly. Running the optional seed twice in a rollback transaction yielded five demo appointments and two notification records | PASS | Local Supabase CLI and PostgreSQL |
+| M10.M | Owner independently follows the browser and Studio walkthrough | Owner confirms responsive operations and reconciliation evidence | Codex completed the local browser and Studio walkthrough below. Independent owner confirmation is pending | BLOCKED | [Walkthrough](staff-operations.md#independent-local-walkthrough) and [Codex evidence](#codex-run-owner-walkthrough-on-2026-12-13) |
+
+The regular local stack was preserved. V09.07 and M09.M remain blocked under the approved
+local-start exception. No external provider requests, real sends, or hosted deployments were
+authorized for this work. No commit or push was made. Milestone 11 remains outside this change.
+
+An earlier failing Playwright run printed a disposable local Auth cookie in its diagnostic
+output. The final run used redacted output. The database reset replaced the disposable
+session state, and the final successful run left only the Playwright last-run status file.
+Supabase confirmed the disposable project stopped without backup. The original
+`supabase_db_dentalflow-ai` container remained running, and the temporary worker settings
+and startup log were removed.
+
+#### Codex-run owner walkthrough on 2026-12-13
+
+Codex followed the [local walkthrough](staff-operations.md#independent-local-walkthrough)
+using a disposable Supabase project on ports 55421–55424, Nuxt on port 3107, and isolated
+Chromium sessions with fictional accounts. The clean project replayed all 14 migrations and
+the ordinary seeds. Two consecutive optional seed runs inserted five appointments on the
+first run and zero rows on the second. The walkthrough reused the installed lockfile
+dependencies, with Nuxt 3.21.11 and Chart.js 4.6.3 verified.
+
+| Procedure | Actual result | Status |
 | --- | --- | --- |
-| V10.01 | Intake submission and extraction failure create the right clinic tasks with correct priorities and no duplicates. | BLOCKED |
-| V10.02 | Authorized task transitions persist and invalid or unauthorized transitions fail. | BLOCKED |
-| V10.03 | Hand-calculated fixtures match counts, rates, latency and notification acceptance, including zero denominators. | BLOCKED |
-| V10.04 | Date filters use correct clinic-midnight boundaries. | BLOCKED |
-| V10.05 | Another clinic cannot access analytics. Pagination and filters work. | BLOCKED |
-| V10.06 | Mobile and desktop dashboards update across authorized sessions without duplicate subscriptions. | BLOCKED |
+| Daily schedule and patient profile | Harbor started with one confirmed appointment. Staff opened the appointment detail and checked in the patient. The dashboard and Studio both showed one checked-in patient. Searching for Demo Patient A opened the correct profile, and all five record panels showed the expected data. | PASS |
+| Intake and extraction queues | Repeating intake submission left one normal-priority review task. In the disposable database, simulating an exhausted document lease produced one failure task. Staff opened the document from the queue and requested a retry. The mock worker succeeded and closed the failure task. Staff separately approved a second extraction. Studio showed two mock extractions and one approval. | PASS |
+| Administrative task and audit | Staff created an urgent task with a past clinic-local due time and assigned Demo Provider A. The overdue filter found it. A stale editor returned HTTP 409. The task moved through In progress to Completed and left the active queue. Studio showed one completion event. The administrator's event filter returned the actor, timestamp and task ID. Staff received HTTP 403 from the audit API. | PASS |
+| Appointment analytics and Studio reconciliation | Yesterday's three Harbor visits were one completed, one cancelled and one no-show. The browser showed 33.33% completion, 33.33% cancellation and 50% no-show. Studio showed 180 availability minutes and 30 booked minutes, which matched 16.67% utilization in the browser. A provider and service filter returned one visit. An empty custom day returned zero appointments and an unavailable completion rate. | PASS |
+| Mock assistant and notifications | A published fictional policy produced a cited mock answer. Analytics showed two mock requests, one abstention, and one cited response. Live token and cost data displayed as unavailable. Studio reconciled one seeded mock acceptance, zero SES acceptances and zero confirmed deliveries before the worker run. The authorized mock dispatcher then claimed and accepted the two walkthrough bookings. PostgreSQL showed three total mock acceptances and zero confirmed deliveries. | PASS |
+| Responsive layout, Realtime and isolation | The dashboard fit a 375 px viewport and its menu worked by keyboard. A second session's Harbor booking changed the desktop count from one to two without refresh. Chromium observed renewal, one active operations stream at a time, and stream closure on navigation. A Mesa booking did not refresh Harbor. Mesa staff hit No access for Harbor's dashboard, and the negative API checks returned the expected 401, 403 and 404. | PASS |
+
+These are Codex-run browser and Studio results. Independent owner confirmation remains pending
+under M10.M. The walkthrough used mock providers and captured no live provider evidence.
+The disposable Supabase project stopped without backup, the Nuxt listener stopped, and the
+temporary worker settings and startup log were removed. The regular local stack stayed running.
 
 ### 11 · Quality, security and automated testing
 
 [Milestone 11 specification](milestones/11_quality_security_and_automated_testing.pdf)
 
-**State** · Not started  
-**Dependencies** · 10 and the preceding application workflows  
-**Completion criteria** · Standardize API responses and security controls. Verify responsive and keyboard use. Expand Vitest, local Supabase integration and RLS, and mocked Playwright coverage. Measure the 85% critical-logic coverage target.
+**State** · Complete on 2026-12-13 with an owner-approved dependency exception. All required
+Milestone 11 verification passed. Critical line coverage was 89.19% against the 85% target.
 
-| ID | Check and expected outcome | Baseline |
-| --- | --- | --- |
-| V11.01 | Lint, typecheck, unit tests and coverage succeed. Record actual counts and coverage with no skipped critical tests. | BLOCKED |
-| V11.02 | DB and authenticated integration tests cover ownership, tenant isolation, races, job claims and stale reminders. | BLOCKED |
-| V11.03 | Mocked `npm run test:e2e` covers booking, intake, upload, AI review, assistant, Realtime and unauthorized access. | BLOCKED |
-| V11.04 | Invalid inputs and absent or forged sessions receive appropriate sanitized 400/401/403/404/409 responses. | BLOCKED |
-| V11.05 | Inspect 375, 768, 1366 and 1920 px widths and test keyboard navigation, labels, focus and contrast. | BLOCKED |
-| V11.06 | Inspect logs and outbound traffic for sensitive data and live AI or SES calls. | BLOCKED |
-| V11.07 | Compare actual critical-logic coverage with 85% and record and address any gap or record its acceptance. | BLOCKED |
+**Dependencies** · The owner approved starting Milestone 11 with the independent Milestone 10
+walkthrough M10.M pending. The preceding local and mock evidence remains in the tracker.
+
+**Branch** · `milestone-11/quality-security-and-automated-testing`. The branch carries the
+uncommitted Milestone 10 work. Verification ran on a disposable local stack with mock providers.
+
+[Security findings](security-audit.md) · [Authorization matrix and endpoint inventory](api-security.md) ·
+[PowerShell and Studio walkthrough, coverage and performance](milestone-11-testing.md)
+
+#### Baseline and final comparison on 2026-12-13
+
+| Metric | Before Milestone 11 | After Milestone 11 | Evidence |
+| --- | --- | --- | --- |
+| Unit tests | 99 in 7 files | 152 in 13 files | Vitest |
+| Standalone authenticated integration tests | No standalone command | 4 in 1 file | Local Supabase via Vitest |
+| Database assertions | 496 in 9 files | 503 in 10 files | pgTAP against disposable PostgreSQL |
+| End-to-end tests | 23 | 29 in 2.1 minutes | Chromium with fictional identities and mock providers |
+| Failed and skipped tests | 0 failed, 0 skipped | 0 failed, 0 skipped in the passing verification runs | Final individual command results below |
+| Statement coverage | Unmeasured | 50.11% | V8 coverage summary |
+| Branch coverage | Unmeasured | 45.11% | V8 coverage summary |
+| Function coverage | Unmeasured | 47.12% | V8 coverage summary |
+| Line coverage | Unmeasured | 51.84% overall and 89.19% critical union | V8 coverage summary and defined module groups |
+| Confirmed security findings | 9 recorded by the audit | 8 remediated and 1 open dependency group | DF-11-01 through DF-11-09 |
+| npm audit package severities | 15 moderate, 0 critical, high, low or informational | 5 moderate, 0 critical, high, low or informational | npm audit JSON. Edge dependency audit reported no known vulnerabilities |
+| Accessibility findings | No automated baseline. Initial audit found contrast and document-title issues | Zero axe violations in the selected route and viewport states | Automated scans, keyboard assertions and sign-in screenshot inspection |
+| Build size | 10.3 MB, 2.87 MB gzip | 10.4 MB, 2.88 MB gzip | Nitro production output |
+
+#### Verification
+
+| Verification ID | Command or procedure | Expected result | Actual result | Status | Evidence |
+| --- | --- | --- | --- | --- | --- |
+| V11.01 | `npm run lint`, `npm run typecheck`, `npm run test`, `npm run test:coverage` | Commands exit 0 and actual counts and coverage are recorded | Lint and types exited 0. Vitest reported 152 tests in 13 files with zero skipped. V8 wrote the HTML and JSON summary and the critical line gate passed | PASS | `coverage/index.html`, `coverage/coverage-summary.json` |
+| V11.02 | `npx supabase test db --local`, `npm run test:integration` and local concurrency scenarios | Ownership, isolation, races, claims and stale reminders pass | 503 pgTAP assertions in 10 files on a freshly seeded database and four standalone integration tests passed. Chromium exercised overlapping bookings, competing claims, stale leases and reminder invalidation | PASS | pgTAP, authenticated PostgREST and Storage, booking and worker regressions |
+| V11.03 | `npm run test:e2e` with disposable fixtures and mock workers | Required patient, staff and unauthorized workflows pass | 29 passed in 2.1 minutes with one Chromium worker, zero skipped. Includes the chained booking, intake, extraction review, notification, citation and analytics workflow | PASS | Playwright line summary and clinical workflow scenario |
+| V11.04 | Exercise Nitro with invalid bodies, absent or malformed sessions, foreign roles, missing records and conflicting booking | Sanitized responses with expected status codes | Chromium checked 400, 401, 403, 404, 409, 413 and 415. Error bodies contained the status, message and request ID. The built app also returned a correlation ID and sanitized 503 during a controlled local dependency outage. Intake field messages remain available | PASS | `api-security.spec.ts`, `appointment-booking.spec.ts`, request security unit tests |
+| V11.05 | Inspect 375, 768, 1366 and 1920 px, axe and keyboard navigation | Controls fit and labels, focus and contrast are usable | Three accessibility scenarios passed. Production sign-in screenshots were visually inspected at all four widths with labeled controls, visible keyboard focus and no page overflow. Independent owner review remains available | PASS | `accessibility.spec.ts`, local screenshots and walkthrough |
+| V11.06 | Inspect mock modes, outbound TCP samples and verification logs | Sensitive values remain out of artifacts and ordinary tests use mock providers | Mock worker outcomes were recorded. Sampling observed 504 loopback Nuxt TCP observations and zero non-loopback observations, plus 129 private IPv4 Edge TCP observations and zero public IPv4 observations. Gitleaks found zero matches in ten commits, the worktree source snapshot and public build. Exact-value scans found zero private matches across 329 source files, 1,495 generated files and six verification logs. | PASS | Redacted local socket sampling, logs, source and build scans |
+| V11.07 | Compare critical TypeScript coverage with 85% | Actual coverage and accepted or addressed gaps recorded | 982 of 1,101 critical lines covered (89.19%). The checkpoint measured 609 of the same 1,101 lines (55.31%). The coverage command enforces the 85% line target | PASS | [Coverage details](milestone-11-testing.md#coverage-observations) |
+| Q.01 | `npm run format:check` | Style check exits 0 | Prettier reported all matched files use its style | PASS | Final formatter output |
+| Q.02 | `npm run lint`, `npm run typecheck` | Zero lint warnings or type errors | ESLint with max-warnings 0 and strict Nuxt typecheck exited 0 | PASS | Final command output |
+| Q.03 | Git status, diff stat and untracked file review | Scoped changes follow existing names and layers | Checked the feature branch, milestone paths, generated type snapshot and predecessor inventory | PASS | Git and changed files below |
+| Q.04 | Full diff review, whitespace check and secret scans | Readable scoped changes with redacted evidence | `git diff --check` exited 0. Gitleaks and the exact-value scans found zero private matches in the inspected artifacts. | PASS | Git and redacted secret-scan counts |
+| Q.05 | Unit, coverage, build, database, integration and browser regression | Local quality commands and functional regressions pass | Nuxt built successfully. 152 unit, four authenticated integration, 503 pgTAP and 29 Chromium checks passed in their local or mock environments. | PASS | Vitest, pgTAP, Nitro and Playwright |
+| Q.06 | Reconcile project instructions, guides and reported evidence | Evidence commensurate with actual results | Preserved earlier milestone evidence and recorded baseline, outcomes and remaining checks | PASS | Project instructions and linked guides |
+| M11.DB | Replay migrations and compare regenerated types | Reproducible disposable database and exact types | Fifteen migrations and both seeds applied. Fresh CLI output matched the checked-in type snapshot | PASS | Loopback port 58422 and Supabase CLI |
+| M11.EDGE | Deno check and audit all three Edge entries | Type-safe processes and a dependency report | All three entries typechecked. Deno audit of the isolated resolved lock reported no known vulnerabilities | PASS | Deno 2.9.9, mock browser worker calls |
+| M11.AWS | `sam validate --lint` and local `sam build` | Template validates and Lambda package builds | SAM CLI 1.175.0 validated the actual template. Isolated source packaging completed NpmCI and EsbuildBundle with Build Succeeded | PASS | SAM output, mock notification E2E and template tests |
+| M11.AUDIT | `npm audit` and `npm audit --omit=dev` | Triage advisories, apply compatible fixes and document disposition of residual findings | Both scans exited 1 with five moderate package entries and zero high or critical entries, down from 15 moderate entries at baseline. Compatible CSS-toolchain overrides cleared six entries in the follow-up. On 2026-12-13 the owner accepted the five residual findings as an exception for Milestone 11 closure. The findings remain open in the dependency register | PASS | [Advisories and reachability](security-audit.md#dependency-advisories-and-reachability) |
+| M11.LIVE | Earlier milestones' hosted and live-provider verification | Separate authorization and direct evidence under the originating milestones | Prior approval-gated checks remain open and are tracked under their original milestones. Milestone 11 used local infrastructure and mock providers | BLOCKED | Earlier milestone records |
+
+The M10.M independent walkthrough and earlier hosted and live-provider checks retain their
+existing status under the prior approvals. Milestone 11 verification used the disposable stack
+and mock providers. Starting Milestone 12 requires separate owner approval.
+
+#### Changed files and decisions
+
+- HTTP and runtime · `.env.example`, `nuxt.config.ts`, `server/api-error-handler.ts`,
+  `server/middleware/auth-headers.ts`, `server/plugins/content-security-policy.ts`,
+  `server/schemas/runtime-config.schema.ts` and the auth, document, rate limit, request bytes,
+  scheduling and Supabase request utilities. Wired the shared quotas into analytics, dashboard,
+  document upload and retry handlers. Existing successful JSON payloads preserve their
+  endpoint-specific shapes. The common error envelope and request ID cover JSON errors.
+- Database and workers · `20261213000600_add_api_rate_limits.sql`, generated
+  `types/database.types.ts`, `api_rate_limits.test.sql`, the shared Edge AI settings and
+  worker mode helper, and the embedding and notification dispatcher entry points.
+- Browser · `app.vue`, `assets/css/main.css`, the sign-in, registration, recovery, reset,
+  confirmation and invitation forms, `pages/index.vue` and staff analytics, task, audit,
+  notification failure and patient components. Changed the shared light-theme tokens and
+  document titles for the observed accessibility issues.
+- Tests and tooling · `package.json`, `package-lock.json`, Vitest and Playwright configs, three
+  unit files for request handling, Supabase transport and workflow validation, and extensions to
+  the runtime and document-extraction tests. Added the authenticated clinic integration suite
+  and browser suites for API security, accessibility and the end-to-end clinical workflow.
+  Strengthened booking conflict and draft-save assertions and extended fixture cleanup for
+  appointment, intake, document and notification artifacts. Playwright defaults to one worker
+  on the shared seeded stack. Public-page tracing is an explicit local procedure.
+- Documentation · `README.md`, this tracker, `security-audit.md`, `api-security.md`
+  and `milestone-11-testing.md`.
+
+Earlier runs exposed test-fixture issues with the new chained scenario and shared assistant quota.
+Cleanup now tracks the exact local assistant usage records. A full run also observed an intermittent
+intake draft failure. The assertion now waits for the actual PATCH response before reload, and
+six focused repeated cases passed. A database run against a reused browser fixture database failed
+three seed-count assertions. Cleanup now removes linked workflow tasks and the staff booking audit
+event. The final fresh replay passed all 29 browser tests followed by all 503 pgTAP assertions on
+the same database. Supabase confirmed the disposable project stopped without a backup, and the
+regular local database stayed running. The temporary worker settings and startup log were
+removed. Automatic command review blocked recursive removal of the remaining ignored verification
+snapshots under `.cache/dentalflow-ai-m11-baseline`.
+
+The follow-up added `scripts/verify-critical-coverage.mjs`, a Supabase transport fixture and
+three unit suites for scheduling and staff operations, Edge worker orchestration, and assistant
+requests. The lockfile now pins SVGO's selector dependencies to css-select 7.0.0 and css-what
+8.1.0. A synthetic SVG stylesheet passed through the installed CSS optimizer, and the Nuxt 3
+production build completed.
+
+The follow-up ran on a newly seeded disposable stack. Four authenticated integration tests,
+29 Chromium tests and 503 pgTAP assertions passed. pgTAP passed both before and after Chromium.
+Gitleaks exited 0 for a 334-path source snapshot and the resulting public build. The higher
+coverage includes application transport and worker orchestration cases alongside the existing
+database and browser checks. Generated database types matched, and SAM validation and isolated
+packaging passed with the updated lockfile. The disposable stack was stopped and its temporary
+worker settings were removed. The ordinary local stack stayed running.
 
 ### 12 · GitHub Actions CI/CD
 

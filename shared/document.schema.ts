@@ -18,7 +18,9 @@ export const documentClinicSchema = z.strictObject({ clinicId: z.uuid() })
 export const documentListSchema = documentClinicSchema.extend({
   page: z.coerce.number().int().min(1).max(1_000).default(1),
   search: z.string().trim().max(80).optional(),
-  status: z.enum(['pending', 'processing', 'review_required', 'approved', 'failed']).optional(),
+  status: z
+    .enum(['pending', 'processing', 'review_required', 'approved', 'failed', 'awaiting_processing'])
+    .optional(),
 })
 export const documentIdSchema = z.strictObject({ id: z.uuid() })
 export const documentDownloadSchema = documentClinicSchema.extend({

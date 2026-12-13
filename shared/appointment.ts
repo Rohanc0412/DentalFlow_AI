@@ -12,6 +12,7 @@ export const APPOINTMENT_STATUS_LABELS: Record<AppointmentStatus, string> = {
 
 export interface Appointment {
   id: string
+  patientId?: string
   providerId: string
   serviceId: string
   patientName: string

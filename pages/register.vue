@@ -19,7 +19,7 @@ function register() {
 <template>
   <AuthCard title="Register as a patient">
     <p v-if="submitted" role="status" class="text-sm">Check your email for a confirmation link.</p>
-    <form v-else class="space-y-4" @submit.prevent="register">
+    <form v-else method="post" class="space-y-4" @submit.prevent="register">
       <UFormField label="Name" name="name" required>
         <UInput
           v-model="registration.name"

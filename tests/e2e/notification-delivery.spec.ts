@@ -153,6 +153,8 @@ test('a patient booking reaches the mock dispatcher and the authorized mobile in
     if (appointmentId) {
       localSql(
         `delete from audit_logs where entity_id = :'id';
+         delete from tasks where appointment_id = :'id';
+         delete from notifications where appointment_id = :'id';
          delete from notification_jobs where appointment_id = :'id';
          delete from appointments where id = :'id';`,
         { id: appointmentId },

@@ -1,10 +1,30 @@
-import { serverSupabaseClient } from '#supabase/server'
-import type { H3Event } from 'h3'
+import { createServerClient, parseCookieHeader } from '@supabase/ssr'
+import { getRequestHeader, setCookie, setResponseHeaders, type H3Event } from 'h3'
 import type { ClinicRole, ClinicViewer } from '~/shared/auth.schema'
 import type { Database } from '~/types/database.types'
+import { fetchSupabase } from './supabase-request'
+
+const clients = new WeakMap<H3Event, ReturnType<typeof createServerClient<Database>>>()
 
 export function clinicClient(event: H3Event) {
-  return serverSupabaseClient<Database>(event)
+  const existing = clients.get(event)
+  if (existing) return existing
+
+  const { url, key, cookiePrefix, cookieOptions } = useRuntimeConfig(event).public.supabase
+  const client = createServerClient<Database>(url, key, {
+    cookieOptions: { ...cookieOptions, name: cookiePrefix },
+    cookies: {
+      getAll: () => parseCookieHeader(getRequestHeader(event, 'cookie') ?? ''),
+      setAll(cookies, headers) {
+        if (event.node.res.headersSent || event.node.res.writableEnded) return
+        for (const { name, value, options } of cookies) setCookie(event, name, value, options)
+        setResponseHeaders(event, headers)
+      },
+    },
+    global: { fetch: fetchSupabase },
+  })
+  clients.set(event, client)
+  return client
 }
 
 export async function requireSession(event: H3Event) {

@@ -19,6 +19,9 @@ export const slotQuerySchema = z.object({
 })
 export const appointmentQuerySchema = z.object({
   clinicId,
+  patientId: uuid.optional(),
+  appointmentId: uuid.optional(),
+  upcomingOnly: z.literal('true').optional(),
   providerId: uuid.optional(),
   startDate: date.optional(),
   days: z.coerce

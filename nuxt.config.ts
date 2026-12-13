@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url'
 import { supabasePublicConfigSchema } from './server/schemas/runtime-config.schema'
 
 const supabase = supabasePublicConfigSchema.partial().parse({
@@ -21,6 +22,18 @@ export default defineNuxtConfig({
   ui: { fonts: false, colorMode: false },
   icon: { fallbackToApi: false },
   hooks: {
+    'nitro:config'(config) {
+      // Nuxt's fallback config type omits Nitro's runtime error-handler option.
+      const nitro: typeof config & { errorHandler?: string | string[] } = config
+      const handlers = nitro.errorHandler ? [nitro.errorHandler].flat() : []
+      nitro.errorHandler = [
+        fileURLToPath(new URL('./server/api-error-handler.ts', import.meta.url)).replaceAll(
+          '\\',
+          '/',
+        ),
+        ...handlers,
+      ]
+    },
     'app:resolve'(app) {
       // Auth and the Realtime relay use Nitro; the browser needs no Supabase plugin.
       app.plugins = app.plugins.filter(
@@ -32,7 +45,7 @@ export default defineNuxtConfig({
     optimizeDeps: {
       // Rebuild the dev-only dependency cache so stale Nuxt manifest imports are not reused.
       force: true,
-      include: ['zod'],
+      include: ['zod', 'chart.js/auto'],
     },
     build: {
       rollupOptions: {
@@ -74,6 +87,7 @@ export default defineNuxtConfig({
     awsNotificationFunction: '',
     openaiEmbeddingModel: process.env.OPENAI_EMBEDDING_MODEL ?? 'text-embedding-3-small',
     aiMockMode: process.env.AI_MOCK_MODE ?? 'true',
+    allowHostedAiMocks: 'false',
     assistantOpenaiModel: 'gpt-5.4-mini-2026-03-17',
     assistantClaudeModel: 'claude-haiku-4-5-20251001',
     assistantOpenaiInputPerMillion: '0.75',

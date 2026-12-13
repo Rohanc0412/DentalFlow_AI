@@ -7,10 +7,11 @@ import { listSchedulingProviders, listSchedulingServices } from './availability.
 type ClinicClient = Awaited<ReturnType<typeof clinicClient>>
 const APPOINTMENT_PAGE_SIZE = 20
 const APPOINTMENT_FIELDS =
-  'id, provider_id, service_id, starts_at, ends_at, status, patients!inner(name)'
+  'id, patient_id, provider_id, service_id, starts_at, ends_at, status, patients!inner(name)'
 
 interface AppointmentRow {
   id: string
+  patient_id: string
   provider_id: string
   service_id: string
   starts_at: string
@@ -26,6 +27,7 @@ function toAppointment(
 ): Appointment {
   return {
     id: row.id,
+    patientId: row.patient_id,
     providerId: row.provider_id,
     serviceId: row.service_id,
     patientName: row.patients.name,
@@ -73,6 +75,8 @@ export async function listAppointments(
     .order('id', { ascending })
     .range(offset, offset + APPOINTMENT_PAGE_SIZE)
   if (input.providerId) query.eq('provider_id', input.providerId)
+  if (input.patientId) query.eq('patient_id', input.patientId)
+  if (input.appointmentId) query.eq('id', input.appointmentId)
   if (input.status) query.eq('status', input.status)
   if (input.search) query.ilike('patients.name', `%${escapeSchedulingSearch(input.search)}%`)
   if (input.startDate) {
@@ -81,6 +85,7 @@ export async function listAppointments(
     query.gte('starts_at', range.start).lt('starts_at', range.end)
   }
   const now = new Date().toISOString()
+  if (input.upcomingOnly) query.gte('starts_at', now).in('status', ['scheduled', 'confirmed'])
   if (input.view === 'upcoming') {
     query.gte('ends_at', now).in('status', ['scheduled', 'confirmed', 'checked_in'])
   }

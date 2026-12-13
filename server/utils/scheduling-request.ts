@@ -60,5 +60,6 @@ export async function schedulingWrite<Output extends { clinicId: string }>(
   checkAuthWriteOrigin(event)
   const input = await readAuthBody(event, schema)
   const session = await requireSchedulingRole(event, input.clinicId, roles)
+  await enforceApiRateLimit(event, session.client, 'scheduling_write')
   return { ...session, input }
 }

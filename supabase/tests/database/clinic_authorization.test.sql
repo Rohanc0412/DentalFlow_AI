@@ -96,7 +96,7 @@ select is(
   0::bigint, 'Staff A cannot read Clinic B patients'
 );
 select is((select count(*) from profiles), 4::bigint, 'Staff A can read profiles of Clinic A members');
-select is((select count(*) from tasks), 1::bigint, 'Staff A sees Clinic A tasks');
+select is((select count(*) from tasks), 3::bigint, 'Staff A sees the manual and two intake tasks in Clinic A only');
 select is((select count(*) from storage.objects), 3::bigint, 'Staff A sees Clinic A patient objects');
 select throws_ok(
   $$ update patients set name = 'Unauthorized'

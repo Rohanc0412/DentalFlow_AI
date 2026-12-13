@@ -128,6 +128,10 @@ select throws_ok(
 
 set local request.jwt.claim.sub = '20000000-0000-4000-8000-000000000002';
 select is((select count(*) from tasks where intake_form_id = :'first_form'), 1::bigint, 'Repeated submit produces one review task');
+select is((select category || ':' || priority from tasks where intake_form_id = :'first_form'),
+  'intake_review:normal', 'The same-clinic intake review has normal priority');
+select is((select status::text from tasks where source_key = 'incomplete:' || :'visit'),
+  'completed', 'Submission closes the incomplete intake task');
 select is((select status::text from latest_intake_forms where id = :'first_form'), 'submitted', 'Staff see the submitted form');
 select is(review_patient_intake(:'harbor', :'first_form', 2, 'start_review'),
   :'first_form'::uuid, 'Staff can start review');

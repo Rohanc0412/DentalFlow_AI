@@ -1,5 +1,4 @@
-import { Buffer } from 'node:buffer'
-import { getRequestWebStream, type H3Event } from 'h3'
+import type { H3Event } from 'h3'
 import type { z } from 'zod'
 import {
   DOCUMENT_MAX_BYTES,
@@ -8,6 +7,7 @@ import {
 } from '~/shared/document.schema'
 import type { ClinicRole } from '~/shared/auth.schema'
 import { matchesDocumentFormat } from './document-file'
+import { readRequestBytes } from './request-bytes'
 
 const MAX_ACTIVE_UPLOADS = 4
 const REQUEST_WINDOW_MS = 60_000
@@ -95,32 +95,8 @@ export async function readDocumentUpload(event: H3Event) {
     })
   }
 
-  const reader = getRequestWebStream(event)?.getReader()
-  if (!reader) throw createError({ statusCode: 400, statusMessage: 'Send a document file.' })
-  const bytes = Buffer.alloc(size)
-  let offset = 0
-  let timedOut = false
-  const timer = setTimeout(() => {
-    timedOut = true
-    void reader.cancel().catch(() => {})
-  }, 15_000)
-  try {
-    while (true) {
-      const { done, value } = await reader.read()
-      if (done) break
-      if (offset + value.byteLength > size) {
-        throw createError({ statusCode: 413, statusMessage: 'The file exceeds the declared size.' })
-      }
-      bytes.set(value, offset)
-      offset += value.byteLength
-    }
-  } finally {
-    clearTimeout(timer)
-    if (offset !== size) void reader.cancel().catch(() => {})
-    reader.releaseLock()
-  }
-  if (timedOut) throw createError({ statusCode: 408, statusMessage: 'The upload took too long.' })
-  if (offset !== size || !matchesDocumentFormat(bytes, result.data.mime)) {
+  const bytes = await readRequestBytes(event, result.data.size, 15_000)
+  if (!matchesDocumentFormat(bytes, result.data.mime)) {
     throw createError({
       statusCode: 400,
       statusMessage: 'The file contents do not match the selected format.',

@@ -2,6 +2,7 @@ import { timingSafeEqual } from 'node:crypto'
 import { createClient } from '@supabase/supabase-js'
 import { z } from 'zod'
 import type { Database } from '../../../types/database.types.ts'
+import { workerMode } from '../_shared/worker-mode.ts'
 import { chunkPolicy } from '../_shared/document-chunking.service.ts'
 import {
   DEFAULT_EMBEDDING_MODEL,
@@ -51,14 +52,18 @@ Deno.serve(async (request) => {
 
   const url = Deno.env.get('SUPABASE_URL')
   const key = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')
-  const mockSetting = Deno.env.get('AI_MOCK_MODE') ?? 'true'
+  const mockSetting = workerMode(
+    Deno.env.get('AI_MOCK_MODE'),
+    Deno.env.get('DENO_DEPLOYMENT_ID'),
+    'true',
+  )
   const dailyBudget = z.coerce
     .number()
     .int()
     .min(1)
     .max(10_000_000)
     .safeParse(Deno.env.get('ASSISTANT_DAILY_BUDGET_MICRO_USD') ?? '200000')
-  if (!url || !key || !dailyBudget.success || !['true', 'false'].includes(mockSetting)) {
+  if (!url || !key || !dailyBudget.success || (mockSetting !== 'true' && mockSetting !== 'false')) {
     return respond(503, 'configuration')
   }
   const mock = mockSetting === 'true'

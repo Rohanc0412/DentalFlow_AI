@@ -41,7 +41,8 @@ function cleanup(visitId: string) {
      create temporary table test_forms on commit drop as
        select id from public.intake_forms where appointment_id = :'id';
      delete from public.intake_review_notes where intake_form_id in (select id from test_forms);
-     delete from public.tasks where intake_form_id in (select id from test_forms);
+     delete from public.tasks
+       where appointment_id = :'id' or intake_form_id in (select id from test_forms);
      delete from public.audit_logs where entity_id = :'id' or entity_id in (select id from test_forms);
      delete from public.intake_forms where id in (select id from test_forms);
      delete from public.notification_jobs where appointment_id = :'id';
@@ -108,7 +109,13 @@ test('mobile patient draft, required fields, staff correction, resubmission, and
     await page.getByRole('button', { name: 'Next' }).focus()
     await page.keyboard.press('Enter')
     await expect(page.locator('#birthDate-error')).toBeVisible()
+    await expect(page.getByLabel('Full name')).toHaveValue(INTAKE_FIXTURE.fullName)
+    const draftUpdate = page.waitForResponse(
+      (response) =>
+        new URL(response.url()).pathname === firstPath && response.request().method() === 'PATCH',
+    )
     await page.getByRole('button', { name: 'Save draft' }).click()
+    expect((await draftUpdate).status()).toBe(200)
     await expect(page.getByText('Draft saved.')).toBeVisible()
     await page.reload()
     await expect(page.getByLabel('Full name')).toHaveValue(INTAKE_FIXTURE.fullName)

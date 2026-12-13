@@ -1,7 +1,6 @@
 <script setup lang="ts">
 useHead({
   title: 'DentalFlow AI',
-  htmlAttrs: { lang: 'en' },
   meta: [{ name: 'robots', content: 'noindex, nofollow' }],
 })
 </script>

@@ -245,7 +245,17 @@ test('mock Edge extraction is durable and authorized staff can correct and appro
       const removed = await storage.storage.from('patient-documents').remove([path])
       expect(removed.error?.message).toBeUndefined()
       localSql(
-        "begin; delete from tasks where extraction_id in (select id from ai_extractions where document_id = :'id'); delete from extraction_reviews where extraction_id in (select id from ai_extractions where document_id = :'id'); delete from audit_logs where entity_id = :'id' or entity_id in (select id from ai_extractions where document_id = :'id'); delete from ai_extractions where document_id = :'id'; delete from document_jobs where document_id = :'id'; delete from documents where id = :'id'; commit;",
+        `begin;
+        delete from tasks where document_id = :'id'
+          or extraction_id in (select id from ai_extractions where document_id = :'id');
+        delete from extraction_reviews
+          where extraction_id in (select id from ai_extractions where document_id = :'id');
+        delete from audit_logs where entity_id = :'id'
+          or entity_id in (select id from ai_extractions where document_id = :'id');
+        delete from ai_extractions where document_id = :'id';
+        delete from document_jobs where document_id = :'id';
+        delete from documents where id = :'id';
+        commit;`,
         { id },
       )
     }

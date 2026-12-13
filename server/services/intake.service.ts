@@ -50,7 +50,8 @@ export async function listIntake(
     .order('submitted_at', { ascending: false, nullsFirst: false })
     .order('id')
     .range(offset, offset + INTAKE_PAGE_SIZE)
-  if (input.status) query.eq('status', input.status)
+  if (input.status === 'pending_review') query.in('status', ['submitted', 'under_review'])
+  else if (input.status) query.eq('status', input.status)
   if (input.search) query.ilike('patient_name', `%${escapeSchedulingSearch(input.search)}%`)
   const [{ data, error }, timezone] = await Promise.all([
     query.abortSignal(AbortSignal.timeout(DB_TIMEOUT_MS)),

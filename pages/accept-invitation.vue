@@ -18,7 +18,7 @@ function acceptInvitation() {
     <p class="mb-4 text-sm text-muted">
       Sign in with the email address the clinic administrator invited.
     </p>
-    <form class="space-y-4" @submit.prevent="acceptInvitation">
+    <form method="post" class="space-y-4" @submit.prevent="acceptInvitation">
       <p v-if="error" role="alert" class="text-sm text-error">{{ error }}</p>
       <UButton type="submit" :disabled="pending" :aria-busy="pending" block>
         {{ pending ? 'Accepting…' : 'Accept invitation' }}

@@ -1,7 +1,8 @@
 <script setup lang="ts">
-definePageMeta({ middleware: 'clinic-access', clinicRole: 'staff' })
+definePageMeta({ middleware: 'clinic-access', clinicRole: 'staff', layout: 'staff' })
+const clinic = useSchedulingClinic('staff')
 </script>
 
 <template>
-  <ClinicDashboard role="staff" />
+  <StaffDashboard v-if="clinic" :key="clinic.clinicId" :clinic="clinic" />
 </template>

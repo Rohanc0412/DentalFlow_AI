@@ -8,6 +8,7 @@ import {
 } from '../_shared/mock-notification.provider.ts'
 import { dispatchNotifications } from '../_shared/notification-dispatch.service.ts'
 import { recipientAllowlist } from '../_shared/notification-email.ts'
+import { workerMode } from '../_shared/worker-mode.ts'
 
 declare const Deno: {
   env: { get(name: string): string | undefined; toObject(): Record<string, string> }
@@ -17,7 +18,7 @@ declare const Deno: {
 const configSchema = z.object({
   SUPABASE_URL: z.url(),
   SUPABASE_SERVICE_ROLE_KEY: z.string().min(1),
-  NOTIFICATION_PROVIDER: z.enum(['mock', 'ses']).default('mock'),
+  NOTIFICATION_PROVIDER: z.enum(['mock', 'ses']),
   NOTIFICATION_MOCK_OUTCOME: mockNotificationMode.default('accepted'),
   NOTIFICATION_BATCH_SIZE: z.coerce.number().int().min(1).max(3).default(3),
 })
@@ -51,12 +52,16 @@ Deno.serve(async (request) => {
   void request.body?.cancel().catch(() => {})
 
   try {
-    const config = configSchema.safeParse(Deno.env.toObject())
+    const env = Deno.env.toObject()
+    const config = configSchema.safeParse({
+      ...env,
+      NOTIFICATION_PROVIDER: workerMode(env.NOTIFICATION_PROVIDER, env.DENO_DEPLOYMENT_ID, 'mock'),
+    })
     if (!config.success) return respond(503, { outcome: 'invalid_configuration' })
     const settings = config.data
     const live = settings.NOTIFICATION_PROVIDER === 'ses'
     const allowlist = recipientAllowlist(Deno.env.get('NOTIFICATION_MOCK_RECIPIENTS'))
-    const aws = awsConfigSchema.safeParse(Deno.env.toObject())
+    const aws = awsConfigSchema.safeParse(env)
     if ((live && !aws.success) || (!live && !allowlist)) {
       return respond(503, { outcome: 'invalid_configuration' })
     }

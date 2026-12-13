@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { MAX_ASSISTANT_QUESTION, type AssistantReply } from '~/shared/assistant.schema'
 import { documentRequestMessage } from '~/utils/document-request-message'
+import { clinicQuerySchema } from '~/shared/appointment.schema'
 
 const props = defineProps<{ clinicId: string; clinicName: string }>()
 const suggested = [
@@ -18,6 +19,15 @@ onMounted(() => {
   interactive.value = true
 })
 const error = ref('')
+const assistance = useAuthForm()
+const assistanceRequested = ref(false)
+
+async function requestAssistance() {
+  await assistance.submit(clinicQuerySchema, { clinicId: props.clinicId }, async (body) => {
+    await $fetch('/api/assistant/assistance', { method: 'POST', body })
+    assistanceRequested.value = true
+  })
+}
 const input = useTemplateRef('questionInput')
 let request: AbortController | undefined
 
@@ -87,6 +97,21 @@ onBeforeUnmount(() => request?.abort())
         Fictional demo. Ask about clinic policies only. Use synthetic information and do not use
         this assistant for clinical care.
       </p>
+      <div>
+        <UButton
+          variant="outline"
+          :disabled="assistanceRequested"
+          :loading="assistance.pending.value"
+          @click="requestAssistance"
+          >Request clinic assistance</UButton
+        >
+        <p v-if="assistanceRequested" role="status" class="mt-2 text-sm text-primary">
+          Your request was added to the clinic work queue.
+        </p>
+        <p v-if="assistance.error.value" role="alert" class="mt-2 text-sm text-error">
+          {{ assistance.error.value }}
+        </p>
+      </div>
       <div v-if="turns.length === 0" class="flex flex-wrap gap-2" aria-label="Suggested questions">
         <UButton
           v-for="question in suggested"

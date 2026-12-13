@@ -15,7 +15,7 @@ function confirmEmail() {
 
 <template>
   <AuthCard title="Confirm your email">
-    <form class="space-y-4" @submit.prevent="confirmEmail">
+    <form method="post" class="space-y-4" @submit.prevent="confirmEmail">
       <p class="text-sm text-muted">Confirm your email to open your clinic portal.</p>
       <p v-if="error" role="alert" class="text-sm text-error">{{ error }}</p>
       <UButton type="submit" :disabled="pending" :aria-busy="pending" block>

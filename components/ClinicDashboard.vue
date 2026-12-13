@@ -1,5 +1,9 @@
 <script setup lang="ts">
-import { dashboardPath, type ClinicRole } from '~/shared/auth.schema'
+import {
+  CLINIC_PORTAL_TITLES as titles,
+  dashboardPath,
+  type ClinicRole,
+} from '~/shared/auth.schema'
 
 const props = defineProps<{ role: ClinicRole }>()
 const route = useRoute()
@@ -11,7 +15,6 @@ const activeClinic = computed(() =>
       (route.query.clinic === undefined || route.query.clinic === membership.clinicId),
   ),
 )
-const titles = { patient: 'Patient portal', staff: 'Staff portal', admin: 'Clinic administration' }
 useHead({ title: () => titles[props.role] + ' | DentalFlow AI' })
 const interactive = ref(false)
 onMounted(() => {

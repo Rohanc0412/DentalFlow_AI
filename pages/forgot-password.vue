@@ -19,7 +19,7 @@ function recover() {
     <p v-if="sent" role="status" class="text-sm">
       If the account exists, check your email for a reset link.
     </p>
-    <form v-else class="space-y-4" @submit.prevent="recover">
+    <form v-else method="post" class="space-y-4" @submit.prevent="recover">
       <UFormField label="Email" name="email" required>
         <UInput
           v-model="email"

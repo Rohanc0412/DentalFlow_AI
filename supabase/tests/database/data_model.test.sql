@@ -67,9 +67,9 @@ select results_eq(
   $$
     values
       ('Fictional Harbor Dental', 'America/New_York', 3::bigint, 1::bigint, 1::bigint,
-        1::bigint, 2::bigint, 1::bigint, 2::bigint, 1::bigint),
+        1::bigint, 2::bigint, 1::bigint, 2::bigint, 3::bigint),
       ('Fictional Mesa Dental', 'America/Phoenix', 3::bigint, 1::bigint, 1::bigint,
-        1::bigint, 2::bigint, 1::bigint, 2::bigint, 1::bigint)
+        1::bigint, 2::bigint, 1::bigint, 2::bigint, 2::bigint)
   $$,
   'Both fictional clinics contain the expected fixture counts'
 );

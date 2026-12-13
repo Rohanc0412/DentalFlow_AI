@@ -53,7 +53,7 @@ export const intakeClinicSchema = z.strictObject({ clinicId })
 export const intakeListSchema = z.strictObject({
   clinicId,
   page: z.coerce.number().int().min(1).max(1000).default(1),
-  status: intakeStatusSchema.optional(),
+  status: z.union([intakeStatusSchema, z.literal('pending_review')]).optional(),
   search: z.string().trim().max(80).optional(),
 })
 export const intakeCreateSchema = z.strictObject({ clinicId, appointmentId: z.uuid() })

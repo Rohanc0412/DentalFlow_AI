@@ -36,6 +36,12 @@ export interface ClinicViewer {
   memberships: ClinicMembership[]
 }
 
+export const CLINIC_PORTAL_TITLES: Record<ClinicRole, string> = {
+  patient: 'Patient portal',
+  staff: 'Staff portal',
+  admin: 'Clinic administration',
+}
+
 export function dashboardPath(membership: ClinicMembership) {
   return {
     path: `/${membership.role}/dashboard`,

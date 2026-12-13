@@ -12,6 +12,7 @@ const props = defineProps<{
   timezone: string
   staff: boolean
   busy: boolean
+  statusOnly?: boolean
 }>()
 defineEmits<{ reschedule: []; cancel: []; status: [status: AppointmentStatus] }>()
 const actions = computed(() => appointmentActions(props.appointment, props.staff))
@@ -34,11 +35,11 @@ const actions = computed(() => appointmentActions(props.appointment, props.staff
       <p v-if="staff">Patient {{ appointment.patientName }}</p>
     </div>
     <div
-      v-if="actions.reschedule || actions.cancel || actions.statuses.length"
+      v-if="actions.statuses.length || (!statusOnly && (actions.reschedule || actions.cancel))"
       class="flex flex-wrap gap-2"
     >
       <UButton
-        v-if="actions.reschedule"
+        v-if="actions.reschedule && !statusOnly"
         size="sm"
         variant="outline"
         :disabled="busy"
@@ -47,7 +48,7 @@ const actions = computed(() => appointmentActions(props.appointment, props.staff
         Reschedule
       </UButton>
       <UButton
-        v-if="actions.cancel"
+        v-if="actions.cancel && !statusOnly"
         size="sm"
         color="error"
         variant="outline"

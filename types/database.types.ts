@@ -227,14 +227,14 @@ isOneToOne: false
                   ]
                 },"document_jobs": {
                   Row: {
-                    "attempts": number,"clinic_id": string,"created_at": string,"document_id": string,"failure_code": string | null,"id": string,"idempotency_key": string,"lease_expires_at": string | null,"max_attempts": number,"next_attempt_at": string,"retried_at": string | null,"status": Database["public"]['Enums']["document_job_status"]
+                    "attempts": number,"clinic_id": string,"created_at": string,"document_id": string,"failure_code": string | null,"finished_at": string | null,"first_claimed_at": string | null,"id": string,"idempotency_key": string,"lease_expires_at": string | null,"max_attempts": number,"next_attempt_at": string,"retried_at": string | null,"status": Database["public"]['Enums']["document_job_status"]
                   }
                   ComputedFields: never
                   Insert: {
-                    "attempts"?: number,"clinic_id": string,"created_at"?: string,"document_id": string,"failure_code"?: string | null,"id"?: string,"idempotency_key": string,"lease_expires_at"?: string | null,"max_attempts"?: number,"next_attempt_at"?: string,"retried_at"?: string | null,"status"?: Database["public"]['Enums']["document_job_status"]
+                    "attempts"?: number,"clinic_id": string,"created_at"?: string,"document_id": string,"failure_code"?: string | null,"finished_at"?: string | null,"first_claimed_at"?: string | null,"id"?: string,"idempotency_key": string,"lease_expires_at"?: string | null,"max_attempts"?: number,"next_attempt_at"?: string,"retried_at"?: string | null,"status"?: Database["public"]['Enums']["document_job_status"]
                   }
                   Update: {
-                    "attempts"?: number,"clinic_id"?: string,"created_at"?: string,"document_id"?: string,"failure_code"?: string | null,"id"?: string,"idempotency_key"?: string,"lease_expires_at"?: string | null,"max_attempts"?: number,"next_attempt_at"?: string,"retried_at"?: string | null,"status"?: Database["public"]['Enums']["document_job_status"]
+                    "attempts"?: number,"clinic_id"?: string,"created_at"?: string,"document_id"?: string,"failure_code"?: string | null,"finished_at"?: string | null,"first_claimed_at"?: string | null,"id"?: string,"idempotency_key"?: string,"lease_expires_at"?: string | null,"max_attempts"?: number,"next_attempt_at"?: string,"retried_at"?: string | null,"status"?: Database["public"]['Enums']["document_job_status"]
                   }
                   Relationships: [
                     {
@@ -525,22 +525,34 @@ isOneToOne: false
                   ]
                 },"tasks": {
                   Row: {
-                    "assigned_to": string | null,"clinic_id": string,"created_at": string,"due_at": string | null,"extraction_id": string | null,"id": string,"intake_form_id": string | null,"priority": Database["public"]['Enums']["task_priority"],"status": Database["public"]['Enums']["task_status"],"title": string
+                    "appointment_id": string | null,"assigned_to": string | null,"category": Database["public"]['Enums']["task_category"],"clinic_id": string,"completed_at": string | null,"created_at": string,"document_id": string | null,"due_at": string | null,"extraction_id": string | null,"id": string,"intake_form_id": string | null,"notes": string | null,"patient_id": string | null,"priority": Database["public"]['Enums']["task_priority"],"revision": number,"source_key": string | null,"status": Database["public"]['Enums']["task_status"],"title": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "assigned_to"?: string | null,"clinic_id": string,"created_at"?: string,"due_at"?: string | null,"extraction_id"?: string | null,"id"?: string,"intake_form_id"?: string | null,"priority"?: Database["public"]['Enums']["task_priority"],"status"?: Database["public"]['Enums']["task_status"],"title": string
+                    "appointment_id"?: string | null,"assigned_to"?: string | null,"category"?: Database["public"]['Enums']["task_category"],"clinic_id": string,"completed_at"?: string | null,"created_at"?: string,"document_id"?: string | null,"due_at"?: string | null,"extraction_id"?: string | null,"id"?: string,"intake_form_id"?: string | null,"notes"?: string | null,"patient_id"?: string | null,"priority"?: Database["public"]['Enums']["task_priority"],"revision"?: number,"source_key"?: string | null,"status"?: Database["public"]['Enums']["task_status"],"title": string
                   }
                   Update: {
-                    "assigned_to"?: string | null,"clinic_id"?: string,"created_at"?: string,"due_at"?: string | null,"extraction_id"?: string | null,"id"?: string,"intake_form_id"?: string | null,"priority"?: Database["public"]['Enums']["task_priority"],"status"?: Database["public"]['Enums']["task_status"],"title"?: string
+                    "appointment_id"?: string | null,"assigned_to"?: string | null,"category"?: Database["public"]['Enums']["task_category"],"clinic_id"?: string,"completed_at"?: string | null,"created_at"?: string,"document_id"?: string | null,"due_at"?: string | null,"extraction_id"?: string | null,"id"?: string,"intake_form_id"?: string | null,"notes"?: string | null,"patient_id"?: string | null,"priority"?: Database["public"]['Enums']["task_priority"],"revision"?: number,"source_key"?: string | null,"status"?: Database["public"]['Enums']["task_status"],"title"?: string
                   }
                   Relationships: [
                     {
+      foreignKeyName: "tasks_clinic_id_appointment_id_patient_id_fkey"
+      columns: ["clinic_id","appointment_id","patient_id"]
+isOneToOne: false
+      referencedRelation: "appointments"
+      referencedColumns: ["clinic_id","id","patient_id"]
+    },{
       foreignKeyName: "tasks_clinic_id_assigned_to_fkey"
       columns: ["clinic_id","assigned_to"]
 isOneToOne: false
       referencedRelation: "clinic_memberships"
       referencedColumns: ["clinic_id","user_id"]
+    },{
+      foreignKeyName: "tasks_clinic_id_document_id_fkey"
+      columns: ["clinic_id","document_id"]
+isOneToOne: false
+      referencedRelation: "documents"
+      referencedColumns: ["clinic_id","id"]
     },{
       foreignKeyName: "tasks_clinic_id_extraction_id_fkey"
       columns: ["clinic_id","extraction_id"]
@@ -565,6 +577,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "latest_intake_forms"
       referencedColumns: ["clinic_id","id"]
+    },{
+      foreignKeyName: "tasks_clinic_id_patient_id_fkey"
+      columns: ["clinic_id","patient_id"]
+isOneToOne: false
+      referencedRelation: "patients"
+      referencedColumns: ["clinic_id","id"]
     }
                   ]
                 }
@@ -572,11 +590,17 @@ isOneToOne: false
           Views: {
             "latest_intake_forms": {
                   Row: {
-                    "appointment_id": string,"clinic_id": string,"form_data": NonNullable<Json>,"id": string,"patient_name": string,"service_name": string | null,"starts_at": string,"status": Database["public"]['Enums']["intake_status"],"submitted_at": string | null,"version": number
+                    "appointment_id": string,"clinic_id": string,"form_data": NonNullable<Json>,"id": string,"patient_id": string,"patient_name": string,"service_name": string | null,"starts_at": string,"status": Database["public"]['Enums']["intake_status"],"submitted_at": string | null,"version": number
                   }
                   ComputedFields: never
                   Relationships: [
-                    
+                    {
+      foreignKeyName: "intake_forms_clinic_id_appointment_id_patient_id_fkey"
+      columns: ["clinic_id","appointment_id","patient_id"]
+isOneToOne: false
+      referencedRelation: "appointments"
+      referencedColumns: ["clinic_id","id","patient_id"]
+    }
                   ]
                 }
           }
@@ -614,6 +638,9 @@ isOneToOne: false
               "claim_id": string,"event_type": Database["public"]['Enums']["notification_event_type"],"job_id": string
             }[]
                            },
+"consume_api_rate_limit":
+{ Args: { "request_scope": string }; Returns: number
+                           },
 "document_cleanup_batch":
 { Args: { "target_document"?: string }; Returns: {
               "document_id": string,"object_path": string
@@ -630,9 +657,49 @@ isOneToOne: false
               "attempts": number,"can_delete": boolean,"can_retry": boolean,"failure_code": string,"next_attempt_at": string,"status": Database["public"]['Enums']["document_job_status"]
             }[]
                            },
+"get_staff_analytics":
+{ Args: { "date_preset"?: string,"end_day"?: string,"section": string,"start_day"?: string,"target_clinic": string,"target_provider"?: string,"target_service"?: string,"visit_status"?: Database["public"]['Enums']["appointment_status"] }; Returns: Json
+                           },
 "issue_clinic_invitation":
 { Args: { "invited_role": Database["public"]['Enums']["clinic_role"],"recipient_email": string,"target_clinic": string }; Returns: string
                            },
+"list_staff_notification_failures":
+{ Args: { "page_number"?: number,"target_clinic": string,"target_job"?: string }; Returns: {
+              "appointment_id": string,"attempts": number,"event_type": Database["public"]['Enums']["notification_event_type"],"id": string,"last_error": string,"processed_at": string,"scheduled_at": string,"status": Database["public"]['Enums']["notification_job_status"]
+            }[]
+                           },
+"list_task_assignees":
+{ Args: { "target_clinic": string }; Returns: {
+              "id": string,"name": string
+            }[]
+                           },
+"manage_administrative_task":
+{ Args: { "assignee"?: string,"deadline"?: string,"expected_revision"?: number,"target_clinic": string,"target_patient"?: string,"target_task"?: string,"task_notes"?: string,"task_priority": Database["public"]['Enums']["task_priority"],"task_status": Database["public"]['Enums']["task_status"],"task_title": string }; Returns: {
+              "appointment_id": string | null,
+"assigned_to": string | null,
+"category": Database["public"]['Enums']["task_category"],
+"clinic_id": string,
+"completed_at": string | null,
+"created_at": string,
+"document_id": string | null,
+"due_at": string | null,
+"extraction_id": string | null,
+"id": string,
+"intake_form_id": string | null,
+"notes": string | null,
+"patient_id": string | null,
+"priority": Database["public"]['Enums']["task_priority"],
+"revision": number,
+"source_key": string | null,
+"status": Database["public"]['Enums']["task_status"],
+"title": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "tasks"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "manage_knowledge_document":
 { Args: { "action": string,"clinic": string,"document": string,"expected_version": number,"new_category": string,"new_content": string,"new_title": string }; Returns: string
                            },
@@ -649,6 +716,9 @@ isOneToOne: false
 { Args: Record<PropertyKey, never>; Returns: {
               "id": string,"name": string
             }[]
+                           },
+"request_clinic_assistance":
+{ Args: { "target_clinic": string }; Returns: undefined
                            },
 "request_document_deletion":
 { Args: { "target_clinic": string,"target_document": string }; Returns: string
@@ -705,7 +775,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "appointment_status": "scheduled"|"confirmed"|"checked_in"|"completed"|"cancelled"|"no_show","clinic_role": "patient"|"staff"|"admin","document_job_status": "pending"|"processing"|"succeeded"|"failed","document_processing_status": "pending"|"processing"|"review_required"|"approved"|"failed","extraction_review_status": "review_required"|"changes_requested"|"approved"|"rejected","intake_status": "draft"|"submitted"|"under_review"|"changes_requested"|"approved","notification_event_type": "booking_confirmation"|"appointment_reminder"|"appointment_rescheduled"|"appointment_cancelled"|"intake_reminder","notification_job_status": "pending"|"processing"|"accepted"|"delivered"|"failed"|"uncertain"|"cancelled","task_priority": "low"|"normal"|"high"|"urgent","task_status": "open"|"in_progress"|"completed"|"cancelled"
+            "appointment_status": "scheduled"|"confirmed"|"checked_in"|"completed"|"cancelled"|"no_show","clinic_role": "patient"|"staff"|"admin","document_job_status": "pending"|"processing"|"succeeded"|"failed","document_processing_status": "pending"|"processing"|"review_required"|"approved"|"failed","extraction_review_status": "review_required"|"changes_requested"|"approved"|"rejected","intake_status": "draft"|"submitted"|"under_review"|"changes_requested"|"approved","notification_event_type": "booking_confirmation"|"appointment_reminder"|"appointment_rescheduled"|"appointment_cancelled"|"intake_reminder","notification_job_status": "pending"|"processing"|"accepted"|"delivered"|"failed"|"uncertain"|"cancelled","task_category": "general"|"intake_incomplete"|"intake_review"|"intake_correction"|"extraction_review"|"extraction_failure"|"assistance"|"notification_failure","task_priority": "low"|"normal"|"high"|"urgent","task_status": "open"|"in_progress"|"completed"|"cancelled"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -825,7 +895,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "appointment_status": ["scheduled", "confirmed", "checked_in", "completed", "cancelled", "no_show"],"clinic_role": ["patient", "staff", "admin"],"document_job_status": ["pending", "processing", "succeeded", "failed"],"document_processing_status": ["pending", "processing", "review_required", "approved", "failed"],"extraction_review_status": ["review_required", "changes_requested", "approved", "rejected"],"intake_status": ["draft", "submitted", "under_review", "changes_requested", "approved"],"notification_event_type": ["booking_confirmation", "appointment_reminder", "appointment_rescheduled", "appointment_cancelled", "intake_reminder"],"notification_job_status": ["pending", "processing", "accepted", "delivered", "failed", "uncertain", "cancelled"],"task_priority": ["low", "normal", "high", "urgent"],"task_status": ["open", "in_progress", "completed", "cancelled"]
+            "appointment_status": ["scheduled", "confirmed", "checked_in", "completed", "cancelled", "no_show"],"clinic_role": ["patient", "staff", "admin"],"document_job_status": ["pending", "processing", "succeeded", "failed"],"document_processing_status": ["pending", "processing", "review_required", "approved", "failed"],"extraction_review_status": ["review_required", "changes_requested", "approved", "rejected"],"intake_status": ["draft", "submitted", "under_review", "changes_requested", "approved"],"notification_event_type": ["booking_confirmation", "appointment_reminder", "appointment_rescheduled", "appointment_cancelled", "intake_reminder"],"notification_job_status": ["pending", "processing", "accepted", "delivered", "failed", "uncertain", "cancelled"],"task_category": ["general", "intake_incomplete", "intake_review", "intake_correction", "extraction_review", "extraction_failure", "assistance", "notification_failure"],"task_priority": ["low", "normal", "high", "urgent"],"task_status": ["open", "in_progress", "completed", "cancelled"]
           }
         }
 } as const

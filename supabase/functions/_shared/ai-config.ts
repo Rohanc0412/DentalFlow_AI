@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { EXTRACTION_PROMPT_VERSION } from './intake-extraction.prompt.ts'
+import { workerMode } from './worker-mode.ts'
 
 const provider = z.enum(['openai', 'claude'])
 const integer = (min: number, max: number, value: number) =>
@@ -13,7 +14,7 @@ const model = (value: string) =>
     .default(value)
 
 const configSchema = z.object({
-  AI_MOCK_MODE: z.enum(['true', 'false']).default('true'),
+  AI_MOCK_MODE: z.enum(['true', 'false']),
   AI_PRIMARY_PROVIDER: provider.default('openai'),
   AI_FALLBACK_PROVIDER: provider.or(z.literal('none')).default('claude'),
   AI_OPENAI_MODEL: model('gpt-5.4-mini-2026-03-17'),
@@ -38,7 +39,10 @@ const configSchema = z.object({
 export type AIConfig = z.output<typeof configSchema>
 
 export function readAIConfig(env: Record<string, string | undefined>) {
-  const parsed = configSchema.safeParse(env)
+  const parsed = configSchema.safeParse({
+    ...env,
+    AI_MOCK_MODE: workerMode(env.AI_MOCK_MODE, env.DENO_DEPLOYMENT_ID, 'true'),
+  })
   if (!parsed.success) return null
   const config = parsed.data
   if (config.AI_MOCK_MODE === 'false' && config.AI_PRIMARY_PROVIDER === config.AI_FALLBACK_PROVIDER)

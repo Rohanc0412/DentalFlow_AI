@@ -111,6 +111,7 @@ async function cleanDocumentFixtures(prefix: string, ids: Set<string>) {
   for (const id of ids) {
     localSql(
       `begin;
+         delete from tasks where document_id = :'id';
          delete from document_jobs where document_id = :'id';
          delete from documents where id = :'id';
          delete from audit_logs where entity_id = :'id';

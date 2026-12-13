@@ -24,7 +24,7 @@ function signIn() {
 
 <template>
   <AuthCard title="Sign in">
-    <form class="space-y-4" @submit.prevent="signIn">
+    <form method="post" class="space-y-4" @submit.prevent="signIn">
       <UFormField label="Email" name="email" required>
         <UInput
           v-model="credentials.email"

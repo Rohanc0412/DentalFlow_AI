@@ -128,6 +128,13 @@ describe('synthetic extraction and validation', () => {
 })
 
 describe('provider request contracts', () => {
+  it('requires an explicit provider mode on hosted Edge deployments', () => {
+    const hosted = { DENO_DEPLOYMENT_ID: 'synthetic-deployment' }
+    expect(readAIConfig(hosted)).toBeNull()
+    expect(readAIConfig({ ...hosted, AI_MOCK_MODE: 'true' })?.AI_MOCK_MODE).toBe('true')
+    expect(readAIConfig({ ...hosted, AI_MOCK_MODE: 'false' })?.AI_MOCK_MODE).toBe('false')
+  })
+
   it('validates settings and surfaces missing credentials without sending a request', async () => {
     expect(
       readAIConfig({
