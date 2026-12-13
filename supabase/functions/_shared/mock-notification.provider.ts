@@ -7,6 +7,8 @@ export function mockNotificationSender(
   allowlist: ReadonlySet<string>,
   mode: z.infer<typeof mockNotificationMode>,
 ): NotificationSender {
+  // Preserve the asynchronous sender interface used by the dispatcher.
+  // deno-lint-ignore require-await
   return async (payload) => {
     if (!allowlist.has(payload.recipient.toLowerCase())) {
       return { outcome: 'failed', code: 'recipient_not_allowed' }

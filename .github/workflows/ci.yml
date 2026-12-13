@@ -1,0 +1,367 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  NUXT_TELEMETRY_DISABLED: '1'
+  NUXT_AI_MOCK_MODE: 'true'
+  AI_MOCK_MODE: 'true'
+  NOTIFICATION_PROVIDER: mock
+  AWS_EC2_METADATA_DISABLED: 'true'
+
+jobs:
+  application:
+    name: Application, security and workers
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - name: Check out repository history
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up locked Node and npm cache
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Prepare report directory
+        run: mkdir -p test-results
+
+      - name: Scan repository history and checked-out source for secrets
+        id: secrets
+        run: |
+          archive="$RUNNER_TEMP/gitleaks.tar.gz"
+          curl --fail --silent --show-error --location --retry 3 \
+            https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz \
+            --output "$archive"
+          echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  $archive" | sha256sum --check
+          tar -xzf "$archive" -C "$RUNNER_TEMP" gitleaks
+          "$RUNNER_TEMP/gitleaks" git --redact=100 .
+          mkdir "$RUNNER_TEMP/ci-source"
+          git archive HEAD | tar -x -C "$RUNNER_TEMP/ci-source"
+          "$RUNNER_TEMP/gitleaks" dir --redact=100 "$RUNNER_TEMP/ci-source"
+          echo 'Gitleaks found no matches in fetched history or tracked source.' > test-results/secret-scan.txt
+
+      - name: Install locked npm dependencies and prepare Nuxt
+        id: install
+        run: |
+          npm ci
+          git diff --exit-code -- package-lock.json
+
+      - name: Check formatting
+        id: format
+        run: npm run format:check
+
+      - name: Lint application, Edge and AWS worker source
+        id: lint
+        run: npm run lint
+
+      - name: Check strict Nuxt types
+        id: types
+        run: npm run typecheck
+
+      - name: Run unit tests
+        id: unit
+        run: npm run test -- --reporter=default --reporter=junit --outputFile.junit=test-results/unit.xml
+
+      - name: Generate coverage and enforce the critical line threshold
+        id: coverage
+        run: npm run test:coverage
+
+      - name: Audit npm application and Lambda dependency graph
+        id: npm_audit
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: |
+          npm audit --audit-level=high | tee test-results/npm-audit.txt
+          npm audit --omit=dev --audit-level=high | tee test-results/npm-audit-production.txt
+
+      - name: Set up pinned Deno
+        uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5
+        with:
+          deno-version: '2.9.9'
+
+      - name: Lint and typecheck Edge Functions with the frozen lock
+        id: edge
+        working-directory: supabase/functions
+        run: |
+          deno lint
+          deno check --frozen process-document/index.ts generate-embedding/index.ts dispatch-notifications/index.ts
+
+      - name: Audit locked Edge Function dependencies
+        id: edge_audit
+        working-directory: supabase/functions
+        run: deno audit --frozen | tee ../../test-results/deno-audit.txt
+
+      - name: Build Nuxt for production
+        id: build
+        run: npm run build
+
+      - name: Scan public production assets for secrets
+        id: public_scan
+        run: |
+          "$RUNNER_TEMP/gitleaks" dir --redact=100 .output/public
+          echo 'Gitleaks found no matches in public production assets.' >> test-results/secret-scan.txt
+
+      - name: Install pinned AWS SAM CLI
+        run: |
+          archive="$RUNNER_TEMP/aws-sam.zip"
+          curl --fail --silent --show-error --location --retry 3 \
+            https://github.com/aws/aws-sam-cli/releases/download/v1.175.0/aws-sam-cli-linux-x86_64.zip \
+            --output "$archive"
+          echo "395d589b626b7e499679bf7f388a25bf827478f8de4c476771eb4acaa013b819  $archive" | sha256sum --check
+          unzip -q "$archive" -d "$RUNNER_TEMP/aws-sam"
+          "$RUNNER_TEMP/aws-sam/install" --install-dir "$RUNNER_TEMP/sam" --bin-dir "$RUNNER_TEMP/sam-bin"
+          echo "$RUNNER_TEMP/sam-bin" >> "$GITHUB_PATH"
+
+      - name: Validate SAM and package the notification Lambda
+        id: sam
+        working-directory: aws
+        env:
+          SAM_CLI_TELEMETRY: '0'
+          AWS_DEFAULT_REGION: us-east-1
+        run: |
+          export PATH="$GITHUB_WORKSPACE/node_modules/.bin:$PATH"
+          sam validate --lint | tee ../test-results/sam-validate.txt
+          sam build | tee ../test-results/sam-build.txt
+          cp .aws-sam/build/NotificationSender/index.js "$RUNNER_TEMP/notification-lambda.cjs"
+          node -e '
+            const assert = require("node:assert/strict")
+            const { handler } = require(process.argv[1])
+            handler({}, {}).then((result) => {
+              assert.deepEqual(result, { outcome: "failed", code: "invalid_payload" })
+              console.log("Packaged handler rejected a malformed event before using SES.")
+            }).catch((error) => {
+              console.error(error)
+              process.exitCode = 1
+            })' "$RUNNER_TEMP/notification-lambda.cjs" | tee -a ../test-results/sam-build.txt
+
+      - name: Upload test, coverage and validation reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
+        with:
+          name: application-reports-${{ github.run_id }}-${{ github.run_attempt }}
+          retention-days: 7
+          if-no-files-found: ignore
+          path: |
+            coverage/
+            test-results/unit.xml
+            test-results/npm-audit.txt
+            test-results/npm-audit-production.txt
+            test-results/deno-audit.txt
+            test-results/secret-scan.txt
+            test-results/sam-validate.txt
+            test-results/sam-build.txt
+
+      - name: Summarize application results
+        if: always()
+        run: |
+          cat >> "$GITHUB_STEP_SUMMARY" <<'SUMMARY'
+          | Check | Result |
+          | --- | --- |
+          | npm lock and install | ${{ steps.install.outcome }} |
+          | Format | ${{ steps.format.outcome }} |
+          | Lint | ${{ steps.lint.outcome }} |
+          | Typecheck | ${{ steps.types.outcome }} |
+          | Unit tests | ${{ steps.unit.outcome }} |
+          | Coverage | ${{ steps.coverage.outcome }} |
+          | npm audit | ${{ steps.npm_audit.outcome }} |
+          | Repository secret scan | ${{ steps.secrets.outcome }} |
+          | Edge lint and typecheck | ${{ steps.edge.outcome }} |
+          | Edge dependency audit | ${{ steps.edge_audit.outcome }} |
+          | Production build | ${{ steps.build.outcome }} |
+          | Public asset secret scan | ${{ steps.public_scan.outcome }} |
+          | AWS SAM and Lambda package | ${{ steps.sam.outcome }} |
+          SUMMARY
+          if [[ -f coverage/coverage-summary.json ]]; then
+            node --input-type=module -e '
+              import { readFileSync } from "node:fs"
+              const { total } = JSON.parse(readFileSync("coverage/coverage-summary.json"))
+              for (const name of ["statements", "branches", "functions", "lines"]) {
+                console.log("- " + name + ": " + total[name].pct + "%")
+              }' >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+  local-stack:
+    name: Supabase and browser workflows
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      NUXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
+      PLAYWRIGHT_HTML_OPEN: never
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          persist-credentials: false
+
+      - name: Set up locked Node and npm cache
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install locked dependencies
+        run: |
+          npm ci
+          git diff --exit-code -- package-lock.json
+
+      - name: Install Chromium and Linux system libraries
+        run: npx --no-install playwright install --with-deps chromium
+
+      - name: Start local Supabase and apply committed migrations and seeds
+        id: stack
+        run: |
+          docker info --format '{{.ServerVersion}}'
+          npx --no-install supabase --version
+          for name in DOCUMENT_WORKER_SECRET KNOWLEDGE_WORKER_SECRET NOTIFICATION_WORKER_SECRET; do
+            value="$(openssl rand -hex 32)"
+            echo "::add-mask::$value"
+            echo "$name=$value" >> "$GITHUB_ENV"
+            echo "$name=$value" >> supabase/functions/.env
+            if [[ "$name" == KNOWLEDGE_WORKER_SECRET ]]; then
+              echo "NUXT_KNOWLEDGE_WORKER_SECRET=$value" >> "$GITHUB_ENV"
+            fi
+          done
+          cat >> supabase/functions/.env <<'ENV'
+          AI_MOCK_MODE=true
+          NOTIFICATION_PROVIDER=mock
+          NOTIFICATION_MOCK_OUTCOME=accepted
+          NOTIFICATION_MOCK_RECIPIENTS=patient.a@example.invalid,patient.b@example.invalid
+          ENV
+          # CLI startup waits for container health and prints local credentials on success.
+          if ! npx --no-install supabase start -x studio > "$RUNNER_TEMP/supabase-start.log" 2>&1; then
+            docker ps -a --format '{{.Names}} {{.Status}}' --filter name=supabase
+            echo "::error::Local Supabase startup failed. Reproduce with the disposable stack guide."
+            exit 1
+          fi
+          curl --fail --silent --show-error --retry 10 --retry-all-errors --retry-max-time 30 \
+            --max-time 3 "$NUXT_PUBLIC_SUPABASE_URL/auth/v1/health" > /dev/null
+          npx --no-install supabase status -o json | node --input-type=module -e '
+            import { appendFileSync, readFileSync } from "node:fs"
+            const local = JSON.parse(readFileSync(0, "utf8"))
+            if (local.API_URL !== process.env.NUXT_PUBLIC_SUPABASE_URL ||
+                !local.PUBLISHABLE_KEY?.startsWith("sb_publishable_") ||
+                !local.SECRET_KEY?.startsWith("sb_secret_")) {
+              throw new Error("Expected only the disposable local Supabase configuration.")
+            }
+            for (const [name, value] of Object.entries({
+              NUXT_PUBLIC_SUPABASE_KEY: local.PUBLISHABLE_KEY,
+              NUXT_DOCUMENT_STORAGE_SECRET: local.SECRET_KEY,
+            })) {
+              console.log("::add-mask::" + value)
+              appendFileSync(process.env.GITHUB_ENV, name + "=" + value + "\n")
+            }'
+          mkdir -p "$RUNNER_TEMP/local-reports"
+
+      - name: Test PostgreSQL migrations, RLS, constraints and fixtures
+        id: db
+        run: npx --no-install supabase test db --local | tee "$RUNNER_TEMP/local-reports/pgtap.txt"
+
+      - name: Verify generated database types
+        id: db_types
+        run: npm run db:types:check | tee "$RUNNER_TEMP/local-reports/database-types.txt"
+
+      - name: Run authenticated local integration tests
+        id: integration
+        run: |
+          npm run test:integration -- --reporter=default --reporter=junit \
+            --outputFile.junit="$RUNNER_TEMP/local-reports/integration.xml"
+
+      - name: Run Chromium workflows and axe accessibility checks
+        id: browser
+        run: npm run test:e2e -- --reporter=line,html,junit
+        env:
+          PLAYWRIGHT_JUNIT_OUTPUT_FILE: ${{ runner.temp }}/local-reports/playwright.xml
+
+      - name: Check browser and integration reports for local worker credentials
+        id: report_scan
+        if: ${{ !cancelled() && steps.stack.outcome == 'success' }}
+        run: |
+          for directory in "$RUNNER_TEMP/local-reports" playwright-report test-results; do
+            [[ -d "$directory" ]] || continue
+            for name in DOCUMENT_WORKER_SECRET KNOWLEDGE_WORKER_SECRET NOTIFICATION_WORKER_SECRET NUXT_DOCUMENT_STORAGE_SECRET; do
+              if [[ -z "${!name}" ]]; then
+                echo 'An expected local credential was unavailable to the report check.'
+                exit 1
+              fi
+              result=0
+              grep --recursive --fixed-strings --quiet -- "${!name}" "$directory" || result=$?
+              if [[ "$result" != 1 ]]; then
+                echo 'A local credential matched or the report check could not read a file.'
+                exit 1
+              fi
+            done
+          done
+
+      - name: Stop and discard the temporary local stack
+        if: ${{ always() && steps.stack.outcome != 'skipped' }}
+        run: |
+          rm -f supabase/functions/.env "$RUNNER_TEMP/supabase-start.log"
+          npx --no-install supabase stop --no-backup
+
+      - name: Upload database, browser and accessibility reports
+        if: ${{ !cancelled() && steps.report_scan.outcome == 'success' }}
+        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
+        with:
+          name: local-verification-${{ github.run_id }}-${{ github.run_attempt }}
+          retention-days: 7
+          path: |
+            ${{ runner.temp }}/local-reports/
+            playwright-report/
+            test-results/**/*.png
+            test-results/**/trace.zip
+
+      - name: Summarize local stack results
+        if: always()
+        run: |
+          cat >> "$GITHUB_STEP_SUMMARY" <<'SUMMARY'
+          | Check | Result |
+          | --- | --- |
+          | Supabase migrations and seed | ${{ steps.stack.outcome }} |
+          | PostgreSQL tests | ${{ steps.db.outcome }} |
+          | Generated database types | ${{ steps.db_types.outcome }} |
+          | Authenticated integration | ${{ steps.integration.outcome }} |
+          | Playwright, axe and local mock Edge runtime | ${{ steps.browser.outcome }} |
+          | Local report credential scan | ${{ steps.report_scan.outcome }} |
+          SUMMARY
+          python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          from pathlib import Path
+          from xml.etree import ElementTree
+          from os import environ
+
+          reports = Path(environ["RUNNER_TEMP"]) / "local-reports"
+          for filename, label in [("integration.xml", "Integration"), ("playwright.xml", "Playwright")]:
+              path = reports / filename
+              if not path.is_file():
+                  continue
+              root = ElementTree.parse(path).getroot()
+              suites = [(label, root)]
+              if label == "Playwright":
+                  suites.extend(("Accessibility", suite) for suite in root.findall("testsuite")
+                                if suite.get("name") == "accessibility.spec.ts")
+              for name, suite in suites:
+                  counts = ", ".join(f"{key}: {suite.get(key, 'unreported')}"
+                                     for key in ("tests", "failures", "errors", "skipped"))
+                  print(f"- {name} JUnit counts ({counts})")
+          PY

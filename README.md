@@ -22,10 +22,20 @@ Milestone 09 adds a transactional notification outbox, a patient inbox, local mo
 and a SAM-built SES sender. See the [notification guide](docs/notifications.md) for setup and
 the local and approval-gated AWS walkthroughs.
 
+## Continuous integration
+
+The [CI workflow](.github/workflows/ci.yml) checks formatting, types, tests, coverage, security,
+the production build, local Supabase, Chromium, Edge Functions and Lambda packaging. The
+[CI guide](docs/ci-cd.md) covers Windows verification, GitHub checks and artifacts. See the
+[implementation tracker](docs/implementation-status.md#12--github-actions-cicd) for the current
+results. [Cloud deployment preparation](docs/deployment-preparation.md) is documented for
+Milestone 14.
+
 ## Local setup from a fresh clone
 
 1. Install Node.js 22 (22.13 or newer within that release line) or Node.js 24, npm, Git,
-   Docker Desktop in Linux container mode, and VS Code. Node.js 24 is the verified runtime.
+   Docker Desktop in Linux container mode, and VS Code. CI pins the verified Node.js 24 version
+   in `.node-version`.
    Launch Docker Desktop and wait until `docker version` reports a server.
 2. From the repository root, install the locked dependencies, then start the local Supabase project.
 

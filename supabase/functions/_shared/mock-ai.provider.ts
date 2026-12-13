@@ -8,6 +8,8 @@ import {
 export const mockProvider: AIProvider = {
   name: 'mock',
   model: 'deterministic-fixture-v1',
+  // Preserve rejected promises for the same failure paths as the live adapter.
+  // deno-lint-ignore require-await
   async extractIntake(document: DocumentInput) {
     const lines = document.kind === 'text' ? document.text.split(/\r?\n/) : []
     const ambiguousFields = new Set<ExtractionField>()
@@ -62,9 +64,11 @@ export const mockProvider: AIProvider = {
       },
     }
   },
+  // deno-lint-ignore require-await
   async summarize(source) {
     return { output: source.trim().slice(0, 240), model: mockProvider.model, usage: null }
   },
+  // deno-lint-ignore require-await
   async generateAnswer() {
     return {
       output: 'The supplied material does not establish an answer.',

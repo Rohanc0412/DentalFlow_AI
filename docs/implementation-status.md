@@ -1,7 +1,8 @@
 # DentalFlow AI implementation status
 
-**Updated 2026-12-13.** Milestone 11 is closed with an owner-approved exception for five
-moderate dependency findings. Earlier verification and approval records follow.
+**Updated 2026-12-13.** Milestone 12 has local CI verification evidence and awaits
+approval and GitHub-hosted verification. Milestone 11 is closed with an owner-approved
+exception for five moderate dependency findings. Earlier verification and approval records follow.
 Milestones 02–15 require verification of their immediate predecessor and approval to start. The
 PDFs and [shared coding standards](CODING_STANDARDS.md) define the full requirements. The records
 below track dependencies, verification and evidence.
@@ -1376,18 +1377,97 @@ worker settings were removed. The ordinary local stack stayed running.
 
 [Milestone 12 specification](milestones/12_github_actions_ci_cd.pdf)
 
-**State** · Not started  
-**Dependencies** · 11, GitHub repository and supported branch/environment controls  
-**Completion criteria** · Run format checking, lint, typecheck, tests, build, Supabase integration and Playwright in CI with pinned reviewed actions, a lockfile, mocks and redacted failure artifacts. Gate deployment on checks and isolate preview and demo environments.
+**State** · Local verification checkpoint. Milestone completion requires approved GitHub runs
+and branch-rule verification.
 
-| ID | Check and expected outcome | Baseline |
-| --- | --- | --- |
-| V12.01 | Run `npm ci` and all documented scripts from a clean checkout with mocks. | BLOCKED |
-| V12.02 | A test pull request triggers all jobs and records passing logs. | BLOCKED |
-| V12.03 | A deliberate failing test on a disposable branch blocks CI and merge/deploy where supported. Revert the test change. | BLOCKED |
-| V12.04 | Capture a Playwright trace or screenshot from a deliberate failure without secrets or real data. | BLOCKED |
-| V12.05 | Preview cannot mutate demo DB and ordinary CI makes no paid calls. | BLOCKED |
-| V12.06 | Verify branch rules and deployment gate. Document unsupported settings. | BLOCKED |
+**Branch** · `milestone-12/github-actions-ci`, based on verified predecessor `ae1389e`.
+
+**Approved scope** · Verification and deployment documentation. The original deployment gate
+and environment separation are documented in [deployment preparation](deployment-preparation.md).
+Actual Vercel, hosted Supabase and AWS operations were deferred by the owner to Milestone 14.
+
+#### Implementation checklist
+
+1. [x] Inspect the clean predecessor branch, workflows, lock, runtime and verification evidence.
+   There were no workflows and only one npm dependency graph. The published `main` contained the
+   initial specification commit. Windows shell shims, CRLF, Docker ports and local credential
+   handling needed review for Linux. The Edge runtime needed a checked-in transitive lock.
+2. [x] Pin tools and actions, exercise the existing verification scripts, and run two parallel
+   verification jobs. Use shared npm download caching, a single Chromium installation, one
+   disposable Supabase stack, no scheduled runs and short artifact retention.
+3. [x] Document expected deployment settings, separate preview and demo backends, and the
+   approval-gated PR procedure. Inspect changes and run positive and negative local checks.
+4. [ ] After approval, confirm external Git integrations are disabled, commit and push, verify
+   GitHub success and failure runs and verify the required checks and merge gate.
+
+#### Verification on 2026-12-13
+
+| Verification ID | Command or procedure | Expected result | Actual result | Status | Evidence |
+| --- | --- | --- | --- | --- | --- |
+| V12.01 | Clean Windows worktree, `npm ci`, explicit Nuxt prepare and documented checks with a fresh Docker stack | Locked install and local verification succeed with mocks | npm CI and Nuxt prepare succeeded under Node 24.18.0 and npm 11.16.0. Nuxt 3.21.11 built without provider or cloud credentials. The local quality, integration and browser checks below passed. | PASS | Nuxt prepare output, local command results and JUnit |
+| V12.02 | Open an approved PR against `main` | Both CI jobs finish successfully with recorded evidence | Commit and push approval pending. | BLOCKED | No GitHub run URL, CI commit or hosted artifacts |
+| V12.03 | Controlled test failure on an approved disposable branch | Required CI check fails, artifacts remain available and protection prevents merge | Local format, lint, TypeScript, unit, pgTAP, Playwright, type drift, SAM and Gitleaks failures are exercised below. Hosted test PR, rollback and merge-gate inspection require approval. | BLOCKED | Local controlled cases and [approved procedure](ci-cd.md#verify-on-github-after-approval) |
+| V12.04 | Deliberately fail the public smoke test and inspect artifacts | Trace and screenshot contain only fictional public-page diagnostics | Windows Playwright exited 1 and produced a 200,712-byte trace and 16,224-byte screenshot. Inspection found zero private credential indicators in the 16 trace entries. GitHub artifact upload and download await a hosted run. | PASS | Local JUnit and failure artifacts |
+| V12.05 | Review workflow destinations, mocks and preview isolation | Ordinary CI uses loopback and mocks. Preview cannot write to the hosted demo database. | Reviewed both jobs. They have no hosted credentials or configured preview deployment. Local mock extraction, embedding and notification tests passed. The future preview gate requires a separate backend and credentials. | PASS | Workflow, browser suites and [deployment gate](deployment-preparation.md) |
+| V12.06 | Check GitHub branch rules and documented deployment gate | GitHub requires both jobs before merging where available | Read-only GitHub metadata showed a public repository, default branch `milestone-03/authentication` and unprotected `main` at `3fad816`. Owner approval is needed for repository settings and inspection of external deployment integrations. | BLOCKED | Public GitHub repository/branch metadata and [recommended settings](ci-cd.md#verify-on-github-after-approval) |
+| Q.01 | `npm run format:check` | Exit 0 | All matched files used Prettier style. | PASS | Formatter output |
+| Q.02 | `npm run lint` and `npm run typecheck` | Exit 0 with zero lint warnings or type errors | Both exited 0 in the clean worktree. | PASS | ESLint and Nuxt output |
+| Q.03 | `git status --short`, `git diff --stat` and untracked inventory | Scoped paths and names | Reviewed workflow, script, generated lock and documentation paths. | PASS | Git inventory below |
+| Q.04 | Full diff and untracked file inspection, `git diff --check` | Scoped readable changes, no credentials | Reviewed pinned actions, read-only permissions, pipefail, startup/cleanup and trace scope. Gitleaks found zero matches in history, source and public output. | PASS | Git diff and redacted scan results |
+| Q.05 | Unit, build and milestone-specific regression commands | All applicable local regressions pass | Passed 152 unit, 4 authenticated integration, 503 pgTAP and 29 browser tests, plus build and coverage. Hosted acceptance remains tracked separately in V12.02–V12.06. | PASS | Vitest, pgTAP, Playwright and Nitro |
+| Q.06 | Review docs, outputs and CI coverage | Evidence and required CI commands agree | Updated README and both guides. Formatting is enforced alongside lint, typecheck and tests. | PASS | CI and linked docs |
+| M12.WORKFLOW | `actionlint .github/workflows/ci.yml` and Bash syntax checks | Valid workflow syntax, expressions and shell steps | actionlint 1.7.12 exited 0. All 26 run scripts passed `bash -n`. Reviewed triggers, timeouts, pinning, artifacts and checkout credentials. | PASS | actionlint, Bash and workflow review |
+| M12.DB | Fresh CLI startup, `supabase test db --local`, `npm run db:types:check` | Migrations and seeds replay, database tests pass and types match | CLI 3.6.0 replayed the local stack, 503 assertions across 10 files passed, and types matched exactly after newline normalization. The ordinary local stack stayed running. | PASS | pgTAP and generated-type output |
+| M12.UNIT | Unit, integration and coverage scripts | Tests pass and critical lines reach 85% | 152 unit tests in 13 files and four authenticated integration tests in one file passed. V8 statements 50.11%, branches 45.11%, functions 47.12%, lines 51.84%. Critical lines 982/1101 (89.19%). | PASS | Unit and integration JUnit and V8 HTML/JSON |
+| M12.BROWSER | Chromium with synthetic stack and mock workers | Patient, staff, security, responsive and accessibility tests pass | 29 passed, zero failed or skipped, in 2.0 minutes. All three axe/keyboard scenarios passed. The local mock assistant evaluation also exited 0. | PASS | Playwright HTML/JUnit and local evaluation output |
+| M12.DEPENDENCIES | npm full and production audits with `--audit-level=high`, plus `deno audit --frozen` | No high/critical npm findings or known Edge findings | Both npm gates exited 0 with five moderate entries matching DF-11-08. Without the severity threshold, both npm audits exited 1 for those findings. Deno reported no known vulnerabilities. | PASS | [Existing moderate findings](security-audit.md#dependency-advisories-and-reachability) and audit output |
+| M12.SECRETS | Gitleaks history, source and public build scans | Zero findings | Gitleaks 8.30.1 found zero matches across 11 scanned commits, the source snapshot and public build. Synthetic key-shaped fixture produced one redacted finding and exit 1. | PASS | Redacted Gitleaks output |
+| M12.EDGE | Deno lint, frozen typecheck and frozen audit on Windows and in a Linux container | Edge code resolves and typechecks without an unlocked dependency change | Deno 2.9.9 linted 19 files and typechecked all three entrypoints on both platforms. The audit reported no known vulnerabilities. Local Chromium worker flows exercised the mock runtime. | PASS | Deno output and browser JUnit |
+| M12.AWS | `sam validate --lint`, `sam build`, packaged handler smoke | Valid template, distributable bundle and safe malformed-event rejection | SAM 1.175.0 validated and bundled the worker on Windows and in a Linux container with the workflow's checksum-verified release. The 2,067,097-byte Windows bundle returned `failed/invalid_payload` under Node 24 without invoking SES. Deliberately invalid YAML failed validation with exit 1. | PASS | SAM validation, esbuild output and smoke response |
+| M12.BUILD | `npm run build` in a clean Windows worktree and Linux Node 24 container | Nuxt production bundle builds without cloud credentials | Both builds completed with 10.4 MB output (2.88 MB gzip). The Linux container also passed `npm ci`, format, lint, typecheck and 152 unit tests. Its initial formatter run caught two draft documentation files. They were formatted before the passing replay. | PASS | Windows and Linux Nitro logs |
+| M12.FAIL | Disposable format, lint, typecheck, unit, database, types, browser, SAM and secret-scan failure cases | Each mandatory command returns a nonzero exit and identifies the failure | Prettier 1, ESLint 1, Nuxt typecheck 2 (TS2322), Vitest 1 (one failing test with JUnit), pgTAP 1 (one failing assertion), database type comparison 1 (intentional drift), Playwright 1 (418 expected, 200 observed), SAM 1 (invalid template syntax), Gitleaks 1 (one synthetic finding). Temporary changes were removed. | PASS | Controlled command output, local JUnit and public trace |
+| M12.CLOUD | Vercel release, hosted Supabase migrations/Edge, AWS stack and SES | Approved Milestone 14 deployment and smoke evidence | Deployment and hosted provider operations intentionally postponed. | DEFERRED | [Deployment preparation](deployment-preparation.md) |
+
+#### Local and hosted comparison
+
+| Verification stage | Local result | GitHub Actions result | Evidence |
+| --- | --- | --- | --- |
+| Workflow structure, lock, quality, unit and coverage | PASS | BLOCKED pending approval | actionlint, npm checks and Vitest |
+| Migration replay, RLS, integration and generated types | PASS | BLOCKED pending approval | Local PostgreSQL and Vitest |
+| Browser and accessibility | PASS | BLOCKED pending approval | Playwright XML and HTML |
+| Dependency, secret, Edge and SAM checks | PASS at documented gates | BLOCKED pending approval | Redacted scanner results, Deno, SAM |
+| Nuxt production build | PASS | BLOCKED pending approval | Nitro log |
+| Controlled failure and artifact | PASS locally | BLOCKED pending approval | Nonzero exit and retained local public diagnostics |
+| Main enforcement and deployment integration settings | Documented. Public metadata showed main unprotected. | BLOCKED pending approval | Role/settings and connected providers require owner review |
+
+The [CI guide](ci-cd.md) contains the workflow inventory, job checks and dependencies, report
+names, approval procedure and usage estimate. Estimated parallel elapsed time is 6–12 minutes
+and total job usage is 10–20 runner minutes per run. At 30 runs per month this is 300–600 runner
+minutes before rounding. Artifacts expire after seven days. Actual GitHub timings, costs and
+artifact sizes are pending. The current repository is public, so standard GitHub-hosted runners
+are free under GitHub's published rules.
+
+The authenticated GitHub preflight confirmed repository administration and push access, enabled
+Actions with a read-only default token, zero repository webhooks, zero environments, zero
+deployments and zero existing workflow runs. GitHub reported no main branch protection or
+rulesets. The owner supplied the repository's Installed GitHub Apps screen showing no installed
+apps. A follow-up authenticated read confirmed that GitHub Pages was disabled and that the
+repository still had zero webhooks, deployments and workflows before the first push.
+
+#### Changed files and decisions
+
+- `.github/workflows/ci.yml` and `.node-version` configure the two verification jobs and the
+  tested Node version. Keep check names stable for branch protection.
+- `package.json` and `scripts/verify-database-types.mjs` add the read-only type comparison.
+  The npm lock and generated database type snapshot are unchanged.
+- `supabase/functions/deno.lock` pins the existing runtime graph.
+  `supabase/functions/_shared/mock-ai.provider.ts` and
+  `supabase/functions/_shared/mock-notification.provider.ts` document narrowly scoped Deno
+  lint exceptions for async mock interfaces.
+- `tests/e2e/foundation.spec.ts` retains a failed trace for the public page in CI. Authenticated
+  and token-bearing workflows continue to use the existing restricted diagnostics.
+- `README.md`, `docs/ci-cd.md`, `docs/deployment-preparation.md` and this tracker record local
+  commands, verification stages, approvals and deferred deployment.
 
 ### 13 · Benchmarking and evaluation
 

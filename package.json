@@ -13,6 +13,7 @@
     "test:coverage": "vitest run --coverage && node scripts/verify-critical-coverage.mjs",
     "test:integration": "vitest run --config vitest.integration.config.ts",
     "test:e2e": "playwright test",
+    "db:types:check": "node scripts/verify-database-types.mjs",
     "assistant:evaluate": "node --experimental-strip-types scripts/assistant-evaluation.ts",
     "format": "prettier --write .",
     "format:check": "prettier --check ."

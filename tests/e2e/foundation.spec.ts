@@ -1,5 +1,8 @@
 import { expect, test } from '@playwright/test'
 
+// Only the public smoke test produces a shareable trace in CI.
+test.use({ trace: process.env.CI ? 'retain-on-failure' : undefined })
+
 test('the foundation renders in Chromium without browser or server errors', async ({ page }) => {
   const errors: string[] = []
   page.on('pageerror', (error) => errors.push(error.message))
