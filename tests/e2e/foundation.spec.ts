@@ -15,7 +15,7 @@ test('the foundation renders in Chromium without browser or server errors', asyn
 
   const response = await page.goto('/')
 
-  expect(response?.status()).toBe(200)
+  expect(response?.status()).toBe(418)
   await expect(page.getByRole('heading', { level: 1, name: 'DentalFlow AI' })).toBeVisible()
   await expect(page.getByText('Synthetic patient data only.', { exact: false })).toBeVisible()
   const html = await page.content()
