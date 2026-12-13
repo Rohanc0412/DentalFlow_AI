@@ -79,7 +79,7 @@
       "enabled": true,
       // Specifies an ordered list of seed files to load during db reset.
       // Supports glob patterns relative to supabase directory: "./seeds/*.sql"
-      "sql_paths": ["./seed.sql"],
+      "sql_paths": ["./seed.sql", "./seed-knowledge.sql"],
     },
 
     "network_restrictions": {
@@ -466,6 +466,17 @@
     // "secrets": {
     //   "secret_key": "env(SECRET_VALUE)"
     // },
+  },
+
+  "functions": {
+    "generate-embedding": {
+      "verify_jwt": false,
+      "import_map": "./functions/deno.json",
+    },
+    "process-document": {
+      "verify_jwt": false,
+      "import_map": "./functions/deno.json",
+    },
   },
 
   "analytics": {

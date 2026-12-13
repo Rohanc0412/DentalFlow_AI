@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { ClinicMembership } from '~/shared/auth.schema'
 import { documentIdSchema } from '~/shared/document.schema'
-import { documentStatusLabels, type DocumentList, type DocumentStatus } from '~/shared/document'
+import { documentStatusLabel, type DocumentList, type DocumentStatus } from '~/shared/document'
 
 const props = defineProps<{ clinic: ClinicMembership }>()
 const route = useRoute()
@@ -9,9 +9,18 @@ const staff = computed(() => props.clinic.role !== 'patient')
 const title = computed(() => (staff.value ? 'Clinic documents' : 'My documents'))
 const selected = computed(() => documentIdSchema.safeParse({ id: route.query.document }))
 const page = ref(1)
-const status = ref<DocumentStatus>()
+const status = ref<DocumentStatus | undefined>(
+  staff.value && route.query.review === 'required' ? 'review_required' : undefined,
+)
 const search = ref('')
 const appliedSearch = ref('')
+const processingStatuses = [
+  'pending',
+  'processing',
+  'review_required',
+  'approved',
+  'failed',
+] as const
 const query = computed(() => ({
   clinicId: props.clinic.clinicId,
   page: page.value,
@@ -34,6 +43,11 @@ function filterDocuments() {
 
 function changePage(offset: number) {
   page.value += offset
+}
+
+function showReviewQueue() {
+  status.value = 'review_required'
+  page.value = 1
 }
 
 const listLocation = computed(() => ({
@@ -68,6 +82,9 @@ const listLocation = computed(() => ({
           <p v-else class="text-sm text-muted">Document uploads are disabled for this demo.</p>
         </template>
         <div class="flex flex-wrap items-end gap-3">
+          <UButton v-if="staff" variant="outline" @click="showReviewQueue">
+            Awaiting review
+          </UButton>
           <form
             v-if="staff"
             class="flex flex-wrap items-end gap-2"
@@ -88,8 +105,8 @@ const listLocation = computed(() => ({
               @change="page = 1"
             >
               <option :value="undefined">All statuses</option>
-              <option v-for="(label, value) in documentStatusLabels" :key="value" :value="value">
-                {{ label }}
+              <option v-for="value in processingStatuses" :key="value" :value="value">
+                {{ documentStatusLabel(value, staff) }}
               </option>
             </select>
           </div>
@@ -120,7 +137,7 @@ const listLocation = computed(() => ({
               <NuxtTime :datetime="doc.created_at" date-style="medium" time-style="short" />
             </p>
             <UBadge color="neutral" variant="subtle" class="mt-2">{{
-              documentStatusLabels[doc.processing_status]
+              documentStatusLabel(doc.processing_status, staff)
             }}</UBadge>
           </li>
         </ul>

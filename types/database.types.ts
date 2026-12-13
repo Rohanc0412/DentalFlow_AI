@@ -25,22 +25,34 @@ export type Database = {
           Tables: {
             "ai_extractions": {
                   Row: {
-                    "clinic_id": string,"created_at": string,"document_id": string,"id": string,"model": string,"original_result": NonNullable<Json>,"prompt_version": string,"review_status": Database["public"]['Enums']["extraction_review_status"],"verified_correction": Json | null
+                    "clinic_id": string,"created_at": string,"document_id": string,"document_job_id": string | null,"estimated_cost_micro_usd": number | null,"id": string,"input_tokens": number | null,"model": string,"original_result": NonNullable<Json>,"output_tokens": number | null,"processing_ms": number | null,"prompt_version": string,"provider": string | null,"review_status": Database["public"]['Enums']["extraction_review_status"],"reviewed_at": string | null,"reviewed_by": string | null,"revision": number,"schema_version": string | null,"used_fallback": boolean,"validation_flags": NonNullable<Json>,"verified_correction": Json | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "clinic_id": string,"created_at"?: string,"document_id": string,"id"?: string,"model": string,"original_result": NonNullable<Json>,"prompt_version": string,"review_status"?: Database["public"]['Enums']["extraction_review_status"],"verified_correction"?: Json | null
+                    "clinic_id": string,"created_at"?: string,"document_id": string,"document_job_id"?: string | null,"estimated_cost_micro_usd"?: number | null,"id"?: string,"input_tokens"?: number | null,"model": string,"original_result": NonNullable<Json>,"output_tokens"?: number | null,"processing_ms"?: number | null,"prompt_version": string,"provider"?: string | null,"review_status"?: Database["public"]['Enums']["extraction_review_status"],"reviewed_at"?: string | null,"reviewed_by"?: string | null,"revision"?: number,"schema_version"?: string | null,"used_fallback"?: boolean,"validation_flags"?: NonNullable<Json>,"verified_correction"?: Json | null
                   }
                   Update: {
-                    "clinic_id"?: string,"created_at"?: string,"document_id"?: string,"id"?: string,"model"?: string,"original_result"?: NonNullable<Json>,"prompt_version"?: string,"review_status"?: Database["public"]['Enums']["extraction_review_status"],"verified_correction"?: Json | null
+                    "clinic_id"?: string,"created_at"?: string,"document_id"?: string,"document_job_id"?: string | null,"estimated_cost_micro_usd"?: number | null,"id"?: string,"input_tokens"?: number | null,"model"?: string,"original_result"?: NonNullable<Json>,"output_tokens"?: number | null,"processing_ms"?: number | null,"prompt_version"?: string,"provider"?: string | null,"review_status"?: Database["public"]['Enums']["extraction_review_status"],"reviewed_at"?: string | null,"reviewed_by"?: string | null,"revision"?: number,"schema_version"?: string | null,"used_fallback"?: boolean,"validation_flags"?: NonNullable<Json>,"verified_correction"?: Json | null
                   }
                   Relationships: [
                     {
+      foreignKeyName: "ai_extractions_clinic_id_document_id_document_job_id_fkey"
+      columns: ["clinic_id","document_id","document_job_id"]
+isOneToOne: false
+      referencedRelation: "document_jobs"
+      referencedColumns: ["clinic_id","document_id","id"]
+    },{
       foreignKeyName: "ai_extractions_clinic_id_document_id_fkey"
       columns: ["clinic_id","document_id"]
 isOneToOne: true
       referencedRelation: "documents"
       referencedColumns: ["clinic_id","id"]
+    },{
+      foreignKeyName: "ai_extractions_clinic_id_reviewed_by_fkey"
+      columns: ["clinic_id","reviewed_by"]
+isOneToOne: false
+      referencedRelation: "clinic_memberships"
+      referencedColumns: ["clinic_id","user_id"]
     }
                   ]
                 },"appointments": {
@@ -73,6 +85,32 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "services"
       referencedColumns: ["clinic_id","id"]
+    }
+                  ]
+                },"assistant_usage": {
+                  Row: {
+                    "actor_id": string,"clinic_id": string,"created_at": string,"id": string,"metrics": Json | null,"operation": string,"reserved_micro_usd": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "actor_id": string,"clinic_id": string,"created_at"?: string,"id"?: string,"metrics"?: Json | null,"operation": string,"reserved_micro_usd": number
+                  }
+                  Update: {
+                    "actor_id"?: string,"clinic_id"?: string,"created_at"?: string,"id"?: string,"metrics"?: Json | null,"operation"?: string,"reserved_micro_usd"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "assistant_usage_actor_id_fkey"
+      columns: ["actor_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "assistant_usage_clinic_id_fkey"
+      columns: ["clinic_id"]
+isOneToOne: false
+      referencedRelation: "clinics"
+      referencedColumns: ["id"]
     }
                   ]
                 },"audit_logs": {
@@ -227,6 +265,52 @@ isOneToOne: false
       referencedColumns: ["clinic_id","id"]
     }
                   ]
+                },"extraction_reviews": {
+                  Row: {
+                    "clinic_id": string,"created_at": string,"decision": string,"extraction_id": string,"notes": string,"reviewer_id": string,"revision": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "clinic_id": string,"created_at"?: string,"decision": string,"extraction_id": string,"notes": string,"reviewer_id": string,"revision": number
+                  }
+                  Update: {
+                    "clinic_id"?: string,"created_at"?: string,"decision"?: string,"extraction_id"?: string,"notes"?: string,"reviewer_id"?: string,"revision"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "extraction_reviews_clinic_id_extraction_id_fkey"
+      columns: ["clinic_id","extraction_id"]
+isOneToOne: false
+      referencedRelation: "ai_extractions"
+      referencedColumns: ["clinic_id","id"]
+    },{
+      foreignKeyName: "extraction_reviews_clinic_id_reviewer_id_fkey"
+      columns: ["clinic_id","reviewer_id"]
+isOneToOne: false
+      referencedRelation: "clinic_memberships"
+      referencedColumns: ["clinic_id","user_id"]
+    }
+                  ]
+                },"extraction_usage": {
+                  Row: {
+                    "claim_attempt": number,"clinic_id": string,"created_at": string,"duration_ms": number | null,"estimated_cost_micro_usd": number | null,"id": string,"input_tokens": number | null,"job_id": string,"model": string,"outcome": string,"output_tokens": number | null,"provider": string,"reserved_micro_usd": number,"used_fallback": boolean
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "claim_attempt": number,"clinic_id": string,"created_at"?: string,"duration_ms"?: number | null,"estimated_cost_micro_usd"?: number | null,"id"?: string,"input_tokens"?: number | null,"job_id": string,"model": string,"outcome"?: string,"output_tokens"?: number | null,"provider": string,"reserved_micro_usd": number,"used_fallback": boolean
+                  }
+                  Update: {
+                    "claim_attempt"?: number,"clinic_id"?: string,"created_at"?: string,"duration_ms"?: number | null,"estimated_cost_micro_usd"?: number | null,"id"?: string,"input_tokens"?: number | null,"job_id"?: string,"model"?: string,"outcome"?: string,"output_tokens"?: number | null,"provider"?: string,"reserved_micro_usd"?: number,"used_fallback"?: boolean
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "extraction_usage_clinic_id_fkey"
+      columns: ["clinic_id"]
+isOneToOne: false
+      referencedRelation: "clinics"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"intake_forms": {
                   Row: {
                     "appointment_id": string,"clinic_id": string,"correction_request": string | null,"created_at": string,"form_data": NonNullable<Json>,"id": string,"patient_id": string,"reviewed_at": string | null,"revision": number,"status": Database["public"]['Enums']["intake_status"],"submitted_at": string | null,"version": number
@@ -275,14 +359,14 @@ isOneToOne: false
                   ]
                 },"knowledge_chunks": {
                   Row: {
-                    "chunk_index": number,"clinic_id": string,"created_at": string,"document_id": string,"embedding": (number)[] | null,"id": string,"section_metadata": NonNullable<Json>,"text": string
+                    "chunk_index": number,"clinic_id": string,"content_hash": string | null,"created_at": string,"document_id": string,"document_version": number,"embedding": string | null,"embedding_model": string | null,"id": string,"search_terms": unknown,"section_metadata": NonNullable<Json>,"text": string,"token_count": number | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "chunk_index": number,"clinic_id": string,"created_at"?: string,"document_id": string,"embedding"?: (number)[] | null,"id"?: string,"section_metadata"?: NonNullable<Json>,"text": string
+                    "chunk_index": number,"clinic_id": string,"content_hash"?: string | null,"created_at"?: string,"document_id": string,"document_version"?: number,"embedding"?: string | null,"embedding_model"?: string | null,"id"?: string,"search_terms"?: never,"section_metadata"?: NonNullable<Json>,"text": string,"token_count"?: number | null
                   }
                   Update: {
-                    "chunk_index"?: number,"clinic_id"?: string,"created_at"?: string,"document_id"?: string,"embedding"?: (number)[] | null,"id"?: string,"section_metadata"?: NonNullable<Json>,"text"?: string
+                    "chunk_index"?: number,"clinic_id"?: string,"content_hash"?: string | null,"created_at"?: string,"document_id"?: string,"document_version"?: number,"embedding"?: string | null,"embedding_model"?: string | null,"id"?: string,"search_terms"?: never,"section_metadata"?: NonNullable<Json>,"text"?: string,"token_count"?: number | null
                   }
                   Relationships: [
                     {
@@ -295,14 +379,14 @@ isOneToOne: false
                   ]
                 },"knowledge_documents": {
                   Row: {
-                    "clinic_id": string,"content": string,"created_at": string,"id": string,"published": boolean,"title": string
+                    "archived": boolean,"category": string,"chunk_count": number,"clinic_id": string,"content": string,"created_at": string,"id": string,"indexed_model": string | null,"ingestion_expires_at": string | null,"ingestion_lease": string | null,"ingestion_status": string,"published": boolean,"title": string,"updated_at": string,"version": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "clinic_id": string,"content": string,"created_at"?: string,"id"?: string,"published"?: boolean,"title": string
+                    "archived"?: boolean,"category"?: string,"chunk_count"?: number,"clinic_id": string,"content": string,"created_at"?: string,"id"?: string,"indexed_model"?: string | null,"ingestion_expires_at"?: string | null,"ingestion_lease"?: string | null,"ingestion_status"?: string,"published"?: boolean,"title": string,"updated_at"?: string,"version"?: number
                   }
                   Update: {
-                    "clinic_id"?: string,"content"?: string,"created_at"?: string,"id"?: string,"published"?: boolean,"title"?: string
+                    "archived"?: boolean,"category"?: string,"chunk_count"?: number,"clinic_id"?: string,"content"?: string,"created_at"?: string,"id"?: string,"indexed_model"?: string | null,"ingestion_expires_at"?: string | null,"ingestion_lease"?: string | null,"ingestion_status"?: string,"published"?: boolean,"title"?: string,"updated_at"?: string,"version"?: number
                   }
                   Relationships: [
                     {
@@ -435,14 +519,14 @@ isOneToOne: false
                   ]
                 },"tasks": {
                   Row: {
-                    "assigned_to": string | null,"clinic_id": string,"created_at": string,"due_at": string | null,"id": string,"intake_form_id": string | null,"priority": Database["public"]['Enums']["task_priority"],"status": Database["public"]['Enums']["task_status"],"title": string
+                    "assigned_to": string | null,"clinic_id": string,"created_at": string,"due_at": string | null,"extraction_id": string | null,"id": string,"intake_form_id": string | null,"priority": Database["public"]['Enums']["task_priority"],"status": Database["public"]['Enums']["task_status"],"title": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "assigned_to"?: string | null,"clinic_id": string,"created_at"?: string,"due_at"?: string | null,"id"?: string,"intake_form_id"?: string | null,"priority"?: Database["public"]['Enums']["task_priority"],"status"?: Database["public"]['Enums']["task_status"],"title": string
+                    "assigned_to"?: string | null,"clinic_id": string,"created_at"?: string,"due_at"?: string | null,"extraction_id"?: string | null,"id"?: string,"intake_form_id"?: string | null,"priority"?: Database["public"]['Enums']["task_priority"],"status"?: Database["public"]['Enums']["task_status"],"title": string
                   }
                   Update: {
-                    "assigned_to"?: string | null,"clinic_id"?: string,"created_at"?: string,"due_at"?: string | null,"id"?: string,"intake_form_id"?: string | null,"priority"?: Database["public"]['Enums']["task_priority"],"status"?: Database["public"]['Enums']["task_status"],"title"?: string
+                    "assigned_to"?: string | null,"clinic_id"?: string,"created_at"?: string,"due_at"?: string | null,"extraction_id"?: string | null,"id"?: string,"intake_form_id"?: string | null,"priority"?: Database["public"]['Enums']["task_priority"],"status"?: Database["public"]['Enums']["task_status"],"title"?: string
                   }
                   Relationships: [
                     {
@@ -451,6 +535,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "clinic_memberships"
       referencedColumns: ["clinic_id","user_id"]
+    },{
+      foreignKeyName: "tasks_clinic_id_extraction_id_fkey"
+      columns: ["clinic_id","extraction_id"]
+isOneToOne: false
+      referencedRelation: "ai_extractions"
+      referencedColumns: ["clinic_id","id"]
     },{
       foreignKeyName: "tasks_clinic_id_fkey"
       columns: ["clinic_id"]
@@ -507,6 +597,9 @@ isOneToOne: false
               "attempt": number,"document_id": string,"job_id": string,"lease_until": string,"object_path": string
             }[]
                            },
+"claim_knowledge_ingestion":
+{ Args: { "actor": string,"clinic": string,"document": string,"expected_version": number,"model": string }; Returns: Json
+                           },
 "document_cleanup_batch":
 { Args: { "target_document"?: string }; Returns: {
               "document_id": string,"object_path": string
@@ -526,6 +619,9 @@ isOneToOne: false
 "issue_clinic_invitation":
 { Args: { "invited_role": Database["public"]['Enums']["clinic_role"],"recipient_email": string,"target_clinic": string }; Returns: string
                            },
+"manage_knowledge_document":
+{ Args: { "action": string,"clinic": string,"document": string,"expected_version": number,"new_category": string,"new_content": string,"new_title": string }; Returns: string
+                           },
 "manage_provider_availability":
 { Args: { "target_clinic": string,"target_provider": string,"target_window"?: string,"window_action": string,"window_end"?: string,"window_start"?: string }; Returns: string
                            },
@@ -540,13 +636,22 @@ isOneToOne: false
 "request_document_deletion":
 { Args: { "target_clinic": string,"target_document": string }; Returns: string
                            },
+"reserve_assistant_usage":
+{ Args: { "actor": string,"clinic": string,"daily_budget": number,"kind": string,"per_minute": number,"reservation": number }; Returns: string
+                           },
 "reserve_document_upload":
 { Args: { "actor": string,"file_bytes": number,"file_sha256": string,"filename": string,"mime_type": string,"request_key": string,"target_clinic": string }; Returns: {
               "already_uploaded": boolean,"document_id": string,"object_path": string
             }[]
                            },
+"reserve_extraction_usage":
+{ Args: { "claim_attempt": number,"clinic_calls": number,"daily_budget": number,"fallback": boolean,"job_budget": number,"job_calls": number,"model_name": string,"provider_name": string,"reservation": number,"target_job": string }; Returns: string
+                           },
 "retry_document_job":
 { Args: { "target_clinic": string,"target_document": string }; Returns: string
+                           },
+"review_document_extraction":
+{ Args: { "action": string,"correction": Json,"expected_revision": number,"review_notes": string,"reviewer": string,"target_clinic": string,"target_document": string }; Returns: string
                            },
 "review_patient_intake":
 { Args: { "expected_revision": number,"patient_correction"?: string,"private_note"?: string,"review_action": string,"target_clinic": string,"target_intake": string }; Returns: string
@@ -559,12 +664,28 @@ isOneToOne: false
               "bookable": boolean,"id": string,"name": string,"specialization": string
             }[]
                            },
+"search_knowledge":
+{ Args: { "candidate_limit": number,"clinic": string,"model": string,"query_embedding": string }; Returns: {
+              "chunk_id": string,"content": string,"document_id": string,"document_version": number,"heading": string,"score": number,"title": string
+            }[]
+                           },
+"search_knowledge_keywords":
+{ Args: { "candidate_limit": number,"clinic": string,"model": string,"question": string }; Returns: {
+              "chunk_id": string,"content": string,"document_id": string,"document_version": number,"heading": string,"score": number,"title": string
+            }[]
+                           },
+"settle_document_extraction":
+{ Args: { "claim_attempt": number,"extraction"?: Json,"failure"?: string,"outcome": string,"target_job": string }; Returns: boolean
+                           },
+"settle_knowledge_ingestion":
+{ Args: { "chunks": Json,"clinic": string,"document": string,"lease": string,"model": string }; Returns: boolean
+                           },
 "write_patient_intake":
 { Args: { "expected_revision"?: number,"input_data"?: Json,"intake_action": string,"target_appointment": string,"target_clinic": string,"target_intake"?: string }; Returns: string
                            }
           }
           Enums: {
-            "appointment_status": "scheduled"|"confirmed"|"checked_in"|"completed"|"cancelled"|"no_show","clinic_role": "patient"|"staff"|"admin","document_job_status": "pending"|"processing"|"succeeded"|"failed","document_processing_status": "pending"|"processing"|"review_required"|"approved"|"failed","extraction_review_status": "review_required"|"changes_requested"|"approved","intake_status": "draft"|"submitted"|"under_review"|"changes_requested"|"approved","notification_event_type": "booking_confirmation"|"appointment_reminder"|"appointment_rescheduled"|"appointment_cancelled"|"intake_reminder","notification_job_status": "pending"|"processing"|"accepted"|"delivered"|"failed"|"uncertain"|"cancelled","task_priority": "low"|"normal"|"high"|"urgent","task_status": "open"|"in_progress"|"completed"|"cancelled"
+            "appointment_status": "scheduled"|"confirmed"|"checked_in"|"completed"|"cancelled"|"no_show","clinic_role": "patient"|"staff"|"admin","document_job_status": "pending"|"processing"|"succeeded"|"failed","document_processing_status": "pending"|"processing"|"review_required"|"approved"|"failed","extraction_review_status": "review_required"|"changes_requested"|"approved"|"rejected","intake_status": "draft"|"submitted"|"under_review"|"changes_requested"|"approved","notification_event_type": "booking_confirmation"|"appointment_reminder"|"appointment_rescheduled"|"appointment_cancelled"|"intake_reminder","notification_job_status": "pending"|"processing"|"accepted"|"delivered"|"failed"|"uncertain"|"cancelled","task_priority": "low"|"normal"|"high"|"urgent","task_status": "open"|"in_progress"|"completed"|"cancelled"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -684,7 +805,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "appointment_status": ["scheduled", "confirmed", "checked_in", "completed", "cancelled", "no_show"],"clinic_role": ["patient", "staff", "admin"],"document_job_status": ["pending", "processing", "succeeded", "failed"],"document_processing_status": ["pending", "processing", "review_required", "approved", "failed"],"extraction_review_status": ["review_required", "changes_requested", "approved"],"intake_status": ["draft", "submitted", "under_review", "changes_requested", "approved"],"notification_event_type": ["booking_confirmation", "appointment_reminder", "appointment_rescheduled", "appointment_cancelled", "intake_reminder"],"notification_job_status": ["pending", "processing", "accepted", "delivered", "failed", "uncertain", "cancelled"],"task_priority": ["low", "normal", "high", "urgent"],"task_status": ["open", "in_progress", "completed", "cancelled"]
+            "appointment_status": ["scheduled", "confirmed", "checked_in", "completed", "cancelled", "no_show"],"clinic_role": ["patient", "staff", "admin"],"document_job_status": ["pending", "processing", "succeeded", "failed"],"document_processing_status": ["pending", "processing", "review_required", "approved", "failed"],"extraction_review_status": ["review_required", "changes_requested", "approved", "rejected"],"intake_status": ["draft", "submitted", "under_review", "changes_requested", "approved"],"notification_event_type": ["booking_confirmation", "appointment_reminder", "appointment_rescheduled", "appointment_cancelled", "intake_reminder"],"notification_job_status": ["pending", "processing", "accepted", "delivered", "failed", "uncertain", "cancelled"],"task_priority": ["low", "normal", "high", "urgent"],"task_status": ["open", "in_progress", "completed", "cancelled"]
           }
         }
 } as const

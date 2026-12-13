@@ -68,6 +68,15 @@ const { signingOut, error, signOut } = useClinicSignOut()
         >
           {{ role === 'patient' ? 'My documents' : 'Clinic documents' }}
         </UButton>
+        <UButton
+          :to="{
+            path: role === 'patient' ? '/patient/assistant' : `/${role}/knowledge`,
+            query: { clinic: activeClinic.clinicId },
+          }"
+          variant="outline"
+        >
+          {{ role === 'patient' ? 'Clinic assistant' : 'Clinic knowledge' }}
+        </UButton>
       </div>
       <nav
         v-if="viewer && viewer.memberships.length > 1"

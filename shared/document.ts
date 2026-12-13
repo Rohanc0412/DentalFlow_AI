@@ -26,3 +26,9 @@ export const documentStatusLabels: Record<DocumentStatus, string> = {
   approved: 'Approved',
   failed: 'Processing failed',
 }
+
+export function documentStatusLabel(status: DocumentStatus, staff: boolean) {
+  if (!staff && status === 'approved') return 'Reviewed'
+  if (!staff && status === 'review_required') return 'Awaiting staff review'
+  return documentStatusLabels[status]
+}

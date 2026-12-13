@@ -13,15 +13,15 @@ select is(
   'patient', 'Auth bootstrap ignores requested administrator metadata'
 );
 
-insert into knowledge_documents (id, clinic_id, title, content, published) values
+insert into knowledge_documents (id, clinic_id, title, content, published, ingestion_status, indexed_model, chunk_count) values
   ('81000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000001',
-    'Fictional published', 'Sample policy', true),
+    'Fictional published', 'Sample policy', true, 'ready', 'fixture', 1),
   ('81000000-0000-4000-8000-000000000002', '10000000-0000-4000-8000-000000000001',
-    'Fictional draft', 'Sample policy', false),
+    'Fictional draft', 'Sample policy', false, 'pending', null, 0),
   ('81000000-0000-4000-8000-000000000003', '10000000-0000-4000-8000-000000000002',
-    'Fictional other clinic', 'Sample policy', true);
-insert into knowledge_chunks (clinic_id, document_id, chunk_index, text)
-select clinic_id, id, 0, content from knowledge_documents;
+    'Fictional other clinic', 'Sample policy', true, 'ready', 'fixture', 1);
+insert into knowledge_chunks (clinic_id, document_id, chunk_index, text, embedding_model)
+select clinic_id, id, 0, content, 'fixture' from knowledge_documents where title like 'Fictional %';
 
 insert into documents (clinic_id, patient_id, storage_path, content_type)
 select clinic_id, id, id::text || '.txt', 'text/plain' from patients;
@@ -65,8 +65,8 @@ select is((select count(*) from documents), 1::bigint, 'Patient A sees one priva
 select is((select count(*) from storage.objects), 1::bigint, 'Patient A sees only their private object');
 select is((select count(*) from tasks), 0::bigint, 'Patient A cannot see staff tasks');
 select is((select count(*) from audit_logs), 0::bigint, 'Patient A cannot see audit logs');
-select is((select count(*) from knowledge_documents), 1::bigint, 'Patient A sees published clinic knowledge only');
-select is((select count(*) from knowledge_chunks), 1::bigint, 'Draft and other-clinic chunks are private');
+select is((select count(*) from knowledge_documents where title like 'Fictional %'), 1::bigint, 'Patient A sees published clinic knowledge only');
+select is((select count(*) from knowledge_chunks where embedding_model = 'fixture'), 1::bigint, 'Draft and other-clinic chunks are private');
 select throws_ok(
   $$ update clinic_memberships set role = 'admin' $$, '42501', null, 'Patient cannot self-promote'
 );
@@ -110,7 +110,7 @@ select is((select count(*) from storage.objects), 2::bigint, 'Staff B sees only 
 
 set local request.jwt.claim.sub = '20000000-0000-4000-8000-000000000003';
 select is((select count(*) from clinics), 1::bigint, 'Admin A is authorized only in Clinic A');
-select is((select count(*) from knowledge_documents), 2::bigint, 'Admin A sees Clinic A drafts and published policies');
+select is((select count(*) from knowledge_documents where title like 'Fictional %'), 2::bigint, 'Admin A sees Clinic A drafts and published policies');
 select throws_ok(
   $$ select issue_clinic_invitation('10000000-0000-4000-8000-000000000002', 'probe@example.invalid', 'staff') $$,
   '42501', null, 'Admin A cannot invite a Clinic B staff member'
@@ -127,7 +127,7 @@ select set_config(
 
 select is((select count(*) from clinic_invitations), 1::bigint, 'Admin A sees their clinic invitation');
 select is(
-  (select action from audit_logs), 'clinic_invitation_issued', 'Issuing an invitation records audit metadata'
+  (select action from audit_logs where entity_id = current_setting('test.invitation_id')::uuid), 'clinic_invitation_issued', 'Issuing an invitation records audit metadata'
 );
 
 set local request.jwt.claim.sub = '20000000-0000-4000-8000-000000000004';
@@ -155,10 +155,12 @@ select is(
   '20000000-0000-4000-8000-000000000003'::uuid,
   'Role-grant audit metadata identifies the authorizing administrator'
 );
-select is((select count(*) from audit_logs), 2::bigint, 'Clinic A admin sees one issuance and one role grant');
+select is((select count(*) from audit_logs where clinic_id = '10000000-0000-4000-8000-000000000001'
+  and action not like 'knowledge.%'), 2::bigint, 'Clinic A admin sees one issuance and one role grant');
 
 set local request.jwt.claim.sub = '20000000-0000-4000-8000-000000000006';
-select is((select count(*) from audit_logs), 0::bigint, 'Clinic B administrator cannot see Clinic A audit trails');
+select is((select count(*) from audit_logs where clinic_id = '10000000-0000-4000-8000-000000000001'),
+  0::bigint, 'Clinic B administrator cannot see Clinic A audit trails');
 
 set local request.jwt.claim.sub = '20000000-0000-4000-8000-000000000007';
 select is((select count(*) from clinics), 0::bigint, 'Account without membership cannot see clinic records');

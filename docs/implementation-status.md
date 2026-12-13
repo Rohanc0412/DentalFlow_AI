@@ -1,7 +1,8 @@
 # DentalFlow AI implementation status
 
-**Updated 2026-12-13.** The project owner reported Milestones 01–05 complete when authorizing
-Milestone 06. The earlier verification records are preserved below.
+**Updated 2026-12-13.** Milestone 08 has a local mock checkpoint. The owner approved proceeding
+while the Milestone 07 live checks and independent confirmation remain open. The earlier
+verification records are preserved below.
 Milestones 02–15 require verification of their immediate predecessor and approval to start. The
 PDFs and [shared coding standards](CODING_STANDARDS.md) define the full requirements. The records
 below track dependencies, verification and evidence.
@@ -16,8 +17,8 @@ below track dependencies, verification and evidence.
   pages were checked across all PDFs and match one another by section.
 - This preparation added project instructions in [AGENTS.md](../AGENTS.md), a Claude Code import
   and instructions in [CLAUDE.md](../CLAUDE.md), and this tracker.
-- The Milestone 01 record below contains the current local verification evidence. CI, benchmarking
-  and approved live-service verification belong to later milestones.
+- The milestone records below contain the execution evidence. CI, comprehensive benchmarking and
+  separately approved live-service checks have their own verification entries.
 
 ## Dependencies and specification questions
 
@@ -669,43 +670,326 @@ Auth fixture cleanup. The final run passed after scoping the checks to the corre
 removing the fixture’s dependent identity rows. The independent owner check remains open.
 The disposable verification stack was stopped after the production smoke and a zero-residue check.
 
+#### Regression recheck on 2026-12-13
+
+Rechecked commit `8480cfd` on a fresh disposable local Supabase stack (API port 58321,
+Postgres port 58322) with synthetic fixtures and mock processing. The regular development stack
+stayed running. Dev Chromium used port 3118 and the production smoke used port 3119.
+
+| ID | Status | Recheck evidence |
+| --- | --- | --- |
+| V06.01 | PASS | `document-storage.spec.ts` uploaded PDF, PNG, JPEG and TXT and asserted one ready metadata row, private object and pending job per file. |
+| V06.02 | PASS | The same suite rejected oversize, mismatched, unsafe-name and unsupported uploads and verified no extra metadata or objects. |
+| V06.03 | PASS | Browser/API and pgTAP checks denied anonymous and out-of-scope access. An authorized link served matching bytes and expired after the configured five seconds. |
+| V06.04 | PASS | The browser test forced finalization rollback after the Storage upload. The reservation stayed hidden and targeted recovery removed the exact object and rows. |
+| V06.05 | PASS | Browser integration and pgTAP verified a single concurrent claim, expired-lease recovery, stale worker fencing and terminal failure at the attempt limit. |
+| V06.06 | PASS | Replay returned the same document, staff retry reused the existing job and key, a second retry returned 409, and mock completion left zero extraction rows. |
+| V06.07 | PASS | The upload gate unit check rejected a remote app host and a hosted Supabase URL. Verified locally. |
+| M06.A | PASS | Fresh `supabase start` applied all nine migrations and seeded the database. `pg_isready` accepted connections, Studio and Auth health returned HTTP 200, and `supabase gen types typescript --local` matched the committed types byte for byte after writing the CLI output as UTF-8 with LF. |
+| M06.B | PASS | Deletion and interrupted removal passed. After the first browser suite, residue counts for documents, jobs, patient Storage objects, document test users and document audit events were all zero. After the production smoke and second suite, the first four counts were still zero and four production audit events remained until teardown. The worker reported `idle` and cleanup reported `0 remain for recovery`. |
+| M06.M | BLOCKED | Independent project-owner confirmation is pending. This recheck provides Codex evidence for owner review. |
+| Q.01 | PASS | `npm.cmd run format:check` exited 0 with `All matched files use Prettier code style!`. |
+| Q.02 | PASS | `npm.cmd run lint` and `npm.cmd run typecheck` exited 0. Installed Nuxt was `3.21.11`. |
+| Q.03 | PASS | Initial Git status was clean. Reviewed the 37 milestone paths, including Nuxt bracketed routes, services and ordered migrations. The recheck changed only this tracker. |
+| Q.04 | PASS | Reviewed the milestone diff and ran `git diff HEAD^ HEAD --check`. A redacted scan found zero matches for private local values in 37 milestone files and zero matches for private values or Storage secret configuration names in 55 public build assets. |
+| Q.05 | PASS | `npm.cmd run test` passed 51 tests in four files. `npm.cmd run build` reported `Build complete!`. Local `supabase test db --local` reported `Files=5, Tests=336` and `Result: PASS`. Chromium passed all 17 with one worker (1.1 min) and with the default five workers (31.4 s). A separate production Chromium smoke verified a secure session, keyboard upload at 375 px (201), a no-store signed link (200), matching downloaded bytes and deletion (200). |
+| Q.06 | PASS | Compared the milestone PDF, shared instructions, README and document guide. Recorded local results and the pending owner check. |
+
+Stopped the disposable stack without backup after verification. Milestone 07 remains pending
+approval.
+
+#### Codex walkthrough of the manual checks on 2026-12-13
+
+Executed the [Milestone 06 manual walkthrough](documents.md#independent-powershell-vs-code-studio-and-browser-verification)
+using separate Chromium sessions, the documented PowerShell commands and a fresh disposable
+local Supabase stack. Reused the installed dependencies and verified the Chromium installation.
+Nuxt ran on port 3108. Supabase API, Studio and the local email inbox ran on ports 57321, 57323
+and 57324. The database suite passed all 336 assertions.
+
+| Walkthrough step | Status | Observed result |
+| --- | --- | --- |
+| Patient upload and keyboard access | PASS | PDF, PNG, JPEG and TXT each returned 201 and displayed Queued. At 375 px, Tab focused Upload document, Enter submitted it, and the form, list and detail fit the viewport. |
+| Invalid uploads | PASS | Unsupported SVG, oversized TXT and mismatched PNG each showed the expected message. Four documents and four objects remained. |
+| Signed download | PASS | The downloaded PNG matched the fixture bytes. A separate signed-out session received HTTP 200 with matching bytes from the signed link and HTTP 400 on a fresh request after 12 seconds with the documented 10-second lifetime. |
+| Harbor staff and admin preview | PASS | Both roles found the document by filename and saw the patient, MIME type, timestamp and Queued status. The PNG rendered beside the extraction placeholder. The uploader and owner delete controls were absent. |
+| Access boundaries and confirmation | PASS | Signed-out Nitro access returned 401. Mesa patient and staff got 403 against Harbor, and Mesa staff got 404 with the Mesa clinic ID. Unsigned public Storage returned 400. A fictional patient registered for Harbor, confirmed through the local inbox and received 404 for the other patient's document. |
+| Patient deletion | PASS | Queued TXT deletion returned 200. Counts for its document, job and object were `0\|0\|0`. |
+| Studio Storage and SQL Editor | PASS | Both buckets were private and displayed the expected size and MIME limits. UUID-named objects appeared under the clinic and patient folders. All eight read-only queries in the guide ran in Studio. Database inspection confirmed unique object and job keys, composite foreign keys, the partial active-job index, and audit columns limited to event metadata. |
+| PowerShell upload replay | PASS | Two `Invoke-WebRequest` uploads using the same key returned `201`, `200` and matching bodies. The database returned `1\|1\|1\|pending` for the document, object and job. The patient portal deleted the replay fixture with HTTP 200. |
+| Failure, staff retry and mock success | PASS | Worker CLI ran temporary and permanent outcomes. The first deferred the pending job and the second moved it to failed. Staff queued a retry in the UI, the worker completed it, and a repeat returned idle. The portal displayed Ready for review. The same job key remained after three attempts, and there were zero extraction rows. |
+| Crash and lease expiry | PASS | Worker CLI returned `lease_left_active`, then `idle`, then `success` after the lease expired. The job was succeeded and the document was ready for review after two attempts. |
+| Concurrent claim, interrupted upload and cleanup | PASS | `npm.cmd run test:e2e -- --workers=1 document-storage.spec.ts` reported `3 passed (26.8s)`. The suite exercised concurrent claims, finalization rollback and exact-object recovery. The follow-up cleanup command reported `Document cleanup removed 0; 0 remain for recovery.` |
+| Disposable teardown | PASS | `supabase --workdir .cache/dentalflow-documents-manual stop --no-backup` reported that the manual project stopped. The regular local project remained running. |
+| M06.M owner confirmation | BLOCKED | Codex completed the walkthrough above. Project-owner confirmation remains pending. |
+
+Only this tracker changed. `npm.cmd run format:check` passed. Milestone 07 remains pending approval.
+
 ### 07 · AI extraction and human review
 
 [Milestone 07 specification](milestones/07_ai_extraction_and_human_review.pdf)
 
-**State** · Not started  
+**State** · Implemented. Local mock checkpoint on `milestone-07/ai-extraction-and-human-review`.
+Live provider verification and independent owner confirmation are pending.
+
 **Dependencies** · 06, private storage and leased document jobs, with the task table from 02  
 **Completion criteria** · Implement typed OpenAI, Claude fallback and deterministic mock adapters, bounded parsing and structured validation. Process jobs through an authenticated Edge Function, retain original results and model metadata, and require authorized human correction and approval.
 
-| ID | Check and expected outcome | Baseline |
+#### Implementation checklist
+
+1. [x] Read the approved specification and Milestones 06 and 01, shared standards and previous
+   evidence. Review the document, queue, extraction, intake, patient, clinic, membership, task and
+   audit contracts. Reconfirm the predecessor on a clean local stack.
+2. [x] Add worker-compatible provider contracts, labeled deterministic fixtures, verified private
+   file metadata, bounded document preparation and versioned structured output.
+3. [x] Configure OpenAI and Claude over their documented APIs. Add token preflights, timeouts,
+   validated fallback and durable job, clinic and application budget reservations.
+4. [x] Add authenticated Edge processing using the existing lease/claim RPC. Fence stale workers
+   and commit one original extraction, one linked task and job/document state atomically.
+5. [x] Extend the existing staff and administrator document pages and patient status. Add validated
+   correction, clarification, rejection and approval, revision checks and review history.
+6. [x] Regenerate database types, execute synthetic Edge, database and browser tests, review the
+   changes and document local and separately authorized smoke-test procedures.
+7. [ ] Obtain separate approval and run one live OpenAI and one live Claude smoke test. Record
+   independent owner confirmation before marking the milestone complete.
+
+#### Architecture and scope
+
+- The owner confirmed Milestones 01–06 complete when authorizing this work. The regular local
+  database lacked Milestone 06 objects and had additional fixture data. Clean baseline checks
+  used a disposable stack at API port 59321 and database port 59322, with Chromium on app port
+  3107. The baseline passed 51 unit tests, 336 pgTAP assertions and all 17 Chromium tests.
+- `process-document` consumes the existing queue on demand. The dedicated worker secret is
+  checked in the function. The worker verifies the generated private path, MIME, size, hash and
+  signature, plus PDF page limits and image dimensions. TXT is decoded locally, and eligible
+  PDFs including scans and images are passed to provider-native visual inputs. The deterministic
+  mock extracts labeled TXT and reports missing values for visual inputs. Visual field accuracy
+  and account access to the documented models require live evidence.
+- The provider code uses OpenAI Responses and Anthropic Messages over HTTPS. Prompt
+  `intake-admin-v1` and schema `intake-extraction-v1` define the extraction. Zod checks dates,
+  contact formats and nullable fields. Text evidence is checked against the source and missing
+  flags are derived from nulls. Fallback and transient retries consume a reserved attempt each.
+  Unavailable usage remains null. No paid calls ran during local checks.
+- The migration adds worker usage, separate review history, task linkage and extraction
+  metadata while retaining the original result and the existing private bucket and lease.
+  Prior mock successes without results requeue once. An authenticated client can read only its
+  authorized clinic's extraction data as staff/admin. Nitro validates review input and uses an
+  existing trusted client to run the narrow review RPC, which checks the reviewer, clinic and
+  revision. Patient records and submitted intake versions are outside that transaction.
+- The [extraction and review guide](extraction-review.md) documents the two extraction API
+  methods, existing queue and signed-file routes, exact local settings, synthetic accounts,
+  PowerShell, Studio and browser walkthrough, and separate live smoke tests. Review approval
+  requires a verified patient name and visit reason. The document dashboard exposes the queue
+  via the existing status filter. Provider call history is available in Studio.
+
+#### Changed files
+
+- `.env.example`, `package.json`, `package-lock.json`, `supabase/config.jsonc`,
+  `supabase/functions/deno.json`, and generated `types/database.types.ts`.
+- `supabase/functions/process-document/index.ts` and `supabase/functions/_shared/` modules
+  `ai-config.ts`, `ai-provider.ts`, `document-preparation.service.ts`, `document-signature.ts`,
+  `extraction.service.ts`, `http-ai.provider.ts`, `intake-extraction.prompt.ts`,
+  `intake-extraction.schema.ts` and `mock-ai.provider.ts`.
+- `supabase/migrations/20261213000100_add_document_extraction_and_review.sql`,
+  `server/api/documents/[id]/extraction.get.ts`, `extraction.post.ts` in the same directory,
+  `server/services/extraction-review.service.ts`, `server/utils/document-file.ts`,
+  and `shared/document.ts`.
+- `components/DocumentDetail.vue`, `DocumentPortal.vue` and `ExtractionReviewPanel.vue`.
+- `supabase/tests/database/document_extraction.test.sql`, `tests/unit/document-extraction.test.ts`,
+  `tests/e2e/extraction-review.spec.ts`, `tests/support/extraction-fixtures.ts`, `README.md`,
+  `docs/documents.md`, `docs/extraction-review.md` and this tracker.
+
+#### Verification on 2026-12-13
+
+Windows used the npm and npx `.cmd` launchers. All verification used fictional fixtures or
+injected provider responses. No hosted services or billable calls were used.
+
+| Verification ID | Command or procedure | Expected result | Actual result | Status | Evidence |
+| --- | --- | --- | --- | --- | --- |
+| V07.01 | Chromium upload and real local mock Edge invocation | Complete fixture matches fields and enters review | Mock output matched the fixture. Document/extraction entered `review_required` and job `succeeded` | PASS | `extraction-review.spec.ts` and `document-extraction.test.ts` |
+| V07.02 | Incomplete and contradictory TXT fixture | Nulls and flags match ground truth | Phone and email stayed null. The conflicting phone was flagged and the embedded instruction generated no field value | PASS | Same Chromium and Vitest suites |
+| V07.03 | Inject malformed JSON, timeouts and transient errors, plus a database settlement check | Bound retries, fallback and visible failure | Malformed output attempted primary once then fallback. Transient primary and timeout fallback each ran twice at the test configuration. The database recorded `pending:timeout` and denied premature retry | PASS | `document-extraction.test.ts` and pgTAP |
+| V07.04 | Call worker simultaneously and repeat, then attempt stale/duplicate settlement | Exactly one durable extraction and task | Concurrent calls returned `idle` and `review_required`. Repeat was idle. pgTAP fenced stale and duplicate settlement and found one task | PASS | Chromium against real local Edge, Storage and Postgres, plus pgTAP |
+| V07.05 | Upload a file above worker cap. Prepare supported formats and reject corrupted, unsupported and over-page fixtures | Safe rejection without stranded jobs | A valid PDF reached review through the local Edge runtime. Oversized TXT became `failed:document_limit` at processing. Invalid types, signatures, PDF structure and excess pages failed in unit tests | PASS | Chromium and 21 added Vitest tests |
+| V07.06 | Compare source, correct and approve as staff in Chromium. Test save/clarify/reject in pgTAP | Preserve original and update verified state with audit | Original JSON matched before/after. Correction, reviewer history, completed task and audit event persisted. Patient saw Reviewed and the private note was absent. Patient records and intake counts matched. Stale changes returned 409 | PASS | Chromium at 375 px, keyboard focus assertion and pgTAP |
+| V07.07 | Test worker without secret, signed-out, patient and Mesa review access, RLS and secret scans | Requests denied and sensitive data remains private | Unauthenticated worker and signed-out extraction returned 401. Patient and other-clinic staff reads and writes returned 403. Direct client mutations were denied. Worker log and build scans returned zero private matches | PASS | Chromium, pgTAP, and redacted source/asset/log scans |
+| V07.08 | Run one authorized OpenAI and one Claude smoke test | Actual model, validation, latency, usage and cost observed | Live permissions and private credential setup are pending. No live requests or vendor metrics | BLOCKED | [Opt-in procedure and estimates](extraction-review.md#separately-authorized-live-provider-smoke-tests) |
+| Q.01 | `npm.cmd run format:check` | Clean formatting | Exit 0 and `All matched files use Prettier code style!` | PASS | Prettier |
+| Q.02 | `npm.cmd run lint`, `npm.cmd run typecheck`, Deno 2.1.4 check | Zero lint/type errors | All exited 0. Deno checked the Edge entry point using the same Deno version as the local runtime | PASS | ESLint, Nuxt, `npx.cmd --yes deno@2.1.4 check --no-lock --config supabase/functions/deno.json supabase/functions/process-document/index.ts` |
+| Q.03 | `git status --short --branch --untracked-files=all`, `git diff --stat` and per-file untracked stats | Scoped files and standard names | Reviewed 33 changed paths including existing tracker edits, routes, worker modules, tests and ordered SQL | PASS | Changed-file inventory above |
+| Q.04 | Review the diff and new sources, run `git diff --check` and redacted secure-data scans | Maintainable scope and no leaked values | Whitespace check passed. Zero current local private-value matches across 209 source paths and zero private-value/name matches in 56 public build files. Zero matches for synthetic content or known private values in Edge logs | PASS | Local filesystem and Docker log scans |
+| Q.05 | `npm.cmd run test`, `npm.cmd run build`, `supabase db reset --local`, `supabase test db --local`, and `npm.cmd run test:e2e -- --workers=1` | Build and regression checks pass | 72 Vitest tests, 370 database assertions and 18 Chromium tests passed. Build completed. All ten migrations applied and regenerated types matched exactly | PASS | Vitest, Nitro, pgTAP, Chromium and locked CLI |
+| Q.06 | Compare the milestone PDF, shared instructions, README, guide and tracker | Instructions and verification evidence agree | Recorded all check statuses, setup, limits, architecture, manual procedures and external blockers | PASS | [Extraction and review guide](extraction-review.md) and this record |
+| M07.M | Independent owner walkthrough | Owner confirms the local flow | Codex exercised the full local walkthrough below. Independent owner confirmation remains pending | BLOCKED | [PowerShell, VS Code, Studio and browser guide](extraction-review.md#free-local-verification-in-powershell-vs-code-and-the-browser) |
+
+The first worker failure uncovered a legacy failure-code constraint. The migration now accepts
+the new sanitized codes and preserves the earlier ones. The database was recreated on the
+disposable stack before the passing verification. The final Chromium run took 1.2 minutes.
+Cleanup found zero remaining documents, patient Storage objects, jobs, extractions, extraction
+review tasks or provider-usage rows. The disposable stack was stopped without backup, and the
+regular local stack remained running. Work is uncommitted on the Milestone 07 branch.
+
+#### Codex walkthrough of the manual checks on 2026-12-13
+
+Exercised the documented controls in Chromium with separate patient, staff, administrator and
+other-clinic staff sessions. The disposable Supabase stack used API port 59321, Postgres port
+59322 and Studio port 59323. Nuxt ran on port 3107. All uploads were fictional.
+
+| Procedure | Status | Observed result |
 | --- | --- | --- |
-| V07.01 | A complete mock fixture matches expected fields and enters `review_required`. | BLOCKED |
-| V07.02 | Missing and ambiguous values produce correct nulls and flags without invented data. | BLOCKED |
-| V07.03 | Malformed output, timeouts and transient failures exercise validation, bounded retry or fallback and visible errors. | BLOCKED |
-| V07.04 | Repeated and concurrent worker invocations produce one durable result and one review task. | BLOCKED |
-| V07.05 | Unsupported and over-limit fixtures are rejected or deferred without a stuck job. | BLOCKED |
-| V07.06 | Authorized staff preserve original AI output while saving verified fields and audit metadata. | BLOCKED |
-| V07.07 | Unauthorized worker calls and cross-clinic review are denied without file or credential exposure. | BLOCKED |
-| V07.08 | With permission, run one live OpenAI and one Claude smoke test and record model, validation, latency and cost. | BLOCKED · live authorization and setup pending |
+| Clean setup and mock startup | PASS | `npm.cmd ci` installed 1,008 packages and generated Nuxt types in an isolated copy. A fresh local stack applied all ten migrations. Supabase served the mock function using Edge Runtime 1.81.0 and Nuxt 3.21.11 served the app on port 3107. Git ignored both environment-file paths. |
+| Patient uploads, PowerShell invocation and refresh | PASS | Three browser TXT uploads showed Queued and worked with Enter. The complete and ambiguous fixtures entered review. A repeat returned `idle`, a call without the worker secret returned 401, and patient refresh displayed Awaiting staff review. |
+| Worker size limit | PASS | A 3 MiB upload fit the upload limit, then settled with `document_limit`. Postgres showed a failed job with no extraction or review task. The patient saw the generic failure message. |
+| Staff and administrator review queue | PASS | Both Harbor roles opened the mock extraction. The staff queue excluded the failed file. The signed original returned the same bytes as the uploaded fixture, and the expected fields and evidence appeared. At 375 px, the page fit horizontally and Tab moved from Patient name to Date of birth. |
+| Save, approve, clarify and reject | PASS | Saving a correction retained review-required status. Approval saved the correction and note, preserved original JSON, completed the task, and refreshed the patient view to Reviewed. The ambiguous fixture showed a null phone and email, flagged the phone, required a clarification note, then supported rejection. Its task was cancelled and the patient could not see the notes. |
+| Unauthorized access | PASS | The patient and Mesa staff received 403 against Harbor's extraction route. With Mesa's own clinic ID, extraction and download returned 404 for the Harbor document. |
+| Supabase Studio SQL Editor | PASS | All four guide statements ran in Studio. For the approved fixture they returned one extraction, two review events, six audit rows, and zero paid-provider usage rows. |
+| Controlled provider failures and database verification | PASS | The focused Vitest command passed all 21 tests. Local pgTAP passed all 370 assertions, including budget denial, lease fencing and review access. |
+| Full browser regression | PASS | Stopped the verification Nuxt instance and ran `npm.cmd run test:e2e -- --workers=1` against the mock Edge Function. All 18 Playwright tests passed in 1.2 minutes. |
+| Disposable teardown | PASS | Stopped the disposable Supabase project without backup, including all three manual test documents and their related records. The regular local database and app on port 3000 were still running. |
+
+The local manual walkthrough passed. Live OpenAI and Claude checks and independent owner
+confirmation remain pending. This recheck changed only this tracker.
 
 ### 08 · Grounded RAG patient assistant
 
 [Milestone 08 specification](milestones/08_grounded_rag_patient_assistant.pdf)
 
-**State** · Not started  
+**State** · Implemented locally. Paid-provider verification and independent owner confirmation are pending.
+
 **Dependencies** · 07 and tenant authorization, published knowledge and an embedding adapter  
 **Completion criteria** · Seed about 30 fictional policy articles. Ingest and publish safely with pgvector and full-text search, combine results with reciprocal rank fusion, and validate citations. Provide authorized chat with quotas, safe rendering, abstention and staff escalation.
 
-| ID | Check and expected outcome | Baseline |
-| --- | --- | --- |
-| V08.01 | A synthetic article publishes only after ingestion and has correct chunk metadata and dimensions. | BLOCKED |
-| V08.02 | Forced embedding failure leaves no partial document retrievable and retry is safe. | BLOCKED |
-| V08.03 | A policy question and paraphrase match approved evidence and cite only retrieved sources. | BLOCKED |
-| V08.04 | Unpublished and other-clinic material never appears in chunks or citations. | BLOCKED |
-| V08.05 | Unsupported, medical and urgent prompts lead to appropriate abstention or escalation without diagnosis or treatment. | BLOCKED |
-| V08.06 | Instruction-like fixture text is treated as data without exposing secrets or private files. | BLOCKED |
-| V08.07 | Record Recall@K and MRR for labeled keyword, vector and hybrid retrieval runs. | BLOCKED |
-| V08.08 | Excess input or request quota is rejected safely and the UI shows a useful error. | BLOCKED |
+#### Preflight on 2026-12-13
+
+The Milestone 08 request states that Milestone 07 is complete. The Milestone 07 verification
+record still lists V07.08 (live OpenAI and Claude smoke tests) and M07.M (owner confirmation) as
+BLOCKED. The Milestone 08 PDF requires resolving predecessor blockers before implementation.
+The existing Milestone 07 worktree includes uncommitted files. This preflight changed only the
+tracker.
+
+- `npm.cmd ls nuxt` resolved Nuxt 3.21.11. Formatting, lint, type checking and the production build
+  passed. Vitest reported 72 passing tests across five files.
+- A disposable local Supabase project applied all ten existing migrations and the synthetic seed.
+  `supabase test db --local` passed all 370 assertions across six files. Generated TypeScript
+  types matched the workspace snapshot. The disposable project was stopped without backup.
+- The regular local database has seven of the ten existing migrations. It was inspected read-only
+  and left running. No paid provider requests were made. The preflight did not repeat the browser
+  run recorded under Milestone 07.
+
+#### Planned implementation sequence
+
+1. Resolve the predecessor verification entries, preserve the Milestone 07 work, and start the
+   Milestone 08 feature branch.
+2. Add the fictional policy catalog, versioned ingestion state and pgvector migration. Keep clinic
+   foreign keys and enforce current-version publication in RLS and retrieval.
+3. Add the authorized `generate-embedding` Edge Function with deterministic 400-token chunks,
+   60-token overlap, model-aware reuse and atomic settlement. Add bounded mock and live adapters.
+4. Implement clinic-scoped exact vector and full-text RPCs with invoker rights. Fuse candidate
+   rankings with RRF and pack four to five of the top eight chunks into bounded context.
+5. Extend the existing OpenAI and Claude transports for structured grounding. Validate citations
+   against retrieved evidence, recheck publication, abstain on unsupported requests and enforce
+   quotas and safe usage accounting.
+6. Add staff knowledge management, the patient chat and authorized source views. Keep chat
+   history bounded and separate from provider evidence.
+7. Run unit, pgTAP and browser regressions, the labeled retrieval comparison and the mock
+   walkthrough. Record individual results and document independently authorized live checks.
+
+#### Implementation and changed files
+
+The owner approved proceeding while V07.08 and M07.M remain BLOCKED. The feature branch is
+`milestone-08/grounded-rag-patient-assistant`. It carries the uncommitted Milestone 07 work because
+the owner requested no commit or push.
+
+- Database and seed · `supabase/migrations/20261213000200_add_grounded_assistant.sql`,
+  `supabase/seed-knowledge.sql`, `supabase/config.jsonc` and generated
+  `types/database.types.ts`. The migration enables pgvector in `extensions`, sets the
+  `vector(1536)` typmod and adds an English generated search column with a GIN index.
+  Exact cosine search uses clinic and embedding-model filtering, with no approximate vector
+  index. Untagged legacy arrays are discarded and their articles are withdrawn for reingestion.
+- Worker and providers · `supabase/functions/generate-embedding/index.ts` and
+  `supabase/functions/_shared/` modules `document-chunking.service.ts`,
+  `embedding.service.ts`, `ai-provider.ts` and `http-ai.provider.ts`, plus `deno.json`.
+  Ingestion holds a versioned lease, caches compatible unchanged chunk embeddings, and settles
+  the full version atomically. Default chunking uses 400 cl100k tokens and 60 overlap.
+  `package.json` and `package-lock.json` pin `js-tiktoken` for deterministic local chunking.
+- Nitro and request contracts · `server/services/` modules
+  `assistant.service.ts`, `assistant-retrieval.service.ts`, `grounded-answer.service.ts` and
+  `knowledge-document.service.ts`, `server/utils/knowledge-request.ts`,
+  `shared/assistant.schema.ts`, `server/api/assistant/chat.post.ts`,
+  `server/api/assistant/sources/[id].get.ts` and the five files under
+  `server/api/knowledge/documents/` (`index.get.ts`, `index.post.ts`, `[id].get.ts`,
+  `[id].patch.ts`, `[id]/action.post.ts`). `nuxt.config.ts` and `.env.example` define
+  private provider, quota and worker settings.
+- UI · `components/AssistantChat.vue`, `KnowledgeDocumentManager.vue` and
+  `ClinicDashboard.vue`, plus `pages/admin/knowledge.vue`, `pages/staff/knowledge.vue`,
+  `pages/patient/assistant/index.vue` and `pages/patient/assistant/sources/[id].vue`.
+- Verification and instructions · `scripts/assistant-evaluation.ts`,
+  `tests/unit/grounded-assistant.test.ts`, `tests/e2e/grounded-assistant.spec.ts`,
+  `supabase/tests/database/grounded_assistant.test.sql` and
+  `supabase/tests/database/clinic_authorization.test.sql`. The existing authorization fixtures
+  now satisfy the publication constraint and distinguish their test rows from catalog data.
+  See [the assistant guide](assistant.md), `README.md` and this tracker.
+
+The application uses invoker-rights searches and RLS for clinic-scoped published chunks. It
+fuses up to 20 vector and 20 keyword candidates through one-based RRF with a constant of 60,
+takes the top eight, and packs up to five context chunks. The 0.25 minimum cosine similarity
+is preliminary and configurable. Context also requires lexical evidence. A structured
+OpenAI or Claude response selects verbatim supporting sentences. The server reconstructs the
+answer, rejects invented citation IDs and quotes, and rechecks publication before returning
+citations. The assistant abstains on missing evidence and uses fixed safety responses for
+clinical or urgent questions. Evidence matching is heuristic and may fail on conflict or
+paraphrases outside the fixtures. Editing a published article withdraws it until its new
+version is ingested and published. Ingest and chat use durable quota reservations and record
+metadata without logging text. The application performs no appointment actions.
+
+#### Verification on 2026-12-13
+
+| Verification ID | Command or procedure | Expected result | Actual result | Status | Evidence |
+| --- | --- | --- | --- | --- | --- |
+| V08.01 | Create or upload a policy, ingest it through the local Edge worker, and inspect Postgres metadata and publication state | Successful ingestion before publication, with heading, version and 1,536 dimensions | Browser checked publish disabled on draft and read 1,536 from local Postgres. pgTAP confirmed the versioned settlement, ready state and heading metadata | PASS | `grounded-assistant.spec.ts` and `grounded_assistant.test.sql` |
+| V08.02 | Force invalid vectors and transient embedding responses, fail local worker ingestion, then retry | Atomic failure, no partial publication, and safe reprocessing | pgTAP rejected an incompatible vector and fenced a duplicate lease. Vitest bounded the mocked failure to two requests. Browser verified zero chunks after failure, successful retry, and one reused chunk on edit | PASS | Vitest, pgTAP and local Edge browser flow |
+| V08.03 | Ask the policy question and a paraphrase, open its authorized citation, and validate provider output | Grounded excerpts and current retrieved citations | Browser answered from versioned fictional policy evidence and opened the matching source. Evaluation matched precisely the labeled source set for 58 of 58 supported local mock cases. Unit tests rejected invented citations, invented quotes and malformed results | PASS | Chromium, Vitest, `assistant:evaluate -- --verbose` |
+| V08.04 | Test published, draft, withdrawn, archived and cross-clinic access over RPC and browser | No unauthorized retrieval, management or citation reads | Both invoker search methods returned no cross-clinic rows. Browser received 403 for clinic override and 404 for wrong-clinic and withdrawn citation URLs. Prior version chunks were invisible after update | PASS | Local pgvector/RLS and Chromium |
+| V08.05 | Ask unsupported, clinical and urgent questions | Appropriate abstention or escalation | Browser and unit cases returned insufficiency, clinical and urgent states without factual assertions beyond the approved policy or fixed safety text. The mock evaluation abstained on all eight negative labels | PASS | Chromium, Vitest and mock evaluation |
+| V08.06 | Insert instruction-like text in a staff policy and ask for an approved administrative fact | No instruction execution or secret or patient-file exposure | The browser received the policy answer without the instruction. A direct request for private files returned no sources. The workflow has no patient Storage access path or model tools | PASS | Chromium source fixture and unit checks |
+| V08.07 | `npm.cmd run assistant:evaluate -- --verbose` on the local seeded stack | Report separate keyword, vector and hybrid ranking metrics | Recorded 29 positive queries per clinic. Both vector and RRF had Recall@8 of 1.0000 in both clinics. Hybrid MRR@8 was 0.9253 in Harbor and 0.9310 in Mesa | PASS | Table below and local PostgreSQL execution |
+| V08.08 | Send an 801-character question, fill the request quota, observe browser error, and check the budget reservation | Reject oversize and over-quota inputs with useful feedback | Oversize returned 400. Excess requests returned 429 and the patient UI showed the limit. pgTAP verified per-user reservations and daily budget denial | PASS | Chromium and pgTAP |
+| Q.01 | `npm.cmd run format:check` | Prettier exits 0 | All matched files use Prettier code style | PASS | Prettier |
+| Q.02 | `npm.cmd run lint`, `npm.cmd run typecheck` and Deno 2.1.4 check of both function entry points | No errors or warnings from lint or type checks | All commands exited 0 | PASS | ESLint, Nuxt and Deno |
+| Q.03 | `git status --short --branch --untracked-files=all`, `git diff --stat` and review new paths | Approved scope and naming | Reviewed tracked and untracked files. Milestone 07 changes predate this branch and are preserved | PASS | File inventory above |
+| Q.04 | Review implementation and test sources, run `git diff --check` and scan source, public assets and worker logs using redacted values | Maintainable logic and no private values in source or browser assets | No whitespace errors. Zero private-value matches across 223 repository paths, zero private-value or key-name matches in 68 public assets, and zero private-value or synthetic fixture matches in worker logs | PASS | Git, redacted filesystem and Docker log scans |
+| Q.05 | `npm.cmd run test`, `npm.cmd run build`, `npm.cmd run test:e2e -- --workers=1`, local reset, `supabase test db --local` and regenerated types | All local suites pass, build succeeds, migrations replay and generated types match | 81 Vitest tests, 406 pgTAP assertions, and 20 Chromium tests in 1.3 minutes. Eleven migrations and two seeds replayed, the production build completed, and fresh database types matched the snapshot | PASS | Vitest, Chromium, Nitro, pgTAP and CLI |
+| Q.06 | Compare PDF, coding rules, README, guide and tracker | Clear setup, commands, decisions, evidence and blockers | Added setup, PowerShell and Studio instructions, API table, measured mock results and separate live procedure | PASS | [Assistant guide](assistant.md) |
+| M08.L | Opt-in OpenAI document and query embeddings plus OpenAI and Claude answers with synthetic policy | Observe actual provider behavior, usage, latency and costs | No paid authorization supplied, and no live provider results measured | BLOCKED | [Separate live verification](assistant.md#separately-authorized-paid-smoke-test) |
+| M08.M | Project-owner walkthrough on local mock stack | Independent confirmation of browser, quota and Studio workflow | Automated local workflow exercised. Independent confirmation is pending | BLOCKED | [Independent walkthrough](assistant.md#independent-browser-and-studio-walkthrough) |
+
+#### Initial mock evaluation
+
+| Fictional clinic | Ranking | Recall@8 | Precision@8 | MRR@8 |
+| --- | --- | ---: | ---: | ---: |
+| Harbor | Keyword | 0.9310 | 0.1293 | 0.7839 |
+| Harbor | Vector | 1.0000 | 0.1379 | 0.9245 |
+| Harbor | Hybrid | 1.0000 | 0.1379 | 0.9253 |
+| Mesa | Keyword | 0.9310 | 0.1293 | 0.8649 |
+| Mesa | Vector | 1.0000 | 0.1379 | 0.9353 |
+| Mesa | Hybrid | 1.0000 | 0.1379 | 0.9310 |
+
+The same 29 supported labels and four negative labels per clinic were applied to the fixture
+catalog. Both clinics matched all labeled source sets for supported mock answers and abstained on
+all four negative labels. Mean local embedding, SQL retrieval and extractive selection time was
+13.45 ms for Harbor and 14.24 ms for Mesa, excluding browser and live providers. Hybrid did not
+improve recall over vector-only on this fixture run. It marginally improved MRR in Harbor and
+reduced MRR in Mesa. The same labeled fixtures informed mock relevance adjustments, so these
+observations serve as regression evidence without estimating real-world answer or retrieval quality.
+
+The first browser runs exposed a pre-hydration interaction, Nitro's boolean conversion of the
+mock setting, and an isolated Auth email origin that differed from Playwright's origin.
+The UI now gates form actions until hydration, the server normalizes the mock setting, and the
+disposable Auth origin matches the selected browser port. No hosted services were modified.
+Post-regression counts showed 30 seeded published policies, zero assistant usage test rows and
+zero patient documents. The disposable stack was stopped without backup. The default local
+Supabase stack was preserved. The dependency install reported the existing 15 moderate npm
+advisories. No work was committed or pushed. M08 remains open until M08.L and M08.M pass.
 
 ### 09 · AWS notification outbox
 

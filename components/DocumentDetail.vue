@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { documentStatusLabels, type DocumentDetail } from '~/shared/document'
+import { documentStatusLabel, type DocumentDetail } from '~/shared/document'
 
 const props = defineProps<{ documentId: string; clinicId: string; staff: boolean }>()
 const emit = defineEmits<{ removed: [] }>()
@@ -29,6 +29,16 @@ const failureLabels: Record<string, string> = {
   temporary: 'The mock worker reported a temporary processing failure.',
   permanent: 'The mock worker reported a permanent failure or the original was missing.',
   lease_expired: 'The worker lease expired on the final attempt.',
+  unsupported_document: 'The document type is unsupported.',
+  document_limit: 'The document exceeds processing limits.',
+  unreadable_document: 'The original is missing or unreadable.',
+  budget_limit: 'The processing limit for this job or clinic has been reached.',
+  storage_unavailable: 'Private storage is temporarily unavailable.',
+  configuration: 'The extraction provider needs configuration.',
+  timeout: 'The extraction provider timed out.',
+  transient: 'The extraction provider is temporarily unavailable.',
+  provider: 'The extraction provider could not process the request.',
+  invalid_output: 'The extraction provider returned an invalid result.',
 }
 
 async function run(action: () => Promise<void>) {
@@ -110,8 +120,11 @@ function remove() {
         · <NuxtTime :datetime="doc.created_at" date-style="medium" time-style="short" />
       </p>
       <UBadge color="neutral" variant="subtle">{{
-        documentStatusLabels[doc.processing_status]
+        documentStatusLabel(doc.processing_status, staff)
       }}</UBadge>
+      <p v-if="!staff && doc.processing_status === 'failed'" class="text-sm text-muted">
+        This document could not be accepted. Contact the clinic about next steps.
+      </p>
     </header>
     <div class="flex flex-wrap gap-2">
       <UButton variant="outline" :disabled="busy" @click="prepareLink('attachment')"
@@ -178,12 +191,8 @@ function remove() {
       </section>
       <section class="min-w-0 space-y-3 rounded-lg border border-default p-4">
         <h3 class="font-semibold">Extraction preview</h3>
-        <p class="text-sm text-muted">
-          {{
-            doc.job?.status === 'succeeded'
-              ? 'Mock processing completed. Extraction opens in Milestone 07.'
-              : 'Mock processing tracks job status for this fictional file.'
-          }}
+        <p v-if="doc.job?.status !== 'succeeded'" class="text-sm text-muted">
+          Extraction will appear after processing succeeds.
         </p>
         <template v-if="doc.job">
           <p class="text-sm">Job status: {{ doc.job.status }} · Attempts: {{ doc.job.attempts }}</p>
@@ -195,6 +204,12 @@ function remove() {
             <NuxtTime :datetime="doc.job.next_attempt_at" date-style="medium" time-style="short" />
           </p>
         </template>
+        <ExtractionReviewPanel
+          v-if="doc.job?.status === 'succeeded'"
+          :document-id="documentId"
+          :clinic-id="clinicId"
+          @reviewed="refresh()"
+        />
       </section>
     </div>
   </article>

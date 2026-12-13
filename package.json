@@ -11,6 +11,7 @@
     "typecheck": "nuxt typecheck",
     "test": "vitest run",
     "test:e2e": "playwright test",
+    "assistant:evaluate": "node --experimental-strip-types scripts/assistant-evaluation.ts",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },
@@ -21,8 +22,10 @@
     "@nuxtjs/supabase": "2.1.0",
     "@supabase/supabase-js": "2.120.0",
     "date-fns": "4.4.0",
+    "js-tiktoken": "1.0.21",
     "nuxt": "3.21.11",
     "openai": "7.72.0",
+    "pdf-lib": "1.17.1",
     "tailwindcss": "4.3.5",
     "vue": "3.5.47",
     "vue-router": "4.6.5",

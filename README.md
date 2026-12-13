@@ -15,6 +15,9 @@ Milestone 05 adds digital patient intake drafts, versioned submissions and a cli
 See the [intake guide](docs/intake.md) for the API, lifecycle and local verification walkthrough.
 Milestone 06 adds private synthetic documents, leased mock processing and an authorized staff
 preview. See the [document guide](docs/documents.md) for local configuration and verification.
+Milestone 07 adds the document extraction Edge Function and staff correction and approval.
+See the [extraction and review guide](docs/extraction-review.md) for mock worker setup, Studio
+queries and the separately authorized live-provider procedure.
 
 ## Local setup from a fresh clone
 
@@ -68,27 +71,35 @@ npm run test:e2e
 npx supabase test db
 ```
 
-Stop any manually started Nuxt server before running the Playwright smoke test. Playwright starts
-its own instance on port 3000. Set the local `NUXT_DOCUMENT_STORAGE_SECRET` for the document browser
-tests. The unit tests exercise runtime configuration validation without external services.
+Stop any manually started Nuxt server on Playwright's configured port before running the browser
+suite. Playwright starts its own instance on port 3000 by default. Set the local
+`NUXT_DOCUMENT_STORAGE_SECRET` for the document browser tests and start the mock Edge Function
+with a matching `DOCUMENT_WORKER_SECRET` in the Playwright terminal. Follow the
+[mock worker setup](docs/extraction-review.md#start-the-stack-and-worker). The unit tests exercise
+runtime configuration and provider contracts without external services.
 Use `npm run format` to format supported files.
+
+The patient clinic assistant and staff knowledge management use a second mock Edge Function.
+Follow the [assistant setup and verification guide](docs/assistant.md) to configure
+`generate-embedding`, index the fictional catalog, and run the retrieval evaluation. Both Edge
+Functions need to be served for the full browser suite.
 
 To verify that the built app starts, run `npm run preview -- --port 3107` after the build and open
 <http://127.0.0.1:3107>. The preview uses the local Supabase settings from `.env`.
 
 ## Runtime settings
 
-The Nuxt app uses a public Supabase URL and publishable key. Provider secrets and AWS settings live
-in server-only Nuxt runtime configuration. The default mock mode allows startup without AI keys.
-Milestone 01 makes no AI, Lambda or email calls. Worker secrets are configured separately when
-Supabase Edge Functions are added. See the implementation tracker for evidence and current limits.
+The Nuxt app uses a public Supabase URL and publishable key. Nuxt's private settings are separate
+from extraction worker credentials. The extraction Edge Function reads `OPENAI_API_KEY` and
+`ANTHROPIC_API_KEY` from its own secret store when real mode is explicitly enabled. The default
+mock mode allows startup and extraction without paid credentials.
 
 | Setting                                             | Purpose                                                                                                     |
 | --------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
 | `SUPABASE_URL`, `SUPABASE_KEY`                      | Local API URL and publishable key. The `NUXT_PUBLIC_` names described above take precedence.                |
 | `AI_MOCK_MODE`                                      | Defaults to `true`. `NUXT_AI_MOCK_MODE` is the runtime override. Disabling mock mode requires both AI keys. |
 | `OPENAI_EMBEDDING_MODEL`                            | Defaults to `text-embedding-3-small`. `NUXT_OPENAI_EMBEDDING_MODEL` is the runtime override.                |
-| `NUXT_OPENAI_API_KEY`, `NUXT_ANTHROPIC_API_KEY`     | Private settings for later AI integrations.                                                                 |
+| `NUXT_OPENAI_API_KEY`, `NUXT_ANTHROPIC_API_KEY`     | Private settings for opt-in live assistant providers.                                                       |
 | `NUXT_AWS_REGION`, `NUXT_AWS_NOTIFICATION_FUNCTION` | Private settings for the later notification integration. The default region is `us-east-1`.                 |
 
 Set `NUXT_DOCUMENT_STORAGE_SECRET` to the local Supabase secret for document uploads, signing and

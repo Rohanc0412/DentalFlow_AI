@@ -3,6 +3,9 @@
 DentalFlow AI is a fictional demo. Use the synthetic fixtures in this guide and keep the application
 out of clinical workflows.
 
+The original Milestone 06 verification below uses the lease-only fixture worker. For the current
+extraction and human review workflow, start the [Milestone 07 Edge Function](extraction-review.md).
+
 ## Routes and permissions
 
 | Method and route                                   | Behavior                                                                                                                                                                                                                                                                                                  |
