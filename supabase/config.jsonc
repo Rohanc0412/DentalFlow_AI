@@ -469,6 +469,10 @@
   },
 
   "functions": {
+    "dispatch-notifications": {
+      "verify_jwt": false,
+      "import_map": "./functions/deno.json",
+    },
     "generate-embedding": {
       "verify_jwt": false,
       "import_map": "./functions/deno.json",

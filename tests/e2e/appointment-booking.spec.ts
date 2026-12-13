@@ -261,7 +261,7 @@ test('simultaneous bookings return one 201 and one 409 and reject invalid or una
          and appointment.status in ('scheduled', 'confirmed', 'checked_in')`,
         { clinic: HARBOR, start },
       ),
-    ).toBe('1:2')
+    ).toBe('1:3')
 
     const status = (session: APIRequestContext, next: string) =>
       session.patch(`/api/appointments/${id}/status`, {

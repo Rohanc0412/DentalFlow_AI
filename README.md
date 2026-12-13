@@ -18,6 +18,9 @@ preview. See the [document guide](docs/documents.md) for local configuration and
 Milestone 07 adds the document extraction Edge Function and staff correction and approval.
 See the [extraction and review guide](docs/extraction-review.md) for mock worker setup, Studio
 queries and the separately authorized live-provider procedure.
+Milestone 09 adds a transactional notification outbox, a patient inbox, local mock dispatch
+and a SAM-built SES sender. See the [notification guide](docs/notifications.md) for setup and
+the local and approval-gated AWS walkthroughs.
 
 ## Local setup from a fresh clone
 
@@ -81,8 +84,9 @@ Use `npm run format` to format supported files.
 
 The patient clinic assistant and staff knowledge management use a second mock Edge Function.
 Follow the [assistant setup and verification guide](docs/assistant.md) to configure
-`generate-embedding`, index the fictional catalog, and run the retrieval evaluation. Both Edge
-Functions need to be served for the full browser suite.
+`generate-embedding`, index the fictional catalog, and run the retrieval evaluation. Also serve
+`dispatch-notifications` in mock mode and set its dedicated `NOTIFICATION_WORKER_SECRET` in
+the Playwright terminal as described in the [notification guide](docs/notifications.md).
 
 To verify that the built app starts, run `npm run preview -- --port 3107` after the build and open
 <http://127.0.0.1:3107>. The preview uses the local Supabase settings from `.env`.
@@ -94,13 +98,13 @@ from extraction worker credentials. The extraction Edge Function reads `OPENAI_A
 `ANTHROPIC_API_KEY` from its own secret store when real mode is explicitly enabled. The default
 mock mode allows startup and extraction without paid credentials.
 
-| Setting                                             | Purpose                                                                                                     |
-| --------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `SUPABASE_URL`, `SUPABASE_KEY`                      | Local API URL and publishable key. The `NUXT_PUBLIC_` names described above take precedence.                |
-| `AI_MOCK_MODE`                                      | Defaults to `true`. `NUXT_AI_MOCK_MODE` is the runtime override. Disabling mock mode requires both AI keys. |
-| `OPENAI_EMBEDDING_MODEL`                            | Defaults to `text-embedding-3-small`. `NUXT_OPENAI_EMBEDDING_MODEL` is the runtime override.                |
-| `NUXT_OPENAI_API_KEY`, `NUXT_ANTHROPIC_API_KEY`     | Private settings for opt-in live assistant providers.                                                       |
-| `NUXT_AWS_REGION`, `NUXT_AWS_NOTIFICATION_FUNCTION` | Private settings for the later notification integration. The default region is `us-east-1`.                 |
+| Setting                                             | Purpose                                                                                                                  |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `SUPABASE_URL`, `SUPABASE_KEY`                      | Local API URL and publishable key. The `NUXT_PUBLIC_` names described above take precedence.                             |
+| `AI_MOCK_MODE`                                      | Defaults to `true`. `NUXT_AI_MOCK_MODE` is the runtime override. Disabling mock mode requires both AI keys.              |
+| `OPENAI_EMBEDDING_MODEL`                            | Defaults to `text-embedding-3-small`. `NUXT_OPENAI_EMBEDDING_MODEL` is the runtime override.                             |
+| `NUXT_OPENAI_API_KEY`, `NUXT_ANTHROPIC_API_KEY`     | Private settings for opt-in live assistant providers.                                                                    |
+| `NUXT_AWS_REGION`, `NUXT_AWS_NOTIFICATION_FUNCTION` | Reserved private Nuxt settings from the foundation. The notification Edge Function reads its own dedicated AWS settings. |
 
 Set `NUXT_DOCUMENT_STORAGE_SECRET` to the local Supabase secret for document uploads, signing and
 mock processing. `NUXT_DOCUMENT_LINK_SECONDS` defaults to 60 and accepts values from 1 to 120.

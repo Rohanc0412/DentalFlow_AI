@@ -57,14 +57,14 @@ isOneToOne: false
                   ]
                 },"appointments": {
                   Row: {
-                    "clinic_id": string,"created_at": string,"ends_at": string,"id": string,"patient_id": string,"provider_id": string,"service_id": string,"starts_at": string,"status": Database["public"]['Enums']["appointment_status"]
+                    "clinic_id": string,"created_at": string,"ends_at": string,"id": string,"notification_revision": number,"patient_id": string,"provider_id": string,"service_id": string,"starts_at": string,"status": Database["public"]['Enums']["appointment_status"]
                   }
                   ComputedFields: never
                   Insert: {
-                    "clinic_id": string,"created_at"?: string,"ends_at": string,"id"?: string,"patient_id": string,"provider_id": string,"service_id": string,"starts_at": string,"status"?: Database["public"]['Enums']["appointment_status"]
+                    "clinic_id": string,"created_at"?: string,"ends_at": string,"id"?: string,"notification_revision"?: number,"patient_id": string,"provider_id": string,"service_id": string,"starts_at": string,"status"?: Database["public"]['Enums']["appointment_status"]
                   }
                   Update: {
-                    "clinic_id"?: string,"created_at"?: string,"ends_at"?: string,"id"?: string,"patient_id"?: string,"provider_id"?: string,"service_id"?: string,"starts_at"?: string,"status"?: Database["public"]['Enums']["appointment_status"]
+                    "clinic_id"?: string,"created_at"?: string,"ends_at"?: string,"id"?: string,"notification_revision"?: number,"patient_id"?: string,"provider_id"?: string,"service_id"?: string,"starts_at"?: string,"status"?: Database["public"]['Enums']["appointment_status"]
                   }
                   Relationships: [
                     {
@@ -399,14 +399,14 @@ isOneToOne: false
                   ]
                 },"notification_jobs": {
                   Row: {
-                    "appointment_id": string,"attempts": number,"clinic_id": string,"created_at": string,"event_type": Database["public"]['Enums']["notification_event_type"],"id": string,"idempotency_key": string,"provider_message_id": string | null,"scheduled_at": string,"status": Database["public"]['Enums']["notification_job_status"]
+                    "accepted_at": string | null,"appointment_id": string,"appointment_revision": number,"appointment_starts_at": string | null,"attempts": number,"clinic_id": string,"created_at": string,"delivered_at": string | null,"event_type": Database["public"]['Enums']["notification_event_type"],"id": string,"idempotency_key": string,"last_error": string | null,"lease_expires_at": string | null,"lease_id": string | null,"max_attempts": number,"next_attempt_at": string | null,"processed_at": string | null,"provider_message_id": string | null,"scheduled_at": string,"send_started_at": string | null,"status": Database["public"]['Enums']["notification_job_status"]
                   }
                   ComputedFields: never
                   Insert: {
-                    "appointment_id": string,"attempts"?: number,"clinic_id": string,"created_at"?: string,"event_type": Database["public"]['Enums']["notification_event_type"],"id"?: string,"idempotency_key": string,"provider_message_id"?: string | null,"scheduled_at": string,"status"?: Database["public"]['Enums']["notification_job_status"]
+                    "accepted_at"?: string | null,"appointment_id": string,"appointment_revision"?: number,"appointment_starts_at"?: string | null,"attempts"?: number,"clinic_id": string,"created_at"?: string,"delivered_at"?: string | null,"event_type": Database["public"]['Enums']["notification_event_type"],"id"?: string,"idempotency_key": string,"last_error"?: string | null,"lease_expires_at"?: string | null,"lease_id"?: string | null,"max_attempts"?: number,"next_attempt_at"?: string | null,"processed_at"?: string | null,"provider_message_id"?: string | null,"scheduled_at": string,"send_started_at"?: string | null,"status"?: Database["public"]['Enums']["notification_job_status"]
                   }
                   Update: {
-                    "appointment_id"?: string,"attempts"?: number,"clinic_id"?: string,"created_at"?: string,"event_type"?: Database["public"]['Enums']["notification_event_type"],"id"?: string,"idempotency_key"?: string,"provider_message_id"?: string | null,"scheduled_at"?: string,"status"?: Database["public"]['Enums']["notification_job_status"]
+                    "accepted_at"?: string | null,"appointment_id"?: string,"appointment_revision"?: number,"appointment_starts_at"?: string | null,"attempts"?: number,"clinic_id"?: string,"created_at"?: string,"delivered_at"?: string | null,"event_type"?: Database["public"]['Enums']["notification_event_type"],"id"?: string,"idempotency_key"?: string,"last_error"?: string | null,"lease_expires_at"?: string | null,"lease_id"?: string | null,"max_attempts"?: number,"next_attempt_at"?: string | null,"processed_at"?: string | null,"provider_message_id"?: string | null,"scheduled_at"?: string,"send_started_at"?: string | null,"status"?: Database["public"]['Enums']["notification_job_status"]
                   }
                   Relationships: [
                     {
@@ -419,17 +419,23 @@ isOneToOne: false
                   ]
                 },"notifications": {
                   Row: {
-                    "clinic_id": string,"created_at": string,"id": string,"message": string,"read_at": string | null,"user_id": string
+                    "appointment_id": string | null,"clinic_id": string,"created_at": string,"event_type": Database["public"]['Enums']["notification_event_type"] | null,"id": string,"idempotency_key": string | null,"message": string,"read_at": string | null,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "clinic_id": string,"created_at"?: string,"id"?: string,"message": string,"read_at"?: string | null,"user_id": string
+                    "appointment_id"?: string | null,"clinic_id": string,"created_at"?: string,"event_type"?: Database["public"]['Enums']["notification_event_type"] | null,"id"?: string,"idempotency_key"?: string | null,"message": string,"read_at"?: string | null,"user_id": string
                   }
                   Update: {
-                    "clinic_id"?: string,"created_at"?: string,"id"?: string,"message"?: string,"read_at"?: string | null,"user_id"?: string
+                    "appointment_id"?: string | null,"clinic_id"?: string,"created_at"?: string,"event_type"?: Database["public"]['Enums']["notification_event_type"] | null,"id"?: string,"idempotency_key"?: string | null,"message"?: string,"read_at"?: string | null,"user_id"?: string
                   }
                   Relationships: [
                     {
+      foreignKeyName: "notifications_clinic_id_appointment_id_fkey"
+      columns: ["clinic_id","appointment_id"]
+isOneToOne: false
+      referencedRelation: "appointments"
+      referencedColumns: ["clinic_id","id"]
+    },{
       foreignKeyName: "notifications_clinic_id_user_id_fkey"
       columns: ["clinic_id","user_id"]
 isOneToOne: false
@@ -586,6 +592,9 @@ isOneToOne: false
               "ends_at": string,"starts_at": string
             }[]
                            },
+"begin_notification_send":
+{ Args: { "claim_id": string,"target_job": string }; Returns: Json
+                           },
 "book_appointment":
 { Args: { "requested_start": string,"staff_patient"?: string,"target_clinic": string,"target_provider": string,"target_service": string }; Returns: string
                            },
@@ -599,6 +608,11 @@ isOneToOne: false
                            },
 "claim_knowledge_ingestion":
 { Args: { "actor": string,"clinic": string,"document": string,"expected_version": number,"model": string }; Returns: Json
+                           },
+"claim_notification_jobs":
+{ Args: { "batch_size"?: number }; Returns: {
+              "claim_id": string,"event_type": Database["public"]['Enums']["notification_event_type"],"job_id": string
+            }[]
                            },
 "document_cleanup_batch":
 { Args: { "target_document"?: string }; Returns: {
@@ -624,6 +638,9 @@ isOneToOne: false
                            },
 "manage_provider_availability":
 { Args: { "target_clinic": string,"target_provider": string,"target_window"?: string,"window_action": string,"window_end"?: string,"window_start"?: string }; Returns: string
+                           },
+"mark_patient_notifications_read":
+{ Args: { "target_clinic": string,"target_notification"?: string }; Returns: number
                            },
 "purge_deleted_document":
 { Args: { "target_document": string }; Returns: undefined
@@ -679,6 +696,9 @@ isOneToOne: false
                            },
 "settle_knowledge_ingestion":
 { Args: { "chunks": Json,"clinic": string,"document": string,"lease": string,"model": string }; Returns: boolean
+                           },
+"settle_notification_job":
+{ Args: { "claim_id": string,"failure_code"?: string,"message_id"?: string,"send_outcome": string,"target_job": string }; Returns: Database["public"]['Enums']["notification_job_status"]
                            },
 "write_patient_intake":
 { Args: { "expected_revision"?: number,"input_data"?: Json,"intake_action": string,"target_appointment": string,"target_clinic": string,"target_intake"?: string }; Returns: string

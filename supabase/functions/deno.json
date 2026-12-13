@@ -1,5 +1,6 @@
 {
   "imports": {
+    "@aws-sdk/client-lambda": "npm:@aws-sdk/client-lambda@3.1189.0",
     "@supabase/supabase-js": "npm:@supabase/supabase-js@2.120.0",
     "js-tiktoken/lite": "npm:js-tiktoken@1.0.21/lite",
     "js-tiktoken/ranks/cl100k_base": "npm:js-tiktoken@1.0.21/ranks/cl100k_base",

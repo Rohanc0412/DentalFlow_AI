@@ -1,0 +1,123 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: DentalFlow AI fictional demo notification sender
+
+Parameters:
+  SenderEmail:
+    Type: String
+    AllowedPattern: '[^\s@]+@[^\s@]+\.[^\s@]+'
+    Description: Verified regional SES email identity used as the exact From address
+  RecipientAllowlist:
+    Type: CommaDelimitedList
+    AllowedPattern: '[^\s@]+@[^\s@]+\.[^\s@]+'
+    Description: Lowercase verified demo inboxes
+    NoEcho: true
+  PortalOrigin:
+    Type: String
+    AllowedPattern: 'https://[a-zA-Z0-9.-]+'
+    Description: HTTPS origin of the fictional portal, with no trailing slash
+  LogRetentionDays:
+    Type: Number
+    Default: 7
+    AllowedValues: [1, 3, 5, 7, 14, 30]
+  SenderTimeoutSeconds:
+    Type: Number
+    Default: 8
+    MinValue: 6
+    MaxValue: 9
+  SenderMemoryMb:
+    Type: Number
+    Default: 128
+    AllowedValues: [128, 256]
+
+Resources:
+  NotificationLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub /aws/lambda/${AWS::StackName}-sender
+      RetentionInDays: !Ref LogRetentionDays
+      Tags:
+        - Key: Project
+          Value: DentalFlowAI
+  SenderRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      Tags:
+        - Key: Project
+          Value: DentalFlowAI
+      Policies:
+        - PolicyName: SendApprovedDemoEmails
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: ses:SendEmail
+                Resource: !Sub arn:${AWS::Partition}:ses:${AWS::Region}:${AWS::AccountId}:identity/${SenderEmail}
+                Condition:
+                  StringEquals:
+                    ses:FromAddress: !Ref SenderEmail
+                  'ForAllValues:StringEquals':
+                    ses:Recipients: !Ref RecipientAllowlist
+                  'Null':
+                    ses:Recipients: 'false'
+              - Effect: Allow
+                Action: [logs:CreateLogStream, logs:PutLogEvents]
+                Resource: !Sub arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/${AWS::StackName}-sender:log-stream:*
+  NotificationSender:
+    Type: AWS::Serverless::Function
+    DependsOn: NotificationLogGroup
+    Properties:
+      FunctionName: !Sub ${AWS::StackName}-sender
+      CodeUri: ../
+      Handler: index.handler
+      Runtime: nodejs24.x
+      Architectures: [x86_64]
+      Role: !GetAtt SenderRole.Arn
+      Timeout: !Ref SenderTimeoutSeconds
+      MemorySize: !Ref SenderMemoryMb
+      ReservedConcurrentExecutions: 1
+      Environment:
+        Variables:
+          NOTIFICATION_FROM: !Ref SenderEmail
+          NOTIFICATION_RECIPIENTS: !Join [',', !Ref RecipientAllowlist]
+          NOTIFICATION_PORTAL_ORIGIN: !Ref PortalOrigin
+      Tags:
+        Project: DentalFlowAI
+    Metadata:
+      BuildMethod: esbuild
+      BuildProperties:
+        EntryPoints:
+          - aws/notification-lambda/index.ts
+        Target: node24
+        Minify: false
+        Sourcemap: false
+        UseNpmCi: true
+  DispatcherInvoker:
+    Type: AWS::IAM::User
+    Properties:
+      Tags:
+        - Key: Project
+          Value: DentalFlowAI
+      Policies:
+        - PolicyName: InvokeNotificationSender
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: lambda:InvokeFunction
+                Resource: !GetAtt NotificationSender.Arn
+
+Outputs:
+  NotificationFunctionArn:
+    Value: !GetAtt NotificationSender.Arn
+  DispatcherUserName:
+    Value: !Ref DispatcherInvoker
+  NotificationLogGroupName:
+    Value: !Ref NotificationLogGroup

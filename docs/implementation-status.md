@@ -995,19 +995,129 @@ advisories. No work was committed or pushed. M08 remains open until M08.L and M0
 
 [Milestone 09 specification](milestones/09_aws_notification_outbox.pdf)
 
-**State** · Not started  
+**State** · Implemented on `milestone-09/aws-notification-outbox`. Local functional checks passed.
+Live AWS verification and independent owner confirmation are pending.
+
 **Dependencies** · 08 for sequence, 04 for transactional outbox, and SAM CLI for local verification  
 **Completion criteria** · Extend event handling for confirmations, appointment changes and intake reminders. Use atomic due-job claims, safe retries, Supabase Cron and a secured dispatcher. Build a mock sender and an allowlisted SESv2 Lambda with scoped IAM. Track acceptance and uncertain sends.
 
-| ID | Check and expected outcome | Baseline |
-| --- | --- | --- |
-| V09.01 | Booking, rescheduling and cancellation create correct jobs and atomically invalidate stale reminders. | BLOCKED |
-| V09.02 | Mock dispatch processes only due jobs and stores accepted status and message ID. | BLOCKED |
-| V09.03 | Concurrent dispatch avoids duplicate claims, bounds transient retries and avoids blind resend of uncertain sends. | BLOCKED |
-| V09.04 | Lambda rejects malformed payloads and unapproved recipients before sending. | BLOCKED |
-| V09.05 | `sam validate` and `sam build` succeed from `aws/`. | BLOCKED |
-| V09.06 | Verify invoker and SES sender scope and absence of credentials or medical content in email and logs. | BLOCKED |
-| V09.07 | With permission, deploy SAM and send to a verified SES sandbox recipient. Record invocation and acceptance separately from delivery. | BLOCKED · live authorization and setup pending |
+#### Preflight on 2026-12-13
+
+The Milestone 09 request states that Milestones 01–08 are complete. The Milestone 08 record still
+lists M08.L (live OpenAI and Claude verification) and M08.M (independent owner walkthrough) as
+BLOCKED. The Milestone 09 PDF requires resolving predecessor blockers before implementation.
+The owner approved starting Milestone 09 while those two checks remain open.
+
+- The worktree was clean at baseline commit `01bba9f`. `npm.cmd ls nuxt` resolved Nuxt 3.21.11.
+  `npm.cmd run format:check`, `lint`, `typecheck`, and `build` exited 0.
+  `npm.cmd run test` passed 81 tests across six files.
+- The regular local database failed its fixture-dependent checks because its data differed from
+  the tracked seed. A disposable local stack replayed all 11 migrations and both seeds.
+  `supabase test db --local` passed 406 assertions across seven files on that stack.
+  Freshly generated database types matched the tracked snapshot.
+- The first Chromium run passed 19 of 20 tests. The extraction test stopped at its environment
+  check because the Playwright process lacked `DOCUMENT_WORKER_SECRET`. After supplying the
+  same dedicated local secret to Playwright and the mock worker, the full rerun of
+  `npm.cmd run test:e2e -- --workers=1` passed all 20 tests in 1.2 minutes.
+  The disposable stack was stopped without backup and the regular local stack was preserved.
+- AWS CLI and SAM CLI were initially unavailable on PATH. SAM CLI 1.175.0 was installed in a
+  disposable virtual environment for local validation. No cloud resources were created, scheduled,
+  or invoked, and no paid provider calls were made.
+
+#### Planned implementation sequence
+
+1. Reconcile the predecessor record and create the Milestone 09 feature branch.
+2. Extend the existing outbox migration and appointment transaction. Preserve stable event keys,
+   snapshot appointment revisions, schedule the two reminder types, and invalidate stale work.
+3. Add bounded atomic claims and lease fencing. Recheck reminder eligibility before dispatch,
+   recover pre-send leases, and retain uncertain in-flight sends for reconciliation.
+4. Implement the secret-authenticated Supabase Edge dispatcher, deterministic mock provider, and
+   five-minute Supabase Cron trigger with Vault configuration.
+5. Add the TypeScript SESv2 Lambda and SAM template. Validate the allowlist and approved templates,
+   scope the invoker, sender, and log permissions, and keep credentials out of source and logs.
+6. Cover the requested patient in-app workflow with the existing notifications table and
+   tenant-scoped authorization. Check additional interfaces against the Milestone 09 PDF.
+7. Run the local and SAM verification gates. Document the manual walkthrough, AWS cost estimates,
+   approval-gated sandbox test, and teardown procedure.
+
+#### Implementation and changed files
+
+- Database and generated types ·
+  `supabase/migrations/20261213000300_add_notification_outbox.sql` and `types/database.types.ts`.
+  Extended the existing appointment, notification and outbox contracts with revision tracking,
+  due and expired-lease indexes, retry and processing metadata, delivery timestamps, a durable
+  send boundary, and patient-only read and mark-read access. The migration preserves historical
+  rows and classifies legacy in-progress jobs as uncertain.
+- Dispatcher and schedule · `supabase/functions/dispatch-notifications/index.ts`,
+  `supabase/functions/_shared/notification-email.ts`, `mock-notification.provider.ts`,
+  `lambda-notification.provider.ts`, `notification-dispatch.service.ts`,
+  `supabase/functions/deno.json` and `supabase/config.jsonc`. The service claims bounded due
+  batches, revalidates appointments and intake, dispatches through a deterministic mock or the
+  designated Lambda, and settles successes, rejections, retries and uncertainty independently.
+  The five-minute Supabase Cron job starts disabled. Credentials belong in Edge secrets and
+  Supabase Vault. The authoritative PDF uses Supabase Cron for scheduling.
+- AWS · `aws/notification-lambda/index.ts`, `notification-template.ts`,
+  `ses-email.provider.ts`, `aws/template.yaml`, `aws/samconfig.toml`, `package.json`,
+  `package-lock.json`, `.gitignore`, `.prettierignore` and `eslint.config.mjs`.
+  The SAM template provisions the Node.js 24 Lambda, Lambda execution role, narrowly scoped
+  dispatcher principal and seven-day default log retention. SES authorization scopes the exact
+  sender identity and approved recipients. Lambda renders the five approved administrative
+  templates as HTML and plain text. Templates omit clinical service descriptions and medical
+  content. The dispatcher logs outcome metadata without recipient or body data.
+- Patient portal · `components/ClinicDashboard.vue`, `components/NotificationBell.vue`,
+  `components/PatientNotifications.vue`, `pages/patient/notifications.vue`,
+  `shared/notification.schema.ts`, `server/utils/notification-request.ts`,
+  `server/services/notification.service.ts`, and four handlers under
+  `server/api/notifications/` (`index.get.ts`, `unread-count.get.ts`, `[id]/read.patch.ts`
+  and `read-all.post.ts`). Patients can list and mark their own messages and open clinic-scoped
+  workflow links. The PDF does not require a staff delivery dashboard or staff retry API.
+- Verification and docs · `supabase/tests/database/notification_outbox.test.sql`,
+  `supabase/tests/database/appointment_scheduling.test.sql`,
+  `tests/unit/notification-email.test.ts`, `tests/e2e/notification-delivery.spec.ts`,
+  `tests/e2e/appointment-booking.spec.ts`, `README.md`, `docs/notifications.md` and this
+  tracker. The [notification guide](notifications.md) covers setup, SQL inspection, API
+  contracts, manual failure exercises, AWS sandbox approval, estimated costs and teardown.
+
+The implementation schedules visit reminders 24 hours ahead and incomplete intake reminders
+48 hours ahead. The unique event key is based on appointment, revision and event type. Database
+transactions own the business writes and outbox state, while acceptance from SES is a separate
+external operation. A job can be recovered after a pre-send crash. An unknown send stays
+uncertain. A cancellation committed before the worker's send boundary suppresses the reminder.
+After the boundary an external request can already be in flight. Acceptance leaves
+`delivered_at` empty and cannot prove inbox delivery.
+
+#### Verification on 2026-12-13
+
+| Verification ID | Command or procedure | Expected result | Actual result | Status | Evidence |
+| --- | --- | --- | --- | --- | --- |
+| V09.01 | Appointment pgTAP and Chromium booking, rescheduling, cancellation and repeat requests | Correct event set, no duplicate jobs and stale reminders invalidated | One confirmation, one reschedule, one cancellation and four cancelled reminder jobs across two revisions. All seven keys were distinct. An overlapping repeat returned 409 | PASS | `appointment_scheduling.test.sql`, `notification-delivery.spec.ts` |
+| V09.02 | Dispatch due and future jobs in local mock mode | Only due jobs claimed and acceptance metadata stored | Confirmation accepted once with a `mock-` ID. Both future reminders remained pending at zero attempts. A separate due-time fixture accepted both reminder types and made one inbox item each. Delivery remained unset | PASS | Supabase Edge runtime, PostgreSQL and Chromium |
+| V09.03 | Concurrent Edge invocations and local temporary, timeout and permanent modes | Unique active claims, bounded retries, and no blind resend of uncertain jobs | Two simultaneous requests accepted zero and one jobs. Mock throttle stayed pending and was excluded before its due time. Timeout became uncertain, and the next dispatch did not claim it. Permanent failure stopped after one attempt. pgTAP verified expiry recovery, fencing and exhausted attempts | PASS | `notification_outbox.test.sql`, Chromium and a loopback Deno smoke test |
+| V09.04 | Invoke packaged Lambda locally with a malformed event, and unit-test malformed fields and an unapproved recipient | Reject before using the sender | Packaged handler returned `failed/invalid_payload`. Unit tests saw `invalid_payload` and `recipient_not_allowed` without constructing a sender | PASS | SAM bundle and `notification-email.test.ts` |
+| V09.05 | `sam validate --lint` and `sam build` from `aws/` in a clean temporary build tree | Valid template and runnable compiled handler | SAM CLI 1.175.0 printed `is a valid SAM Template` and `Build Succeeded`. The single 2,067,083-byte bundle loaded under Node 24 and returned the expected validation outcome | PASS | SAM output and built-handler smoke test |
+| V09.06 | Inspect SAM policies, template content and sanitized local logs, and scan source and bundles | Narrow invoker and sender scope, with private values excluded | Invoker scoped to the designated function. SES policy restricts identity, From address and recipient allowlist. Verified escaping and metadata-only logs. Scans found zero known private matches in 263 repository files, 69 browser assets, one Lambda bundle and Edge logs | PASS | Template review, mocked SES unit tests and local scans |
+| V09.07 | Approved SAM deployment and one SES sandbox send | Observe live invocation, SES acceptance and independent inbox receipt | AWS deployment and sending approval, dedicated hosted configuration and verified SES identities are pending. No live Lambda invocation, SES message ID, inbox receipt or CloudWatch logs were observed | BLOCKED | [AWS sandbox procedure](notifications.md#separate-aws-sandbox-verification-after-explicit-approval) |
+| M09.M | Owner independently repeats the PowerShell, Studio and browser walkthrough | Owner confirms the documented outcomes | Agent-run automated and local smoke counterparts passed. Owner confirmation is pending | BLOCKED | [Local walkthrough](notifications.md#free-local-verification-in-powershell-vs-code-studio-and-the-browser) |
+| Q.01 | `npm.cmd run format:check` | No formatting violations | Exit 0, all matched files use Prettier code style | PASS | Prettier |
+| Q.02 | `npm.cmd run lint`, `npm.cmd run typecheck`, Deno 2.1.4 dispatcher check | Zero lint warnings or type errors | All exited 0. The Lambda adapter also initialized under Deno without invoking AWS | PASS | ESLint, Nuxt and Deno |
+| Q.03 | `git status --short --branch --untracked-files=all`, `git diff --stat` and new-file inventory | Naming, layers and scope match project rules | Reviewed 38 changed and new paths on the approved milestone branch | PASS | Changed-file inventory above |
+| Q.04 | Review the full diff and untracked sources, run `git diff --check` and inspect data boundaries | Clear scoped implementation and private settings excluded from artifacts | Source, bundle and log checks passed. Removed four copied environment files from the first SAM scratch tree. A follow-up scan of 84,429 scratch files found zero matches for known private values from the original workspace environment files | PASS | Git, SQL and source review, V09.06 scans and scratch cleanup below |
+| Q.05 | Vitest, Nuxt build, full Chromium, disposable local reset, pgTAP and type regeneration | App and database regressions pass and types match | 99 Vitest tests across seven files, 441 pgTAP assertions across eight files, and 21 Chromium tests in 1.4 minutes. Nitro built successfully. All 12 migrations and both seeds replayed. Generated types matched | PASS | Vitest, Nitro, Playwright and Supabase CLI output |
+| Q.06 | Compare the PDF, shared rules, README, runbook and tracker | Decisions, commands, evidence and gates agree | Documentation records the PostgreSQL and in-app behavior, mock setup, separately authorized AWS or manual checks, cost assumptions and cleanup | PASS | [Notification guide](notifications.md) |
+
+The first SAM build copied development files to its scratch tree and hit a Windows cleanup
+error. Automatic approval review blocked the first removal attempt. After the owner authorized
+cleanup, the three root environment copies and a copied Supabase runtime environment file were
+removed from `%TEMP%/tmpjzk8y7zw`. The original workspace files remain in place. The follow-up
+scan reported zero known private-value matches across 84,429 remaining scratch files. The
+checked-in build runs in source, and the passing packaging check used a clean temporary copy
+because the regular portal held a native dependency open. Chromium exposed an
+enum sort-order expectation and a read action available before hydration. Both were corrected
+and the full suite reran successfully on port 3039 while the regular portal kept port 3000.
+The disposable local project had zero notification rows or jobs after cleanup and its Cron job
+was disabled. It was stopped without backup. The npm dependency check still reported the baseline
+15 moderate advisories. This is a local mock checkpoint. No resources were deployed, no real
+mail was sent, and no changes were committed or pushed.
 
 ### 10 · Staff operations and analytics
 

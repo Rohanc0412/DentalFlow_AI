@@ -11,6 +11,7 @@ export default withNuxt({
     '**/coverage/**',
     '**/playwright-report/**',
     '**/test-results/**',
+    '**/.aws-sam/**',
     'types/database.types.ts',
   ],
 }).append({

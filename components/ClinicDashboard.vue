@@ -44,6 +44,7 @@ const { signingOut, error, signOut } = useClinicSignOut()
         <p class="text-sm text-muted">{{ viewer?.email }}</p>
       </section>
       <div v-if="activeClinic" class="mt-5 flex flex-wrap gap-3">
+        <NotificationBell v-if="role === 'patient'" :clinic-id="activeClinic.clinicId" />
         <UButton
           v-if="role === 'patient'"
           :to="{ path: '/patient/book', query: { clinic: activeClinic.clinicId } }"

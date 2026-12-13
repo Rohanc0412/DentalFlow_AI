@@ -8,6 +8,8 @@ dist
 coverage
 playwright-report
 test-results
+.aws-sam
+samconfig.local.toml
 
 # Node dependencies
 node_modules

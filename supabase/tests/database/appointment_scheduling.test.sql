@@ -129,7 +129,8 @@ reset role;
 select results_eq(
   format('select event_type::text, status::text from notification_jobs where appointment_id = %L order by event_type, status', :'booked_id'),
   $$ values ('appointment_cancelled', 'pending'), ('appointment_reminder', 'cancelled'),
-     ('appointment_reminder', 'cancelled'), ('appointment_rescheduled', 'pending'), ('booking_confirmation', 'pending') $$,
+     ('appointment_reminder', 'cancelled'), ('appointment_rescheduled', 'pending'),
+     ('booking_confirmation', 'pending'), ('intake_reminder', 'cancelled'), ('intake_reminder', 'cancelled') $$,
   'Only successful booking, move and cancellation produce jobs; both stale reminders are invalidated'
 );
 select is((select count(*) from notification_jobs where scheduled_at = '2030-03-14 15:00Z'
