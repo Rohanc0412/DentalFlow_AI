@@ -13,6 +13,8 @@ updates. See the [appointment scheduling guide](docs/appointments.md) for setup,
 and browser and Studio checks.
 Milestone 05 adds digital patient intake drafts, versioned submissions and a clinic review queue.
 See the [intake guide](docs/intake.md) for the API, lifecycle and local verification walkthrough.
+Milestone 06 adds private synthetic documents, leased mock processing and an authorized staff
+preview. See the [document guide](docs/documents.md) for local configuration and verification.
 
 ## Local setup from a fresh clone
 
@@ -67,8 +69,9 @@ npx supabase test db
 ```
 
 Stop any manually started Nuxt server before running the Playwright smoke test. Playwright starts
-its own instance on port 3000. The unit tests exercise runtime configuration validation without
-external services. Use `npm run format` to format supported files.
+its own instance on port 3000. Set the local `NUXT_DOCUMENT_STORAGE_SECRET` for the document browser
+tests. The unit tests exercise runtime configuration validation without external services.
+Use `npm run format` to format supported files.
 
 To verify that the built app starts, run `npm run preview -- --port 3107` after the build and open
 <http://127.0.0.1:3107>. The preview uses the local Supabase settings from `.env`.
@@ -87,6 +90,9 @@ Supabase Edge Functions are added. See the implementation tracker for evidence a
 | `OPENAI_EMBEDDING_MODEL`                            | Defaults to `text-embedding-3-small`. `NUXT_OPENAI_EMBEDDING_MODEL` is the runtime override.                |
 | `NUXT_OPENAI_API_KEY`, `NUXT_ANTHROPIC_API_KEY`     | Private settings for later AI integrations.                                                                 |
 | `NUXT_AWS_REGION`, `NUXT_AWS_NOTIFICATION_FUNCTION` | Private settings for the later notification integration. The default region is `us-east-1`.                 |
+
+Set `NUXT_DOCUMENT_STORAGE_SECRET` to the local Supabase secret for document uploads, signing and
+mock processing. `NUXT_DOCUMENT_LINK_SECONDS` defaults to 60 and accepts values from 1 to 120.
 
 [Nuxt Supabase configuration](https://supabase.nuxtjs.org/getting-started/introduction) ·
 [Supabase CLI](https://supabase.com/docs/guides/local-development/cli/getting-started) ·

@@ -1,8 +1,7 @@
 # DentalFlow AI implementation status
 
-**Updated 2026-12-12.** Milestones 01–04 were reported complete by the project owner when
-authorizing Milestone 05. Milestone 05 has passed local automated verification and awaits
-independent project-owner confirmation.
+**Updated 2026-12-13.** The project owner reported Milestones 01–05 complete when authorizing
+Milestone 06. The earlier verification records are preserved below.
 Milestones 02–15 require verification of their immediate predecessor and approval to start. The
 PDFs and [shared coding standards](CODING_STANDARDS.md) define the full requirements. The records
 below track dependencies, verification and evidence.
@@ -457,7 +456,8 @@ query reported `0:0:0` for test appointments, windows, and Auth users before the
 [Milestone 05 specification](milestones/05_digital_patient_intake.pdf)
 
 **State** · Implemented and verified locally on `milestone-05/digital-patient-intake`. Independent
-project-owner verification is pending.
+project-owner verification was pending at the local checkpoint. The project owner subsequently
+reported Milestone 05 complete when authorizing Milestone 06.
 
 **Dependencies** · 04, booked appointments and patient ownership  
 **Completion criteria** · Deliver a multi-step synthetic intake with shared Zod validation, draft and submission APIs, immutable submitted versions, and an authorized staff queue with missing fields, review notes, corrections and audit events.
@@ -573,19 +573,101 @@ This is a local checkpoint. Milestone 05 remains open pending independent confir
 
 [Milestone 06 specification](milestones/06_private_document_storage_and_jobs.pdf)
 
-**State** · Not started  
+**State** · Local automated verification passed on
+`milestone-06/private-document-storage-and-jobs`. Independent project-owner verification is pending.
+
 **Dependencies** · 05, plus Storage authorization and document/job schema  
 **Completion criteria** · Create private patient and knowledge buckets, validate supported 10 MB uploads and protect access with short-lived signed URLs. Persist metadata and a durable leased job, support cleanup, controlled deletion and retries, and provide the staff original-file view and extraction placeholder.
 
-| ID | Check and expected outcome | Baseline |
-| --- | --- | --- |
-| V06.01 | Synthetic PDF, PNG, JPEG and text uploads each create one private object, metadata record and pending job. | BLOCKED |
-| V06.02 | Reject oversized, signature-mismatched and path-traversal uploads without leaving orphan objects or metadata. | BLOCKED |
-| V06.03 | Anonymous, unrelated and cross-clinic access fails. Authorized signed URLs work and expire. | BLOCKED |
-| V06.04 | A failure before DB commit removes the uploaded object or records durable cleanup. | BLOCKED |
-| V06.05 | Only one worker claims a job. An expired lease can recover within the retry limit. | BLOCKED |
-| V06.06 | Retries preserve valid states and prevent duplicate active jobs or extraction results. | BLOCKED |
-| V06.07 | Review hosted upload design for sample-only uploads or disabled arbitrary uploads. | BLOCKED |
+#### Implementation checklist
+
+1. Review the milestone and dependency specs, previous evidence, Git, installed Nuxt 3, migrations,
+   generated types, Storage config and authorization. Re-run the 29 unit, 284 database and 14
+   Chromium baseline checks on an isolated local stack.
+2. Create private buckets in a migration and reuse the existing document, job and extraction
+   tables, tenant foreign keys and indexes. Add hidden upload and deletion states, bounded file
+   validation, generated paths, idempotent requests and transactional job publication.
+3. Add signed links, ownership and clinic checks, audit metadata, storage reconciliation, and
+   role-authorized deletion and retry. Enforce short link expiry and a local-only upload design.
+4. Add atomic due-job claims, expiring lease fencing, bounded retry and mock worker outcomes.
+5. Connect the patient, staff and administrator portals. Show the staff original beside the mock
+   extraction placeholder. Add unit, rollback SQL and real Storage/Chromium coverage.
+6. Apply the migrations from an empty disposable local database, regenerate types, verify the full
+   suite and audit the changes. Provide separate independent verification instructions.
+
+#### Implementation and decisions
+
+- Migrations 008 and 009 reuse the existing `documents` and `document_jobs` tables. Both buckets
+  are private and limited to 10 MiB. The patient bucket accepts PDF, PNG, JPEG and UTF-8 TXT.
+  The knowledge bucket accepts PDF and text and has no browser-facing permissions in this
+  milestone. The patient Storage policy preserves tenant-scoped listings and gates file transfers
+  through the authorized Nitro service.
+- Upload uses a clinic/patient/generated UUID path. A hidden reservation survives a failed file
+  transfer or finalization. Successful finalization publishes metadata and one job atomically.
+  Eligible deletion hides the row first, removes the exact object, and purges database records
+  after the object is gone. A local recovery worker handles interrupted operations in batches or
+  by exact document UUID. Existing documents without upload metadata keep their read
+  compatibility.
+- The document service provides upload, list, detail, signed download, deletion and retry at
+  `/api/documents` and its ID routes. The patient, staff and administrator portals include
+  `/patient/documents`, `/staff/documents` and `/admin/documents`. The staff view provides a
+  linked original for browsers that block embedded PDFs. The upload gate requires loopback app
+  and Supabase addresses plus a server-only Storage key.
+- PostgreSQL `FOR UPDATE SKIP LOCKED` claims due or recoverable jobs. A claim increments the attempt
+  used to fence stale workers. Three attempts are allowed by default, with exponential backoff and
+  a 15-minute cap. Same-clinic staff can authorize one final attempt after failure. Mock success
+  sets `review_required` and leaves extraction and approval for Milestone 07. The mock and cleanup
+  worker runs on demand through a local TypeScript command.
+
+#### Verification on 2026-12-13
+
+The existing port 3000 listener was preserved. Verification ran on a disposable Supabase stack at
+API port 56321 and Postgres port 56322, with Nuxt on port 3106. PowerShell blocked the npm script
+shims, so commands used `npm.cmd` and `npx.cmd` where required.
+
+| Verification ID | Command or procedure | Expected result | Actual result | Status | Evidence |
+| --- | --- | --- | --- | --- | --- |
+| V06.01 | Chromium uploads PDF, PNG, JPEG and TXT and checks Postgres and Storage | One ready document, one private object and one pending job per file | All four returned 201 and each generated a distinct UUID, private object and pending job. The 375 px patient workflow downloaded the original PNG bytes | PASS | First two tests in `document-storage.spec.ts` |
+| V06.02 | Invalid uploads and database/Storage checks | Empty, unsupported, oversize, mismatched and unsafe filenames rejected with no extra objects or records | Oversize returned 413. Other invalid cases returned 400. Exactly four valid metadata rows and zero orphans remained. Storage separately rejected an oversize upload and a MIME outside its allowlist | PASS | `document-storage.spec.ts` and `document.schema.test.ts` |
+| V06.03 | Nitro and direct Storage access with anonymous, patient and staff sessions | Tenant isolation, authorized download and short expiry | Anonymous, unrelated Harbor patient and Mesa staff requests returned 401, 404 and 403 as appropriate. Direct public access, signing and writes were denied. The authorized five-second Nitro link returned the original bytes and expired | PASS | Browser security assertions and rollback SQL |
+| V06.04 | Force job creation failure after actual Storage upload and run recovery | Failed finalization stays hidden and the exact object can be recovered | Finalization hit SQLSTATE 23505. Patient detail returned 404 while the tracked object still existed. Recovery removed one object, the reservation and the conflicting job | PASS | Browser recovery test and pgTAP rollback assertions |
+| V06.05 | Concurrent PostgreSQL claims and simulated worker lease expiration | Only one worker claims. Expired lease is recoverable, old worker is fenced and the final expiry is terminal | Simultaneous claims returned zero and one row. Reclaim incremented the attempt, the stale completion returned false and the expired final attempt became failed | PASS | Browser concurrency and pgTAP job tests |
+| V06.06 | Replay upload, exercise mock failure/success, retry and inspect durable rows | One active job, stable key, finite retries and zero mock extractions | Replays returned 200 and the same ID. Staff requeued the same job and a second retry returned 409. Temporary failures respected backoff and attempt limits. Mock completion created zero extraction rows | PASS | Browser retry and pgTAP lifecycle assertions |
+| V06.07 | Review the hosted upload gate and run its unit test | Remote app hosts and hosted Supabase targets cannot accept uploads | The gate rejected a remote host with loopback Supabase and a hosted Supabase URL with a loopback app host. Deployment was outside this check | PASS | `documentUploadTargetAllowed` in `server/utils/document-config.ts` and its Vitest test |
+| M06.A | Local `supabase db reset --local`, `gen types typescript --local` and Studio health | Clean migration replay and exact generated types | Local reset applied nine migrations and the fixtures. Regenerated contents matched byte for byte. Studio returned 200 | PASS | Loopback target 56322. Generated SHA-256 `b59a301d61842148930087cd1b4e47a963db5026666662640109543e8e9e371a` |
+| M06.B | Eligible portal deletion, interrupted deletion and exact-object cleanup | Metadata, job and object disappear together or a hidden row remains recoverable | Owner deletion returned 200 and removed the object and job. Interrupted deletion stayed hidden, refused metadata purge while its object existed and recovered through the worker. The final cleanup query returned `0\|0\|0\|0\|0` for documents, jobs, objects, test users and document audit events | PASS | Browser consistency assertions and post-suite local query |
+| M06.M | Project owner follows the independent PowerShell, Studio and browser walkthrough | Owner confirms the observable behavior and expected results | Independent confirmation pending | BLOCKED | [Verification walkthrough](documents.md#independent-powershell-vs-code-studio-and-browser-verification) |
+| Q.01 | `npm.cmd run format:check` | Exit 0 and formatted matched files | `All matched files use Prettier code style!` | PASS | Prettier output |
+| Q.02 | `npm.cmd run lint` and `npm.cmd run typecheck` | Exit 0 with strict types and zero lint warnings | Both exited 0 | PASS | ESLint `--max-warnings=0` and Nuxt 3 typecheck |
+| Q.03 | `git status --short --branch --untracked-files=all`, `git diff --stat`, review untracked paths | Standardized names and milestone-only changes | Reviewed 37 changed and new paths, including the generated snapshot and bracketed Nuxt routes | PASS | Inventory below and Git output |
+| Q.04 | Full diff review and redacted source and browser asset scan | Tenant boundaries, readable code and no secret values or private fixture files | Reviewed grants, object states, write authorization, lock ordering and retry bounds. Exact private values matched zero of 37 changed files and zero of 55 public assets. No private config name appeared in public assets | PASS | `git diff --check`, source inspection and redacted scan |
+| Q.05 | `npm.cmd run test`, `npm.cmd run build`, `npm.cmd run test:e2e -- --workers=1`, `npx.cmd supabase test db --local` | New and prior checks pass without skips | 51 Vitest tests, 336 pgTAP assertions and all 17 Chromium tests passed. Nitro reported `Build complete!`. A separate smoke test used the production bundle with a secure session, mobile upload 201, signed download 200 and deletion 200 | PASS | Four Vitest files, five pgTAP files and `Result: PASS`, Chromium `17 passed (1.3m)`, production loopback port 3118 |
+| Q.06 | Review mandatory instructions, README, verification guide and tracker | Routes, setup, decisions and recorded check evidence agree | Verified the endpoint table, branch scope, fixture generator, local setup and separate owner confirmation | PASS | [Document guide](documents.md) |
+
+#### Changed files
+
+- Configuration and documentation: `.env.example`, `nuxt.config.ts`, `playwright.config.ts`,
+  `README.md`, `docs/documents.md` and `docs/implementation-status.md`.
+- Portal: `components/ClinicDashboard.vue`, `DocumentDetail.vue`, `DocumentPortal.vue` and
+  `DocumentUploader.vue`. Role routes are `pages/patient/documents.vue`,
+  `pages/staff/documents.vue` and `pages/admin/documents.vue`.
+- Endpoints in `server/api/documents/`: `index.get.ts`, `index.post.ts`, `[id].get.ts`,
+  `[id].delete.ts`, `[id]/download.get.ts` and `[id]/retry.post.ts`.
+- Services and validation: `server/services/document.service.ts`, `document-storage.service.ts`
+  and `document-job.service.ts`, `server/utils/document-config.ts`, `document-file.ts` and
+  `document-request.ts`, `shared/document.schema.ts`, `shared/document.ts`,
+  `utils/document-request-message.ts` and `scripts/process-documents.ts`.
+- Data and tests: `supabase/migrations/20261212000800_add_private_document_storage.sql`,
+  `supabase/migrations/20261212000900_add_document_job_lifecycle.sql`,
+  `types/database.types.ts`, `supabase/tests/database/clinic_authorization.test.sql`,
+  `supabase/tests/database/private_documents.test.sql`, `tests/e2e/document-storage.spec.ts`,
+  `tests/support/document-fixtures.ts` and `tests/unit/document.schema.test.ts`. The prior
+  authorization test uses the migrated buckets and retains its existing assertions.
+
+Initial browser runs exposed ambiguous selectors during route navigation and incomplete synthetic
+Auth fixture cleanup. The final run passed after scoping the checks to the correct elements and
+removing the fixture’s dependent identity rows. The independent owner check remains open.
+The disposable verification stack was stopped after the production smoke and a zero-residue check.
 
 ### 07 · AI extraction and human review
 

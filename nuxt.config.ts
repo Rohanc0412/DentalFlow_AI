@@ -13,7 +13,11 @@ export default defineNuxtConfig({
   experimental: { enforceModuleCompatibility: true },
   modules: ['@nuxt/eslint', '@nuxt/ui', '@nuxtjs/supabase'],
   css: ['~/assets/css/main.css'],
-  typescript: { strict: true },
+  typescript: {
+    strict: true,
+    // The local worker runs shared server modules with Node's TypeScript stripping.
+    tsConfig: { compilerOptions: { allowImportingTsExtensions: true } },
+  },
   ui: { fonts: false, colorMode: false },
   icon: { fallbackToApi: false },
   hooks: {
@@ -62,6 +66,8 @@ export default defineNuxtConfig({
     },
   },
   runtimeConfig: {
+    documentStorageSecret: '',
+    documentLinkSeconds: '60',
     openaiApiKey: '',
     anthropicApiKey: '',
     awsRegion: 'us-east-1',

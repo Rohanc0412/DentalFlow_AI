@@ -189,14 +189,14 @@ isOneToOne: false
                   ]
                 },"document_jobs": {
                   Row: {
-                    "attempts": number,"clinic_id": string,"created_at": string,"document_id": string,"id": string,"idempotency_key": string,"lease_expires_at": string | null,"max_attempts": number,"next_attempt_at": string,"status": Database["public"]['Enums']["document_job_status"]
+                    "attempts": number,"clinic_id": string,"created_at": string,"document_id": string,"failure_code": string | null,"id": string,"idempotency_key": string,"lease_expires_at": string | null,"max_attempts": number,"next_attempt_at": string,"retried_at": string | null,"status": Database["public"]['Enums']["document_job_status"]
                   }
                   ComputedFields: never
                   Insert: {
-                    "attempts"?: number,"clinic_id": string,"created_at"?: string,"document_id": string,"id"?: string,"idempotency_key": string,"lease_expires_at"?: string | null,"max_attempts"?: number,"next_attempt_at"?: string,"status"?: Database["public"]['Enums']["document_job_status"]
+                    "attempts"?: number,"clinic_id": string,"created_at"?: string,"document_id": string,"failure_code"?: string | null,"id"?: string,"idempotency_key": string,"lease_expires_at"?: string | null,"max_attempts"?: number,"next_attempt_at"?: string,"retried_at"?: string | null,"status"?: Database["public"]['Enums']["document_job_status"]
                   }
                   Update: {
-                    "attempts"?: number,"clinic_id"?: string,"created_at"?: string,"document_id"?: string,"id"?: string,"idempotency_key"?: string,"lease_expires_at"?: string | null,"max_attempts"?: number,"next_attempt_at"?: string,"status"?: Database["public"]['Enums']["document_job_status"]
+                    "attempts"?: number,"clinic_id"?: string,"created_at"?: string,"document_id"?: string,"failure_code"?: string | null,"id"?: string,"idempotency_key"?: string,"lease_expires_at"?: string | null,"max_attempts"?: number,"next_attempt_at"?: string,"retried_at"?: string | null,"status"?: Database["public"]['Enums']["document_job_status"]
                   }
                   Relationships: [
                     {
@@ -209,14 +209,14 @@ isOneToOne: false
                   ]
                 },"documents": {
                   Row: {
-                    "clinic_id": string,"content_type": string,"created_at": string,"id": string,"patient_id": string,"processing_status": Database["public"]['Enums']["document_processing_status"],"storage_path": string
+                    "clinic_id": string,"content_sha256": string | null,"content_type": string,"created_at": string,"id": string,"original_filename": string | null,"patient_id": string,"processing_status": Database["public"]['Enums']["document_processing_status"],"size_bytes": number | null,"storage_path": string,"storage_state": string,"updated_at": string,"upload_key": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "clinic_id": string,"content_type": string,"created_at"?: string,"id"?: string,"patient_id": string,"processing_status"?: Database["public"]['Enums']["document_processing_status"],"storage_path": string
+                    "clinic_id": string,"content_sha256"?: string | null,"content_type": string,"created_at"?: string,"id"?: string,"original_filename"?: string | null,"patient_id": string,"processing_status"?: Database["public"]['Enums']["document_processing_status"],"size_bytes"?: number | null,"storage_path": string,"storage_state"?: string,"updated_at"?: string,"upload_key"?: string | null
                   }
                   Update: {
-                    "clinic_id"?: string,"content_type"?: string,"created_at"?: string,"id"?: string,"patient_id"?: string,"processing_status"?: Database["public"]['Enums']["document_processing_status"],"storage_path"?: string
+                    "clinic_id"?: string,"content_sha256"?: string | null,"content_type"?: string,"created_at"?: string,"id"?: string,"original_filename"?: string | null,"patient_id"?: string,"processing_status"?: Database["public"]['Enums']["document_processing_status"],"size_bytes"?: number | null,"storage_path"?: string,"storage_state"?: string,"updated_at"?: string,"upload_key"?: string | null
                   }
                   Relationships: [
                     {
@@ -488,6 +488,9 @@ isOneToOne: false
             "accept_clinic_invitation":
 { Args: { "invitation_id": string }; Returns: string
                            },
+"authorize_document_download":
+{ Args: { "target_clinic": string,"target_document": string }; Returns: string
+                           },
 "available_appointment_slots":
 { Args: { "local_day": string,"replacing_appointment"?: string,"target_clinic": string,"target_provider": string,"target_service": string }; Returns: {
               "ends_at": string,"starts_at": string
@@ -499,16 +502,51 @@ isOneToOne: false
 "change_appointment":
 { Args: { "appointment_action": string,"requested_start"?: string,"requested_status"?: Database["public"]['Enums']["appointment_status"],"target_appointment": string,"target_clinic": string }; Returns: string
                            },
+"claim_document_job":
+{ Args: { "lease_seconds"?: number,"target_document"?: string }; Returns: {
+              "attempt": number,"document_id": string,"job_id": string,"lease_until": string,"object_path": string
+            }[]
+                           },
+"document_cleanup_batch":
+{ Args: { "target_document"?: string }; Returns: {
+              "document_id": string,"object_path": string
+            }[]
+                           },
+"finalize_document_upload":
+{ Args: { "actor": string,"target_document": string }; Returns: string
+                           },
+"finish_document_job":
+{ Args: { "base_retry_seconds"?: number,"claim_attempt": number,"outcome": string,"target_job": string }; Returns: boolean
+                           },
+"get_document_job":
+{ Args: { "target_clinic": string,"target_document": string }; Returns: {
+              "attempts": number,"can_delete": boolean,"can_retry": boolean,"failure_code": string,"next_attempt_at": string,"status": Database["public"]['Enums']["document_job_status"]
+            }[]
+                           },
 "issue_clinic_invitation":
 { Args: { "invited_role": Database["public"]['Enums']["clinic_role"],"recipient_email": string,"target_clinic": string }; Returns: string
                            },
 "manage_provider_availability":
 { Args: { "target_clinic": string,"target_provider": string,"target_window"?: string,"window_action": string,"window_end"?: string,"window_start"?: string }; Returns: string
                            },
+"purge_deleted_document":
+{ Args: { "target_document": string }; Returns: undefined
+                           },
 "registration_clinics":
 { Args: Record<PropertyKey, never>; Returns: {
               "id": string,"name": string
             }[]
+                           },
+"request_document_deletion":
+{ Args: { "target_clinic": string,"target_document": string }; Returns: string
+                           },
+"reserve_document_upload":
+{ Args: { "actor": string,"file_bytes": number,"file_sha256": string,"filename": string,"mime_type": string,"request_key": string,"target_clinic": string }; Returns: {
+              "already_uploaded": boolean,"document_id": string,"object_path": string
+            }[]
+                           },
+"retry_document_job":
+{ Args: { "target_clinic": string,"target_document": string }; Returns: string
                            },
 "review_patient_intake":
 { Args: { "expected_revision": number,"patient_correction"?: string,"private_note"?: string,"review_action": string,"target_clinic": string,"target_intake": string }; Returns: string

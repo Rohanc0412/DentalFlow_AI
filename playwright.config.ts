@@ -10,7 +10,7 @@ export default defineConfig({
   webServer: {
     command: `npm run dev -- --port ${new URL(appOrigin).port}`,
     url: appOrigin,
-    env: { NUXT_AI_MOCK_MODE: 'true' },
+    env: { NUXT_AI_MOCK_MODE: 'true', NUXT_DOCUMENT_LINK_SECONDS: '5' },
     stdout: 'pipe',
   },
 })

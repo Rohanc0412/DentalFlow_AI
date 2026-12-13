@@ -25,9 +25,6 @@ select clinic_id, id, 0, content from knowledge_documents;
 
 insert into documents (clinic_id, patient_id, storage_path, content_type)
 select clinic_id, id, id::text || '.txt', 'text/plain' from patients;
-insert into storage.buckets (id, name, public)
-values ('patient-documents', 'patient-documents', false),
-  ('clinic-knowledge', 'clinic-knowledge', false);
 insert into storage.objects (bucket_id, name)
 select 'patient-documents', storage_path from documents;
 insert into storage.objects (bucket_id, name) values ('clinic-knowledge', 'test-policy.txt');
