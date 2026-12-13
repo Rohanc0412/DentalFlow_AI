@@ -1,7 +1,7 @@
 # DentalFlow AI implementation status
 
-**Updated 2026-12-13.** Milestone 12 has local CI verification evidence and awaits
-approval and GitHub-hosted verification. Milestone 11 is closed with an owner-approved
+**Updated 2026-12-13.** Milestone 12 is complete with local and GitHub-hosted CI verification.
+Milestone 11 is closed with an owner-approved
 exception for five moderate dependency findings. Earlier verification and approval records follow.
 Milestones 02–15 require verification of their immediate predecessor and approval to start. The
 PDFs and [shared coding standards](CODING_STANDARDS.md) define the full requirements. The records
@@ -1377,8 +1377,7 @@ worker settings were removed. The ordinary local stack stayed running.
 
 [Milestone 12 specification](milestones/12_github_actions_ci_cd.pdf)
 
-**State** · Local verification checkpoint. Milestone completion requires approved GitHub runs
-and branch-rule verification.
+**State** · Complete. All mandatory checks passed within the approved CI and documentation scope.
 
 **Branch** · `milestone-12/github-actions-ci`, based on verified predecessor `ae1389e`.
 
@@ -1397,19 +1396,20 @@ Actual Vercel, hosted Supabase and AWS operations were deferred by the owner to 
    disposable Supabase stack, no scheduled runs and short artifact retention.
 3. [x] Document expected deployment settings, separate preview and demo backends, and the
    approval-gated PR procedure. Inspect changes and run positive and negative local checks.
-4. [ ] After approval, confirm external Git integrations are disabled, commit and push, verify
-   GitHub success and failure runs and verify the required checks and merge gate.
+4. [x] After approval, confirm there are no connected deployment integrations, commit and push,
+   verify GitHub success and failure runs and verify the required checks and merge gate.
+5. [x] Confirm the reverted failure branch passes and close its disposable PR.
 
 #### Verification on 2026-12-13
 
 | Verification ID | Command or procedure | Expected result | Actual result | Status | Evidence |
 | --- | --- | --- | --- | --- | --- |
 | V12.01 | Clean Windows worktree, `npm ci`, explicit Nuxt prepare and documented checks with a fresh Docker stack | Locked install and local verification succeed with mocks | npm CI and Nuxt prepare succeeded under Node 24.18.0 and npm 11.16.0. Nuxt 3.21.11 built without provider or cloud credentials. The local quality, integration and browser checks below passed. | PASS | Nuxt prepare output, local command results and JUnit |
-| V12.02 | Open an approved PR against `main` | Both CI jobs finish successfully with recorded evidence | Commit and push approval pending. | BLOCKED | No GitHub run URL, CI commit or hosted artifacts |
-| V12.03 | Controlled test failure on an approved disposable branch | Required CI check fails, artifacts remain available and protection prevents merge | Local format, lint, TypeScript, unit, pgTAP, Playwright, type drift, SAM and Gitleaks failures are exercised below. Hosted test PR, rollback and merge-gate inspection require approval. | BLOCKED | Local controlled cases and [approved procedure](ci-cd.md#verify-on-github-after-approval) |
-| V12.04 | Deliberately fail the public smoke test and inspect artifacts | Trace and screenshot contain only fictional public-page diagnostics | Windows Playwright exited 1 and produced a 200,712-byte trace and 16,224-byte screenshot. Inspection found zero private credential indicators in the 16 trace entries. GitHub artifact upload and download await a hosted run. | PASS | Local JUnit and failure artifacts |
+| V12.02 | Open an approved PR against `main` | Both CI jobs finish successfully with recorded evidence | Both jobs passed on commit `b19d009361aaba4ca50dfbb08445d69439e5bf38`. Downloaded both report archives. | PASS | [Implementation PR](https://github.com/Rohanc0412/DentalFlow_AI/pull/1), [successful run](https://github.com/Rohanc0412/DentalFlow_AI/actions/runs/49178602997) |
+| V12.03 | Controlled test failure on an approved disposable branch | Required CI check fails, artifacts remain available and protection prevents merge | The application job passed and the browser job failed on the deliberate 418-versus-200 assertion. GitHub reported the PR as blocked by branch protection. Both jobs passed after revert `421f88f7a928821916d4f0c133e83bb90952cf15`, and the disposable PR was closed without merging. | PASS | [Failure PR](https://github.com/Rohanc0412/DentalFlow_AI/pull/2), [failed run](https://github.com/Rohanc0412/DentalFlow_AI/actions/runs/49178655447), [passing revert](https://github.com/Rohanc0412/DentalFlow_AI/actions/runs/49179148443) |
+| V12.04 | Deliberately fail the public smoke test and inspect artifacts | Trace and screenshot contain only fictional public-page diagnostics | Downloaded the hosted 217,654-byte trace and 22,221-byte screenshot. The trace contained zero private credential indicators. The screenshot displayed the public fictional clinic notice. | PASS | [Hosted failure run and artifacts](https://github.com/Rohanc0412/DentalFlow_AI/actions/runs/49178655447) |
 | V12.05 | Review workflow destinations, mocks and preview isolation | Ordinary CI uses loopback and mocks. Preview cannot write to the hosted demo database. | Reviewed both jobs. They have no hosted credentials or configured preview deployment. Local mock extraction, embedding and notification tests passed. The future preview gate requires a separate backend and credentials. | PASS | Workflow, browser suites and [deployment gate](deployment-preparation.md) |
-| V12.06 | Check GitHub branch rules and documented deployment gate | GitHub requires both jobs before merging where available | Read-only GitHub metadata showed a public repository, default branch `milestone-03/authentication` and unprotected `main` at `3fad816`. Owner approval is needed for repository settings and inspection of external deployment integrations. | BLOCKED | Public GitHub repository/branch metadata and [recommended settings](ci-cd.md#verify-on-github-after-approval) |
+| V12.06 | Check GitHub branch rules and documented deployment gate | GitHub requires both jobs before merging where available | Applied and verified both required GitHub Actions checks on `main`, including administrators, with zero mandatory reviewer approvals. Force pushes and deletion are disabled. GitHub exposed the green PR as clean and the failed PR as blocked. The deployment inventory was empty after both runs. | PASS | [Branch protection settings](https://github.com/Rohanc0412/DentalFlow_AI/settings/branches) and the two PRs |
 | Q.01 | `npm run format:check` | Exit 0 | All matched files used Prettier style. | PASS | Formatter output |
 | Q.02 | `npm run lint` and `npm run typecheck` | Exit 0 with zero lint warnings or type errors | Both exited 0 in the clean worktree. | PASS | ESLint and Nuxt output |
 | Q.03 | `git status --short`, `git diff --stat` and untracked inventory | Scoped paths and names | Reviewed workflow, script, generated lock and documentation paths. | PASS | Git inventory below |
@@ -1432,20 +1432,21 @@ Actual Vercel, hosted Supabase and AWS operations were deferred by the owner to 
 
 | Verification stage | Local result | GitHub Actions result | Evidence |
 | --- | --- | --- | --- |
-| Workflow structure, lock, quality, unit and coverage | PASS | BLOCKED pending approval | actionlint, npm checks and Vitest |
-| Migration replay, RLS, integration and generated types | PASS | BLOCKED pending approval | Local PostgreSQL and Vitest |
-| Browser and accessibility | PASS | BLOCKED pending approval | Playwright XML and HTML |
-| Dependency, secret, Edge and SAM checks | PASS at documented gates | BLOCKED pending approval | Redacted scanner results, Deno, SAM |
-| Nuxt production build | PASS | BLOCKED pending approval | Nitro log |
-| Controlled failure and artifact | PASS locally | BLOCKED pending approval | Nonzero exit and retained local public diagnostics |
-| Main enforcement and deployment integration settings | Documented. Public metadata showed main unprotected. | BLOCKED pending approval | Role/settings and connected providers require owner review |
+| Workflow structure, lock, quality, unit and coverage | PASS | PASS, 152 unit tests and 982/1101 critical lines (89.19%) | [Application job](https://github.com/Rohanc0412/DentalFlow_AI/actions/runs/49178602997/job/151285840598) |
+| Migration replay, RLS, integration and generated types | PASS | PASS, 503 pgTAP assertions and 4 authenticated integration tests. Snapshot matched. | [Supabase and browser job](https://github.com/Rohanc0412/DentalFlow_AI/actions/runs/49178602997/job/151285840821) |
+| Browser and accessibility | PASS | PASS, 29 Chromium tests including 3 axe/keyboard scenarios | Playwright XML and HTML in the successful run |
+| Dependency, secret, Edge and SAM checks | PASS at documented gates | PASS at the same gates | Redacted scanner results, Deno and SAM reports in the successful run |
+| Nuxt production build | PASS | PASS | Nitro output in the application job |
+| Controlled failure and artifact | PASS | PASS, failure reported and screenshot/trace downloaded | [Controlled failure](https://github.com/Rohanc0412/DentalFlow_AI/actions/runs/49178655447) |
+| Main enforcement and deployment integration settings | Review complete | PASS, protected main blocked the failed PR | Branch settings and GitHub PR metadata |
 
 The [CI guide](ci-cd.md) contains the workflow inventory, job checks and dependencies, report
-names, approval procedure and usage estimate. Estimated parallel elapsed time is 6–12 minutes
-and total job usage is 10–20 runner minutes per run. At 30 runs per month this is 300–600 runner
-minutes before rounding. Artifacts expire after seven days. Actual GitHub timings, costs and
-artifact sizes are pending. The current repository is public, so standard GitHub-hosted runners
-are free under GitHub's published rules.
+names, approval procedure and usage estimate. The first green run used 147 seconds for the
+application job and 295 seconds for the Supabase/browser job, 7m 22s combined before rounding.
+The two downloaded artifacts were 457,005 and 296,906 bytes. The controlled failure used 124
+and 239 job seconds and produced artifacts of 456,976 and 1,157,898 bytes. GitHub listed a
+seven-day expiration. The repository is public and uses standard runners under GitHub's
+published free eligibility. Account-level billing was outside verification.
 
 The authenticated GitHub preflight confirmed repository administration and push access, enabled
 Actions with a read-only default token, zero repository webhooks, zero environments, zero
@@ -1453,6 +1454,8 @@ deployments and zero existing workflow runs. GitHub reported no main branch prot
 rulesets. The owner supplied the repository's Installed GitHub Apps screen showing no installed
 apps. A follow-up authenticated read confirmed that GitHub Pages was disabled and that the
 repository still had zero webhooks, deployments and workflows before the first push.
+The implementation PR remains open for review. GitHub manual dispatch becomes available once
+the workflow is present on the repository's default branch.
 
 #### Changed files and decisions
 

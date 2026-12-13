@@ -3,9 +3,9 @@
 [Milestone 12 verification report](implementation-status.md#12--github-actions-cicd) records
 local evidence and the approval-gated GitHub checks.
 
-| Workflow                          | Trigger                                                                  | Jobs                                                               | Required credentials                                                    | Verification status                                    |
-| --------------------------------- | ------------------------------------------------------------------------ | ------------------------------------------------------------------ | ----------------------------------------------------------------------- | ------------------------------------------------------ |
-| [CI](../.github/workflows/ci.yml) | PR to `main`, push to `main`, manual dispatch once on the default branch | Application, security and workers. Supabase and browser workflows. | GitHub's read-only checkout token and disposable local test credentials | Validated locally. GitHub execution requires approval. |
+| Workflow                          | Trigger                                                                  | Jobs                                                               | Required credentials                                                    | Verification status                                                                                               |
+| --------------------------------- | ------------------------------------------------------------------------ | ------------------------------------------------------------------ | ----------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| [CI](../.github/workflows/ci.yml) | PR to `main`, push to `main`, manual dispatch once on the default branch | Application, security and workers. Supabase and browser workflows. | GitHub's read-only checkout token and disposable local test credentials | Both jobs passed in the [first hosted run](https://github.com/Rohanc0412/DentalFlow_AI/actions/runs/49178602997). |
 
 The two jobs run in parallel on standard x64 `ubuntu-24.04` runners. PR updates cancel superseded
 runs in the same PR. Push and manual runs have separate concurrency groups. All code and
@@ -178,8 +178,8 @@ reports actual step outcomes and available coverage percentages. A skipped check
 1. On GitHub, verify Settings → Actions permissions, existing installed apps and webhooks.
    Confirm separately in any connected hosting dashboard that Git pushes and PRs do not create
    deployments. Repository code review alone cannot confirm external Git integration settings.
-   The public repository metadata showed `milestone-03/authentication` as the default branch
-   and `main` as unprotected at review time. Use `main` explicitly as the PR base. Manual
+   The repository's default branch is `milestone-03/authentication`. The Milestone 12
+   verification protected `main` and used it explicitly as the PR base. Manual
    dispatch becomes available once CI is on the default branch, or after the owner approves an
    appropriate default-branch change. The workflow will first run when the test PR targeting
    `main` opens. A branch push by itself
@@ -237,11 +237,14 @@ reports actual step outcomes and available coverage percentages. A skipped check
 | Artifacts                             | 5–20 MB compressed per run estimated, larger on browser failure. At 30 evenly spaced runs/month and seven-day retention, roughly 35–140 MB present at a time. |
 | Potential private-repo compute charge | Approximately $1.80–$3.60 before the Free allowance at $0.006/minute. Expected incremental compute cost $0 if the owner has sufficient remaining allowance.   |
 
+The first passing hosted run used 2m 27s for the application job and 4m 55s for the local stack
+job. Its artifacts totaled 753,911 compressed bytes. The failure run's artifacts totaled
+1,614,874 compressed bytes. These initial observations include runner setup and report upload.
+
 GitHub's current billing reference lists $12/month of included compute and 500 MB storage on
 Free. At the base Linux x64 rate this is equivalent to 2,000 minutes if used exclusively for
 that runner. Standard runners on public repos are free. These estimates omit other repositories,
-storage overages and billing changes. Actual workflow duration and compressed artifact sizes are
-pending. See [included usage](https://docs.github.com/en/billing/reference/product-usage-included),
+storage overages and billing changes. See [included usage](https://docs.github.com/en/billing/reference/product-usage-included),
 [runner pricing](https://docs.github.com/en/billing/reference/actions-runner-pricing), and
 [standard runner availability](https://docs.github.com/en/actions/reference/runners/github-hosted-runners).
 
