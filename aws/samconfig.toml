@@ -1,0 +1,6 @@
+version = 0.1
+
+[default.build.parameters]
+# esbuild reads source in place and emits only the Lambda bundle. This avoids
+# copying a developer's untracked environment files to SAM's scratch directory.
+build_in_source = true
