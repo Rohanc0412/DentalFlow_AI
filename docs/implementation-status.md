@@ -1,11 +1,13 @@
 # DentalFlow AI implementation status
 
-**Updated 2026-12-13.** Milestone 12 is complete with local and GitHub-hosted CI verification.
-Milestone 11 is closed with an owner-approved
-exception for five moderate dependency findings. Earlier verification and approval records follow.
-Milestones 02–15 require verification of their immediate predecessor and approval to start. The
-PDFs and [shared coding standards](CODING_STANDARDS.md) define the full requirements. The records
-below track dependencies, verification and evidence.
+**Updated 2026-12-13.** Milestones 01–12 are complete for the approved local portfolio scope.
+Milestone 12 has local and GitHub-hosted CI verification. Milestone 11 closed with an owner-approved
+exception for five moderate dependency findings. Milestones 13 and 14 are intentionally deferred.
+Milestone 15 is a local handoff checkpoint.
+
+The milestone PDFs and [shared coding standards](CODING_STANDARDS.md) define the verification and
+approval gates. The records below preserve the historical outcomes, approvals and explicit
+Milestone 15 scope exception.
 
 ## Repository and documentation review
 
@@ -1476,51 +1478,75 @@ the workflow is present on the repository's default branch.
 
 [Milestone 13 specification](milestones/13_benchmarking_and_evaluation.pdf)
 
-**State** · Not started  
+**State** · Intentionally deferred
+
 **Dependencies** · 12, labeled synthetic fixtures, k6 and an authorized target, with provider approval for live comparisons  
 **Completion criteria** · Evaluate 100 labeled extraction fixtures and 100 labeled RAG questions. Compare extraction providers and fallback. Benchmark non-AI APIs at 10, 25 and 50 concurrent users and measure manual versus AI-assisted task time including review. Report actual costs, methods, samples and limitations.
 
-| ID | Check and expected outcome | Baseline |
+| ID | Check and expected outcome | Status |
 | --- | --- | --- |
-| V13.01 | Inspect 100 synthetic extraction fixtures and independent ground-truth labels covering required categories. | BLOCKED |
-| V13.02 | With approval, compare OpenAI-only, Claude-only and fallback on accuracy, missing-field precision/recall, validity, latency, cost and fallback frequency. Label mocks. | BLOCKED · live authorization and setup pending |
-| V13.03 | Run the 100-question RAG benchmark and record Recall@K, MRR, accuracy, grounding, citations, abstention, latency and cost. | BLOCKED |
-| V13.04 | Run k6 at 10, 25 and 50 concurrent users on an authorized target. Capture median/p95, throughput and errors for non-AI APIs. | BLOCKED |
-| V13.05 | Record raw paired task timings, human review time, sample size and reproducible time reduction. | BLOCKED |
-| V13.06 | Recompute metrics from saved data, reconcile README, label blocked checks and report only measured results as achieved. | BLOCKED |
+| V13.01 | Inspect 100 synthetic extraction fixtures and independent ground-truth labels covering required categories. | DEFERRED |
+| V13.02 | With approval, compare OpenAI-only, Claude-only and fallback on accuracy, missing-field precision/recall, validity, latency, cost and fallback frequency. Label mocks. | DEFERRED · future live authorization and setup required |
+| V13.03 | Run the 100-question RAG benchmark and record Recall@K, MRR, accuracy, grounding, citations, abstention, latency and cost. | DEFERRED |
+| V13.04 | Run k6 at 10, 25 and 50 concurrent users on an authorized target. Capture median/p95, throughput and errors for non-AI APIs. | DEFERRED |
+| V13.05 | Record raw paired task timings, human review time, sample size and reproducible time reduction. | DEFERRED |
+| V13.06 | Recompute metrics from saved data, reconcile README, label blocked checks and report only measured results as achieved. | DEFERRED |
 
 ### 14 · Cloud deployment and smoke tests
 
 [Milestone 14 specification](milestones/14_cloud_deployment_and_smoke_tests.pdf)
 
-**State** · Not started  
+**State** · Intentionally deferred
+
 **Dependencies** · 13, approved dedicated hosted Supabase and Vercel access, plus separate AWS authorization if used  
 **Completion criteria** · Deploy tested code to the dedicated Supabase demo and Vercel. Verify Auth, private Storage, Realtime, Cron and functions. Restrict demo accounts, uploads, destructive actions and usage. Verify SES restrictions, logs and budgets if separately authorized.
 
-| ID | Check and expected outcome | Baseline |
+| ID | Check and expected outcome | Status |
 | --- | --- | --- |
-| V14.01 | Confirm dedicated hosted project ref before `npx supabase db push`. Never reset hosted data. | BLOCKED |
-| V14.02 | Deploy functions and inspect server-only secrets, RLS, buckets, Realtime, Auth and scheduled jobs. | BLOCKED |
-| V14.03 | Deploy Vercel from the tested commit and verify HTTPS pages and Nitro APIs. | BLOCKED |
-| V14.04 | Smoke-test hosted login, booking, intake, sample upload, review, assistant and live updates with controlled identities. | BLOCKED |
-| V14.05 | Reject unauthorized access, arbitrary uploads and unrestricted recipients. Verify demo limits. | BLOCKED |
-| V14.06 | If authorized, verify SES invocation and acceptance, AWS logs and budget alerts without exposing sensitive data. | BLOCKED · live authorization and setup pending |
-| V14.07 | Check the visible fictional-data notice and browser network for key exposure, clinical claims and uncontrolled spend. | BLOCKED |
+| V14.01 | Confirm dedicated hosted project ref before `npx supabase db push`. Never reset hosted data. | DEFERRED |
+| V14.02 | Deploy functions and inspect server-only secrets, RLS, buckets, Realtime, Auth and scheduled jobs. | DEFERRED |
+| V14.03 | Deploy Vercel from the tested commit and verify HTTPS pages and Nitro APIs. | DEFERRED |
+| V14.04 | Smoke-test hosted login, booking, intake, sample upload, review, assistant and live updates with controlled identities. | DEFERRED |
+| V14.05 | Reject unauthorized access, arbitrary uploads and unrestricted recipients. Verify demo limits. | DEFERRED |
+| V14.06 | If authorized, verify SES invocation and acceptance, AWS logs and budget alerts without exposing sensitive data. | DEFERRED · future live authorization and setup required |
+| V14.07 | Check the visible fictional-data notice and browser network for key exposure, clinical claims and uncontrolled spend. | DEFERRED |
 
 ### 15 · Final handoff and portfolio
 
-[Milestone 15 specification](milestones/15_final_handoff_and_portfolio.pdf)
+[Milestone 15 specification](milestones/15_final_handoff_and_portfolio.pdf) ·
+[Final verification report and file inventory](final-verification.md)
 
-**State** · Not started  
-**Dependencies** · 14, published links where available, and actual verification and evaluation evidence  
-**Completion criteria** · Deliver reproducible setup and architecture, database, API, security, AI, AWS and evaluation documentation, synthetic screenshots, a five-minute demo script and verified links where available. Substantiate portfolio claims and disclose limitations.
+**State** · Local handoff checkpoint on `milestone-15/final-handoff`
 
-| ID | Check and expected outcome | Baseline |
+**Scope** · M01–12 are treated as completed for the approved local portfolio handoff. The owner's
+explicit deferral of M13 and M14 supersedes the M15 dependency on deployment and benchmark
+evidence. Historical live-provider, independent owner and other open checks retain their original
+evidence and status.
+
+**Completion gate** · The local handoff and functional verification passed. The raw npm audit
+still reports five moderate entries and the predecessor evidence includes blocked checks.
+Unconditional M15 completion remains open.
+
+| ID | Status | Actual evidence |
 | --- | --- | --- |
-| V15.01 | Follow README from a clean clone through setup, migrations, mocks and tests. | BLOCKED |
-| V15.02 | Compare docs, diagrams, APIs, environment names and commands against the repository and deployed configuration. | BLOCKED |
-| V15.03 | Run full regression and inspect CI. Record actual passing results, failures and unexecuted checks. | BLOCKED |
-| V15.04 | Open published links and inspect screenshots for fictional data and no secret exposure. | BLOCKED |
-| V15.05 | Rehearse five-minute booking, review, assistant and notifications demo and label mock versus live behavior. | BLOCKED |
-| V15.06 | Compare resume claims with code, tests and benchmark evidence. | BLOCKED |
-| V15.07 | Review all 15 records and confirm each required result has evidence. Unresolved items prevent unconditional completion. | BLOCKED |
+| V15.01 | PASS | Clean local clone, npm locked install, Nuxt 3.21.11, fresh isolated Supabase with 15 migrations and both base seeds. Mock Edge endpoints worked. Nuxt dev and built preview served the app on loopback. Studio was excluded in the verification stack. |
+| V15.02 | PASS | Matched 64 Nitro route/actions and 23 public tables against the handlers and generated types. Matched the private rate-limit table against its migration. Checked Markdown links and reconciled worker settings and CI. Hosted comparison is deferred. |
+| V15.03 | PASS | 152 unit tests, 4 integration tests, 503 SQL assertions and 29 Chromium tests passed. Both jobs on GitHub run 49179615697 at `ed1487a` succeeded. Full npm audit is recorded separately as FAIL. |
+| V15.04 | PASS | Repository, CI workflow, badge and linked CI runs returned HTTP 200. Reviewed 19 compressed 1440 × 1000 synthetic Chromium captures. No deployed URL is available. |
+| V15.05 | PASS | Rehearsed booking and intake, private upload and mock extraction, correction and staff approval, versioned Briar policy citation, mock dispatch and inbox, task transition, analytics and Mesa denial. |
+| V15.06 | PASS | Checked nine resume bullets and four portfolio versions against source and verification evidence. Comparative benchmarks and deployment claims are absent. |
+| V15.07 | BLOCKED | All records reviewed. The original live OpenAI/Claude and SES verification and independent owner confirmations remain open where recorded in M06–M10. Benchmarking and deployment are explicitly deferred below their respective milestones. |
+| Q.01 | PASS | `npm run format:check` exited 0 on final documentation. |
+| Q.02 | PASS | `npm run lint` and `npm run typecheck` exited 0. Deno lint and frozen checks passed for all three Edge entry points. |
+| Q.03 | PASS | Inspected tracked and untracked file status, diff stats, file naming and scope. |
+| Q.04 | PASS | Diff and new files reviewed, `git diff --check` passed. Redacted Gitleaks and exact-value scans found no credentials in the inspected publication candidates, output and test artifacts. |
+| Q.05 | PASS | Test, integration, DB, generated types, Chromium/axe, Nuxt build, Deno audit and SAM template/package checks passed. First concurrent browser/SAM attempt encountered file changes and lock contention. Fresh locked install and separate SAM clone resolved it. |
+| Q.06 | PASS | Updated docs and historical tracker with evidence, deferral and conditional external checks. CI gate still runs format, lint, typecheck and tests. |
+| M15.AUDIT | FAIL | `npm audit` exited 1 reporting the same five moderate package entries as M11, with zero high or critical. Both CI audit variants at the high threshold exited 0. The M11 disposition is documented in the security audit. |
+| M15.LIVE | BLOCKED | No real AI calls, live AWS/SES runs, confirmed delivery or hosted demo verification were authorized for this handoff. |
+
+The [verification report](final-verification.md) records exact commands, coverage denominators,
+audit disposition, CI evidence and the changed deliverables. Changed files are `README.md`,
+`.env.example`, `docs/database-model.md`, this tracker and the new architecture, decision,
+technology, API, setup, demo, interview, evaluation, portfolio, source walkthrough, gallery and
+verification documents under `docs/`, with 19 JPEGs under `docs/assets/screenshots/`.
