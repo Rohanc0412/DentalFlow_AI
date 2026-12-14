@@ -1605,3 +1605,8 @@ staff review, an assistant answer from the clinic's published policy, notificati
 task transitions, analytics and tenant isolation. The other browser checks covered account
 registration and recovery, invitations, rescheduling and cancellation, private realtime,
 simultaneous writes and accessibility. Application source needed no changes for this recheck.
+
+During the merge review, [hosted CI](https://github.com/Rohanc0412/DentalFlow_AI/actions/runs/49195139509)
+caught a definition-list accessibility error on the loaded analytics page at 1920 px. The shared
+metric card now gives each definition group direct term and description children. The accessibility
+suite waits for the metrics to render on analytics and the staff dashboard before scanning.
