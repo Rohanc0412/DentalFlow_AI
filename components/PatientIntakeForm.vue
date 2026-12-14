@@ -34,18 +34,22 @@ async function finish() {
 
 <template>
   <form class="space-y-5" novalidate @submit.prevent="activeGroup ? next() : finish()">
-    <ol class="grid gap-2 text-sm sm:grid-cols-4" aria-label="Intake form progress">
+    <ol class="grid grid-cols-2 gap-2 text-sm sm:grid-cols-4" aria-label="Intake form progress">
       <li
         v-for="(title, index) in steps"
         :key="title"
         :aria-current="index === step ? 'step' : undefined"
-        :class="index === step ? 'border-primary font-semibold' : 'border-default text-muted'"
-        class="border-b-2 pb-1"
+        :class="
+          index === step
+            ? 'border-clinic-accent bg-clinic-soft font-bold text-clinic-dark'
+            : 'border-default bg-elevated text-muted'
+        "
+        class="rounded-lg border px-2.5 py-2"
       >
         {{ index + 1 }}. {{ title }}
       </li>
     </ol>
-    <h2 ref="heading" tabindex="-1" class="text-xl font-semibold">{{ steps[step] }}</h2>
+    <h2 ref="heading" tabindex="-1" class="section-title">{{ steps[step] }}</h2>
     <p v-if="activeGroup?.title === 'Visit and history'" class="text-sm text-muted">
       Use a fictional example. Enter “None” for dental visits and procedures if appropriate.
     </p>
@@ -107,7 +111,7 @@ async function finish() {
     <p v-if="pending" role="status" class="text-sm text-muted">Saving intake…</p>
     <p v-else-if="notice" role="status" class="text-sm text-success">{{ notice }}</p>
     <p v-if="error" role="alert" class="text-sm text-error">{{ error }}</p>
-    <div class="flex flex-wrap gap-2">
+    <div class="flex flex-wrap gap-2 border-t border-default pt-4">
       <UButton
         v-if="step > 0"
         type="button"

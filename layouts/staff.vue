@@ -13,19 +13,32 @@ const clinic = computed(() => {
       (route.query.clinic === undefined || route.query.clinic === item.clinicId),
   )
 })
-const destinations = computed(() => [
-  { page: 'dashboard', label: 'Overview' },
-  { page: 'appointments', label: 'Clinic appointments' },
-  { page: 'patients', label: 'Patients' },
-  { page: 'intake', label: 'Intake review' },
-  { page: 'documents', label: 'Clinic documents' },
-  { page: 'work-queue', label: 'Work queue' },
-  { page: 'tasks', label: 'Tasks' },
-  { page: 'knowledge', label: 'Knowledge base' },
-  { page: 'notifications', label: 'Notifications' },
-  { page: 'analytics', label: 'Analytics' },
-  ...(clinic.value?.role === 'admin' ? [{ page: 'activity', label: 'Activity history' }] : []),
-])
+
+const sections = [
+  {
+    title: 'Clinic',
+    items: [
+      { page: 'dashboard', label: 'Overview', icon: 'i-portal-home' },
+      { page: 'appointments', label: 'Clinic appointments', icon: 'i-portal-calendar' },
+      { page: 'patients', label: 'Patients', icon: 'i-portal-users' },
+    ],
+  },
+  {
+    title: 'Operations',
+    items: [
+      { page: 'intake', label: 'Intake review', icon: 'i-portal-clipboard' },
+      { page: 'documents', label: 'Clinic documents', icon: 'i-portal-file' },
+      { page: 'work-queue', label: 'Work queue', icon: 'i-portal-queue' },
+      { page: 'tasks', label: 'Tasks', icon: 'i-portal-clipboard' },
+      { page: 'knowledge', label: 'Knowledge base', icon: 'i-portal-book' },
+      { page: 'notifications', label: 'Notifications', icon: 'i-portal-bell' },
+    ],
+  },
+  {
+    title: 'Reporting',
+    items: [{ page: 'analytics', label: 'Analytics', icon: 'i-portal-chart' }],
+  },
+]
 const mobileOpen = ref(false)
 const interactive = ref(false)
 onMounted(() => {
@@ -37,89 +50,138 @@ watch(
     mobileOpen.value = false
   },
 )
+const activeSection = computed(
+  () =>
+    sections
+      .flatMap(({ items }) => items)
+      .find(({ page }) => clinic.value && active(staffLocation(clinic.value, page).path))?.label ??
+    'Activity history',
+)
+const { signingOut, error, signOut } = useClinicSignOut()
+
 function active(path: string) {
   return route.path === path || route.path.startsWith(path + '/')
 }
-const { signingOut, error, signOut } = useClinicSignOut()
 </script>
 
 <template>
-  <div v-if="clinic" class="min-h-screen bg-elevated lg:grid lg:grid-cols-[14rem_minmax(0,1fr)]">
-    <aside class="border-b border-default bg-default px-4 py-4 lg:border-r lg:border-b-0">
+  <div
+    v-if="clinic"
+    class="min-h-screen bg-clinic-canvas lg:grid lg:grid-cols-[15rem_minmax(0,1fr)]"
+  >
+    <aside
+      class="bg-clinic-sidebar px-4 py-4 text-white [--focus-color:#5eead4] lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto"
+    >
       <a href="#clinic-content" class="sr-only focus:not-sr-only">Skip to content</a>
-      <div class="flex items-center justify-between lg:block">
-        <NuxtLink :to="dashboardPath(clinic)" class="font-semibold text-primary"
-          >DentalFlow AI</NuxtLink
-        >
-        <UButton
-          class="lg:hidden"
-          color="neutral"
-          variant="outline"
+      <div class="flex items-center justify-between gap-3">
+        <BrandLink :to="dashboardPath(clinic)" />
+        <button
+          type="button"
+          class="flex min-h-10 shrink-0 items-center gap-2 rounded-lg border border-white/30 px-3 text-sm font-semibold hover:bg-white/10 lg:hidden"
           aria-controls="staff-navigation"
           :aria-expanded="mobileOpen"
           :disabled="!interactive"
-          @click="
-            () => {
-              mobileOpen = !mobileOpen
-            }
-          "
+          @click="mobileOpen = !mobileOpen"
         >
+          <UIcon
+            :name="mobileOpen ? 'i-portal-close' : 'i-portal-menu'"
+            class="size-4"
+            aria-hidden="true"
+          />
           {{ mobileOpen ? 'Close menu' : 'Menu' }}
-        </UButton>
+        </button>
       </div>
-      <p class="mt-1 text-sm text-muted">{{ clinic.clinicName }}</p>
-      <div :class="mobileOpen ? 'block' : 'hidden lg:block'">
-        <nav id="staff-navigation" aria-label="Clinic operations" class="mt-5 grid gap-1">
+      <p class="mt-2 text-xs text-slate-300">{{ clinic.clinicName }}</p>
+      <nav
+        id="staff-navigation"
+        aria-label="Clinic operations"
+        class="mt-5 space-y-4"
+        :class="mobileOpen ? 'block' : 'hidden lg:block'"
+      >
+        <div v-for="group in sections" :key="group.title">
+          <p class="px-3 text-xs font-semibold text-slate-300">{{ group.title }}</p>
+          <ul class="mt-1 grid gap-0.5">
+            <li v-for="item in group.items" :key="item.page">
+              <NuxtLink
+                :to="staffLocation(clinic, item.page)"
+                :aria-current="active(staffLocation(clinic, item.page).path) ? 'page' : undefined"
+                class="flex min-h-10 items-center gap-2.5 rounded-lg px-3 py-2 text-sm"
+                :class="
+                  active(staffLocation(clinic, item.page).path)
+                    ? 'bg-clinic-soft font-semibold text-clinic-sidebar'
+                    : 'text-slate-100 hover:bg-white/10'
+                "
+              >
+                <UIcon :name="item.icon" class="size-4 shrink-0" aria-hidden="true" />
+                {{ item.label }}
+              </NuxtLink>
+            </li>
+          </ul>
+        </div>
+        <div v-if="clinic.role === 'admin'" class="border-t border-white/20 pt-3">
+          <p class="px-3 text-xs font-semibold text-slate-300">Administration</p>
           <NuxtLink
-            v-for="item in destinations"
-            :key="item.page"
-            :to="staffLocation(clinic, item.page)"
-            :aria-current="active(staffLocation(clinic, item.page).path) ? 'page' : undefined"
-            class="rounded-md px-3 py-2 text-sm"
+            :to="staffLocation(clinic, 'activity')"
+            :aria-current="active(staffLocation(clinic, 'activity').path) ? 'page' : undefined"
+            class="mt-1 flex min-h-10 items-center gap-2.5 rounded-lg px-3 py-2 text-sm hover:bg-white/10"
             :class="
-              active(staffLocation(clinic, item.page).path)
-                ? 'bg-primary/10 font-semibold text-primary'
-                : 'hover:bg-elevated'
+              active(staffLocation(clinic, 'activity').path)
+                ? 'bg-clinic-soft font-semibold text-clinic-sidebar hover:bg-clinic-soft'
+                : 'text-slate-100'
             "
           >
-            {{ item.label }}
+            <UIcon name="i-portal-activity" class="size-4 shrink-0" aria-hidden="true" />
+            Activity history
           </NuxtLink>
           <NuxtLink
-            v-if="clinic.role === 'admin'"
             :to="{ ...dashboardPath(clinic), hash: '#clinic-settings' }"
-            class="rounded-md px-3 py-2 text-sm hover:bg-elevated"
-            >Clinic settings</NuxtLink
+            class="flex min-h-10 items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-slate-100 hover:bg-white/10"
           >
-        </nav>
-        <div class="mt-5 border-t border-default pt-4">
-          <p class="break-words text-sm font-medium">{{ viewer?.name }}</p>
-          <p class="break-words text-xs text-muted">{{ viewer?.email }}</p>
-          <div v-if="viewer && viewer.memberships.length > 1" class="mt-3 grid gap-2">
-            <NuxtLink
-              v-for="membership in viewer.memberships.filter(
-                (item) => item.clinicId !== clinic?.clinicId,
-              )"
-              :key="membership.clinicId"
-              :to="dashboardPath(membership)"
-              class="text-xs text-primary underline"
-            >
-              {{ membership.clinicName }} · {{ CLINIC_PORTAL_TITLES[membership.role] }}
-            </NuxtLink>
-          </div>
-          <UButton
-            class="mt-3"
-            color="neutral"
-            variant="outline"
-            :disabled="!interactive"
-            :loading="signingOut"
-            @click="signOut"
-          >
-            Sign out
-          </UButton>
-          <p v-if="error" role="alert" class="mt-2 text-sm text-error">{{ error }}</p>
+            <UIcon name="i-portal-settings" class="size-4 shrink-0" aria-hidden="true" />
+            Clinic settings
+          </NuxtLink>
         </div>
-      </div>
+      </nav>
     </aside>
-    <div id="clinic-content" class="min-w-0" tabindex="-1"><slot /></div>
+    <div class="min-w-0">
+      <header class="border-b border-default bg-default px-4 py-3 sm:px-7">
+        <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3">
+          <p class="text-sm font-bold text-highlighted">{{ activeSection }}</p>
+          <div class="flex flex-wrap items-center gap-3">
+            <div class="hidden min-w-0 text-right sm:block">
+              <p class="text-sm font-semibold">{{ viewer?.name }}</p>
+              <p class="break-all text-xs text-muted">{{ viewer?.email }}</p>
+            </div>
+            <UButton
+              color="neutral"
+              variant="outline"
+              :disabled="!interactive"
+              :loading="signingOut"
+              @click="signOut"
+              >Sign out</UButton
+            >
+          </div>
+        </div>
+        <div
+          v-if="viewer && viewer.memberships.length > 1"
+          class="mx-auto mt-2 flex max-w-7xl flex-wrap gap-3"
+        >
+          <NuxtLink
+            v-for="membership in viewer.memberships.filter(
+              (item) => item.clinicId !== clinic?.clinicId,
+            )"
+            :key="membership.clinicId"
+            :to="dashboardPath(membership)"
+            class="text-xs text-primary underline"
+          >
+            {{ membership.clinicName }} · {{ CLINIC_PORTAL_TITLES[membership.role] }}
+          </NuxtLink>
+        </div>
+        <p v-if="error" role="alert" class="mx-auto mt-2 max-w-7xl text-sm text-error">
+          {{ error }}
+        </p>
+      </header>
+      <div id="clinic-content" tabindex="-1"><slot /></div>
+    </div>
   </div>
 </template>

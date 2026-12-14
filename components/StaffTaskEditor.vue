@@ -69,11 +69,7 @@ async function save() {
 </script>
 
 <template>
-  <form
-    aria-label="Task editor"
-    class="grid gap-4 rounded-xl border border-default bg-default p-4"
-    @submit.prevent="save"
-  >
+  <form aria-label="Task editor" class="grid gap-4 surface p-4" @submit.prevent="save">
     <h2 class="text-lg font-semibold">{{ task ? 'Edit task' : 'New administrative task' }}</h2>
     <label class="grid gap-1 text-sm"
       >Title

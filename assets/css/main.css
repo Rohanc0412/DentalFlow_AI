@@ -1,20 +1,70 @@
 @import 'tailwindcss';
 @import '@nuxt/ui';
 
+@theme {
+  --color-clinic-accent: #0d9488;
+  --color-clinic-dark: #115e59;
+  --color-clinic-sidebar: #102d36;
+  --color-clinic-soft: #ccfbf1;
+  --color-clinic-canvas: #f8fafc;
+  --color-clinic-ink: #0f172a;
+  --color-clinic-secondary: #64748b;
+  --color-clinic-line: #e2e8f0;
+  --font-sans: 'Segoe UI', ui-sans-serif, system-ui, sans-serif;
+}
+
 @layer base {
   :root {
-    --ui-primary: var(--ui-color-primary-800);
+    --ui-primary: var(--color-clinic-dark);
     --ui-secondary: var(--ui-color-secondary-800);
-    --ui-success: var(--ui-color-success-800);
-    --ui-info: var(--ui-color-info-800);
-    --ui-warning: var(--ui-color-warning-800);
-    --ui-error: var(--ui-color-error-700);
-    --ui-text-dimmed: var(--ui-color-neutral-600);
-    --ui-text-muted: var(--ui-color-neutral-600);
+    --ui-success: #166534;
+    --ui-info: #1e40af;
+    --ui-warning: #92400e;
+    --ui-error: #b91c1c;
+    --ui-bg: #fff;
+    --ui-bg-elevated: var(--color-clinic-canvas);
+    --ui-bg-muted: #f1f5f9;
+    --ui-border: var(--color-clinic-line);
+    --ui-border-muted: var(--color-clinic-line);
+    --ui-text: var(--color-clinic-ink);
+    --ui-text-highlighted: var(--color-clinic-ink);
+    --ui-text-dimmed: #475569;
+    --ui-text-muted: #475569;
+    --ui-text-toned: #334155;
+  }
+
+  body {
+    background: var(--color-clinic-canvas);
   }
 
   :where(a, button, input, select, textarea, summary):focus-visible {
-    outline: 2px solid var(--ui-primary);
-    outline-offset: 2px;
+    outline: 2px solid var(--focus-color, var(--color-clinic-dark));
+    outline-offset: 3px;
+  }
+
+  :where(input[type='radio'], input[type='checkbox']) {
+    accent-color: var(--color-clinic-dark);
+  }
+}
+
+@layer components {
+  .surface {
+    @apply rounded-2xl border border-default bg-default shadow-xs;
+  }
+
+  .page-title {
+    @apply text-2xl leading-tight font-bold tracking-tight text-highlighted sm:text-3xl;
+  }
+
+  .section-title {
+    @apply text-lg font-bold tracking-tight text-highlighted;
+  }
+
+  .icon-tile {
+    @apply grid size-10 shrink-0 place-items-center rounded-xl bg-clinic-soft text-clinic-dark;
+  }
+
+  .empty-panel {
+    @apply rounded-xl border border-dashed border-default bg-elevated p-5 text-sm text-muted;
   }
 }

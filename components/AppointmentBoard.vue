@@ -199,7 +199,7 @@ async function updateStatus(visit: Appointment, next: AppointmentStatus) {
 
       <form
         v-if="staff"
-        class="grid gap-3 rounded-xl border border-default bg-default p-4 sm:grid-cols-2 lg:grid-cols-4"
+        class="grid gap-3 surface p-4 sm:grid-cols-2 lg:grid-cols-4"
         @submit.prevent="search = searchInput"
       >
         <label class="grid gap-1 text-sm font-medium">

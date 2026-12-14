@@ -4,10 +4,7 @@ const view = ref<'availability' | 'services'>('availability')
 </script>
 
 <template>
-  <section
-    class="space-y-4 rounded-xl border border-default bg-default p-4 sm:p-6"
-    aria-labelledby="settings-heading"
-  >
+  <section class="space-y-4 surface p-4 sm:p-6" aria-labelledby="settings-heading">
     <h2 id="settings-heading" class="text-lg font-semibold">Scheduling settings</h2>
     <div class="flex flex-wrap gap-2">
       <UButton

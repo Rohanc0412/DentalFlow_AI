@@ -1,4 +1,5 @@
 import { fileURLToPath } from 'node:url'
+import portalIcons from './assets/icons/portal.json'
 import { supabasePublicConfigSchema } from './server/schemas/runtime-config.schema'
 
 const supabase = supabasePublicConfigSchema.partial().parse({
@@ -20,7 +21,11 @@ export default defineNuxtConfig({
     tsConfig: { compilerOptions: { allowImportingTsExtensions: true } },
   },
   ui: { fonts: false, colorMode: false },
-  icon: { fallbackToApi: false },
+  icon: {
+    fallbackToApi: false,
+    customCollections: [portalIcons],
+    clientBundle: { icons: Object.keys(portalIcons.icons).map((name) => 'portal:' + name) },
+  },
   hooks: {
     'nitro:config'(config) {
       // Nuxt's fallback config type omits Nitro's runtime error-handler option.

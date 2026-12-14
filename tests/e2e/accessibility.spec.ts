@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 import { appOrigin, demoPassword } from '../support/local-demo'
 
-const widths = [375, 768, 1366, 1920]
+const widths = [375, 768, 1280, 1366, 1920]
 const harbor = '10000000-0000-4000-8000-000000000001'
 const wcag = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']
 
@@ -55,6 +55,10 @@ test('authentication has labels, a visible keyboard focus indicator and no axe v
   for (const path of ['/register', '/forgot-password', '/reset-password']) {
     await inspect(page, path)
   }
+  for (const width of [375, 1280]) {
+    await page.setViewportSize({ width, height: 900 })
+    await inspect(page, '/')
+  }
 })
 
 test('patient booking fits all widths and adjacent workflows pass an axe scan', async ({
@@ -65,8 +69,20 @@ test('patient booking fits all widths and adjacent workflows pass an axe scan', 
   for (const width of widths) {
     await page.setViewportSize({ width, height: 900 })
     await inspect(page, `/patient/book?clinic=${harbor}`)
+    await inspect(page, `/patient/dashboard?clinic=${harbor}`)
   }
   await page.setViewportSize({ width: 375, height: 812 })
+  await inspect(page, `/patient/dashboard?clinic=${harbor}`)
+  const menu = page.getByRole('button', { name: 'Menu', exact: true })
+  await expect(menu).toBeEnabled()
+  await menu.press('Enter')
+  const navigation = page.getByRole('navigation', { name: 'Patient navigation' })
+  await expect(navigation.getByRole('link', { name: 'Overview' })).toHaveAttribute(
+    'aria-current',
+    'page',
+  )
+  await page.getByRole('button', { name: 'Close menu' }).press('Enter')
+  await expect(navigation).toBeHidden()
   for (const path of ['intake', 'documents', 'assistant', 'notifications']) {
     await inspect(page, `/patient/${path}?clinic=${harbor}`)
   }

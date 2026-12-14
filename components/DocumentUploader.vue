@@ -66,8 +66,13 @@ async function upload() {
 </script>
 
 <template>
-  <form class="space-y-3 rounded-xl border border-default bg-default p-5" @submit.prevent="upload">
-    <h2 class="text-lg font-semibold">Upload a synthetic document</h2>
+  <form class="surface space-y-3 p-4 sm:p-5" @submit.prevent="upload">
+    <div class="flex items-center gap-3">
+      <span class="icon-tile"
+        ><UIcon name="i-portal-upload" class="size-5" aria-hidden="true"
+      /></span>
+      <h2 class="section-title">Upload a synthetic document</h2>
+    </div>
     <label for="document-file" class="block text-sm font-medium">Choose a file</label>
     <input
       id="document-file"
@@ -75,7 +80,7 @@ async function upload() {
       type="file"
       :accept="Object.keys(DOCUMENT_FORMATS).join(',') + ',.pdf,.png,.jpg,.jpeg,.txt'"
       aria-describedby="document-upload-help"
-      class="block w-full rounded border border-default p-2 text-sm"
+      class="block w-full rounded-xl border border-dashed border-teal-600 bg-teal-50 px-3 py-4 text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-white file:px-3 file:py-2 file:font-semibold file:text-clinic-dark"
       :disabled="busy"
       required
       @change="selectFile"

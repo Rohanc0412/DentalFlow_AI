@@ -170,13 +170,23 @@ async function confirm() {
 </script>
 
 <template>
-  <section class="space-y-5 rounded-xl border border-default bg-default p-4 sm:p-6">
+  <section class="surface space-y-5 p-4 sm:p-6">
     <p v-if="contextError" role="alert" class="text-error">
       Scheduling details could not be loaded.
     </p>
     <p v-else-if="!timezone" role="status" class="text-muted">Loading scheduling details…</p>
     <template v-else>
-      <p class="text-sm text-muted">Clinic time zone {{ timezone }}</p>
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-default pb-3">
+        <h2 class="section-title">
+          {{ appointment ? 'Choose a new time' : 'Choose your visit details' }}
+        </h2>
+        <p
+          class="inline-flex items-center gap-1.5 rounded-full bg-elevated px-3 py-1 text-xs font-medium text-muted"
+        >
+          <UIcon name="i-portal-clock" class="size-4 text-primary" aria-hidden="true" />
+          Clinic time zone {{ timezone }}
+        </p>
+      </div>
       <div v-if="staff && !appointment" class="space-y-2">
         <UFormField label="Search patients" name="patient-search">
           <div class="flex flex-wrap gap-2">
@@ -245,7 +255,7 @@ async function confirm() {
           </p>
         </div>
         <p v-else class="font-medium">{{ serviceName }} · {{ providerName }}</p>
-        <label class="grid max-w-xs gap-1 text-sm font-medium">
+        <label class="grid max-w-xs gap-1.5 text-sm font-semibold">
           Appointment date
           <input
             v-model="date"
@@ -266,16 +276,20 @@ async function confirm() {
       </form>
 
       <p v-if="slotError" role="alert" class="text-error">{{ slotError }}</p>
-      <p v-else-if="searched && !slots.length" role="status" class="text-muted">
+      <p v-else-if="searched && !slots.length" role="status" class="empty-panel">
         No times are available. Try another date or provider.
       </p>
-      <fieldset v-if="slots.length" :disabled="pending" class="space-y-2">
-        <legend class="font-medium">Available times</legend>
+      <fieldset
+        v-if="slots.length"
+        :disabled="pending"
+        class="space-y-2 border-t border-default pt-2"
+      >
+        <legend class="section-title">Available times</legend>
         <div class="grid grid-cols-2 gap-2 sm:grid-cols-3">
           <label
             v-for="slot in slots"
             :key="slot.startsAt"
-            class="flex items-center gap-2 rounded-md border border-default p-2 text-sm"
+            class="flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-default bg-default px-2.5 py-2 text-sm font-medium hover:border-clinic-accent has-checked:border-clinic-accent has-checked:bg-clinic-soft has-checked:text-clinic-dark"
           >
             <input v-model="startsAt" type="radio" name="appointment-slot" :value="slot.startsAt" />
             {{ formatClinicTime(slot.startsAt, timezone, false) }}
@@ -283,8 +297,8 @@ async function confirm() {
         </div>
       </fieldset>
 
-      <div v-if="selectedSlot" class="space-y-2 rounded-md bg-elevated p-3">
-        <h2 class="font-medium">Review appointment</h2>
+      <div v-if="selectedSlot" class="space-y-2 rounded-xl border border-teal-200 bg-teal-50 p-4">
+        <h2 class="section-title">Review appointment</h2>
         <p>{{ serviceName }} with {{ providerName }}</p>
         <p>
           {{ formatClinicTime(selectedSlot.startsAt, timezone) }} to

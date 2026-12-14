@@ -1550,3 +1550,58 @@ audit disposition, CI evidence and the changed deliverables. Changed files are `
 `.env.example`, `docs/database-model.md`, this tracker and the new architecture, decision,
 technology, API, setup, demo, interview, evaluation, portfolio, source walkthrough, gallery and
 verification documents under `docs/`, with 19 JPEGs under `docs/assets/screenshots/`.
+
+
+### 16 · UI/UX modernization
+
+**State** · Complete for the approved local UI scope on `milestone-16/ui-ux-modernization`
+
+**Scope** · The user-supplied brief is the milestone specification. Milestones 13 and 14
+remain deferred. Milestone 15 retains its local checkpoint and historical verification
+limitations. No server API, database, authorization, workflow logic, AI pipeline, notification
+integration or dependency change was required.
+
+| ID | Status | Actual evidence |
+| --- | --- | --- |
+| M16.01 | PASS | Verified installed Nuxt 3.21.11, Vue 3.5.47, Nuxt UI 3.3.7, Tailwind 4.3.5 and Chart.js 4.6.3. Reviewed the existing portal pages, tests, docs and synthetic screenshots against the supplied brief. |
+| M16.02 | PASS | Recorded 22 Chromium screenshots with synthetic data, including mobile patient dashboard and open patient and staff navigation. The landing preview loaded the redesigned staff image. |
+| M16.03 | PASS | `npm run test:e2e -- --reporter=line` reported 29 passed in 1.8 minutes. The first run detected a quick-action accessible-name mismatch. Correcting the link markup resolved it with the expanded axe assertions intact. Responsive and keyboard coverage included 375, 768, 1280, 1366 and 1920 px across selected routes. |
+| M16.04 | PASS | `npm run build` completed. The built Node server returned HTTP 200 for the public landing page and all three role dashboards. Chromium reported zero console errors on those smoke paths and on the screenshot rehearsal. |
+| Q.01 | PASS | `npm run format:check` reported all matched files use Prettier style. |
+| Q.02 | PASS | `npm run lint` and `npm run typecheck` exited zero. |
+| Q.03 | PASS | Reviewed Git status, diff stats and untracked files. Changes were scoped to presentation, accessibility tests and handoff evidence. |
+| Q.04 | PASS | `git diff --check` passed. Gitleaks reported zero matches in the reviewed publication candidates and public build. Synthetic captures had no EXIF metadata. |
+| Q.05 | PASS | 152 unit tests, 4 integration tests, 503 pgTAP assertions and 29 Chromium tests passed. Database types matched. Coverage measured 89.19% of critical lines and 51.84% of overall lines. |
+| Q.06 | PASS | Updated the README, gallery and [modernization notes](ui-modernization.md), with the file inventory and scope of responsive, browser and visual checks. |
+
+Changed areas include Nuxt icon and UI configuration, base CSS, login and legacy auth surfaces
+through the shared AuthCard, landing and patient pages, portal layouts, Vue workflow components,
+the existing accessibility test suite, screenshot assets and milestone documentation.
+
+
+#### Full-project regression recheck
+
+Ran against a fresh, isolated local Supabase project with the committed migrations and seeds.
+The normal Playwright command and a temporary configuration pointing the same tests at the
+built Nitro server exercised the same test cases. The previous screenshot dev server held
+Nuxt's workspace lock on the first launch. Stopping that preview let the suite start and run
+without test changes.
+
+| Check | Status | Actual result |
+| --- | --- | --- |
+| `npm run test:e2e -- --reporter=line` | PASS | 29 tests passed in 2.0 minutes on the Nuxt development server. |
+| Full Playwright suite against `node .output/server/index.mjs` | PASS | The same 29 tests passed in 1.3 minutes on the built Nitro server, including axe and the combined patient-to-staff workflow. |
+| `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm run build` | PASS | All exited 0. |
+| `npm run test` and `npm run test:coverage` | PASS | 152 unit tests. Critical line coverage 982/1,101 (89.19%). Overall line coverage 1,039/2,004 (51.84%). |
+| Integration, pgTAP and database type snapshot | PASS | 4 integration tests, 503 pgTAP assertions across 10 files, and a matching generated database type snapshot. |
+| Deno lint, frozen check and frozen audit | PASS | 19 files linted, all three Edge entry points checked, and no known Deno dependency vulnerabilities reported. |
+| AWS SAM validation, packaging and handler smoke | PASS | Template validated and built in a separate clone. The packaged handler returned `failed/invalid_payload` before SES. |
+| Gitleaks source and production public-bundle scans | PASS | No matches in either scan. |
+| Full npm audit | FAIL | Exit 1 with the five previously recorded moderate findings and zero high or critical findings. The production high-severity threshold exited 0. |
+| Live AI, SES and cloud deployment | DEFERRED | Local verification used mock providers and synthetic records. Live provider calls and deployment remain outside the approved scope. |
+
+The combined workflow covered booking, intake submission, private upload, mock extraction and
+staff review, an assistant answer from the clinic's published policy, notification dispatch,
+task transitions, analytics and tenant isolation. The other browser checks covered account
+registration and recovery, invitations, rescheduling and cancellation, private realtime,
+simultaneous writes and accessibility. Application source needed no changes for this recheck.

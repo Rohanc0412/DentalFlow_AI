@@ -45,7 +45,9 @@ Nuxt UI and Tailwind power the Vue interface. Zod validates inputs and typed con
 
 ![Staff overview with fictional clinic operations](docs/assets/screenshots/staff-dashboard.jpg)
 
-See the [application gallery](docs/screenshots.md) for the patient and staff workflows with synthetic records.
+See the [application gallery](docs/screenshots.md) for the redesigned patient portal, staff workspace,
+and mobile navigation with synthetic records. The [UI modernization notes](docs/ui-modernization.md)
+describe the shared layouts, presentation components, and accessibility checks.
 
 ## Local setup from a fresh clone
 

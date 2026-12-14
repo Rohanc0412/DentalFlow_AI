@@ -1,6 +1,8 @@
 # Application screenshots
 
-These images show the running local DentalFlow AI application at 1440 × 1000 in Chromium. Accounts, clinic records and documents are fictional. Extraction, assistant generation and email dispatch used mock adapters. The local application and Supabase services served the pages.
+These images show the redesigned local DentalFlow AI application in Chromium. Desktop captures use
+a 1440-pixel viewport and mobile captures use a 375-pixel viewport. Accounts, clinic records and
+documents are fictional. Extraction, assistant generation and email dispatch used mock adapters.
 
 ## Patient experience
 
@@ -31,4 +33,10 @@ These images show the running local DentalFlow AI application at 1440 × 1000 in
 | [Task management](assets/screenshots/task-management.jpg)                    | Clinic task list and assignment controls                    |
 | [Operational analytics](assets/screenshots/operational-analytics.jpg)        | Clinic-local metrics and chart controls                     |
 
-[Repeat the demo](demo-guide.md) · [Verification evidence](final-verification.md)
+## Mobile layouts
+
+- [Patient dashboard](assets/screenshots/mobile-patient-dashboard.jpg)
+- [Patient navigation](assets/screenshots/mobile-patient-navigation.jpg)
+- [Staff navigation](assets/screenshots/mobile-staff-navigation.jpg)
+
+[Repeat the demo](demo-guide.md) · [UI verification](ui-modernization.md)

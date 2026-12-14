@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { PublishedPolicySource } from '~/shared/assistant.schema'
-definePageMeta({ middleware: 'clinic-access', clinicRole: 'patient' })
+definePageMeta({ middleware: 'clinic-access', clinicRole: 'patient', layout: 'patient' })
 useHead({ title: 'Policy source | DentalFlow AI' })
 const clinic = useSchedulingClinic('patient')
 const route = useRoute()

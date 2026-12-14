@@ -164,7 +164,7 @@ function workflow(row: Awaited<ReturnType<typeof listTasks>>['records'][number])
       @dismiss="editor = false"
     />
 
-    <div class="flex flex-wrap gap-3 rounded-xl border border-default bg-default p-4">
+    <div class="flex flex-wrap gap-3 surface p-4">
       <label v-if="!queue" class="grid gap-1 text-sm"
         >Status
         <select v-model="filters.status" class="rounded-md border border-default bg-default p-2">
@@ -232,7 +232,7 @@ function workflow(row: Awaited<ReturnType<typeof listTasks>>['records'][number])
       <li
         v-for="task in data.records"
         :key="task.id"
-        class="grid gap-3 rounded-lg border border-default bg-default p-4 sm:grid-cols-[minmax(0,1fr)_auto]"
+        class="grid gap-3 surface p-4 sm:grid-cols-[minmax(0,1fr)_auto]"
       >
         <div class="min-w-0">
           <div class="flex flex-wrap items-center gap-2">

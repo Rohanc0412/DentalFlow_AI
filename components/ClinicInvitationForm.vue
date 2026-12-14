@@ -25,10 +25,7 @@ function createInvitation() {
 </script>
 
 <template>
-  <section
-    aria-labelledby="invite-heading"
-    class="mt-8 max-w-lg rounded-xl border border-default bg-default p-5"
-  >
+  <section aria-labelledby="invite-heading" class="mt-8 max-w-lg surface p-5">
     <h2 id="invite-heading" class="text-xl font-medium">Invite a clinic team member</h2>
     <p class="mt-2 text-sm text-muted">
       Share the generated link with the recipient. It expires after three days.

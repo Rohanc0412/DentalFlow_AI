@@ -126,11 +126,7 @@ const listLocation = computed(() => ({
         </p>
         <p v-else-if="!data?.documents.length" class="text-muted">No documents found.</p>
         <ul v-else class="grid gap-3 sm:grid-cols-2">
-          <li
-            v-for="doc in data.documents"
-            :key="doc.id"
-            class="min-w-0 rounded-xl border border-default bg-default p-4"
-          >
+          <li v-for="doc in data.documents" :key="doc.id" class="min-w-0 surface p-4">
             <NuxtLink
               :to="{ ...listLocation, query: { ...listLocation.query, document: doc.id } }"
               class="font-semibold break-all text-primary underline"
