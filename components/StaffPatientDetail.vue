@@ -65,11 +65,7 @@ function selectPanel(next: PatientPanel) {
       <p v-else-if="!data?.records.length" class="text-muted">No records in this section.</p>
       <ul v-else class="grid gap-2">
         <template v-if="data.panel === 'upcoming' || data.panel === 'history'">
-          <li
-            v-for="visit in data.records"
-            :key="visit.id"
-            class="rounded-lg border border-default bg-default p-4"
-          >
+          <li v-for="visit in data.records" :key="visit.id" class="surface p-4">
             <NuxtLink
               :to="staffLocation(clinic, 'appointments', { visit: visit.id })"
               class="font-medium text-primary underline"
@@ -82,11 +78,7 @@ function selectPanel(next: PatientPanel) {
           </li>
         </template>
         <template v-else-if="data.panel === 'intake'">
-          <li
-            v-for="form in data.records"
-            :key="form.id ?? ''"
-            class="rounded-lg border border-default bg-default p-4"
-          >
+          <li v-for="form in data.records" :key="form.id ?? ''" class="surface p-4">
             <p class="font-medium">{{ form.service_name ?? 'Appointment intake' }}</p>
             <p v-if="form.status" class="text-sm">
               {{ INTAKE_STATUS_LABELS[form.status] }} · Version {{ form.version }}
@@ -100,11 +92,7 @@ function selectPanel(next: PatientPanel) {
           </li>
         </template>
         <template v-else-if="data.panel === 'documents'">
-          <li
-            v-for="doc in data.records"
-            :key="doc.id"
-            class="rounded-lg border border-default bg-default p-4"
-          >
+          <li v-for="doc in data.records" :key="doc.id" class="surface p-4">
             <NuxtLink
               :to="staffLocation(clinic, 'documents', { document: doc.id })"
               class="break-all font-medium text-primary underline"
@@ -119,11 +107,7 @@ function selectPanel(next: PatientPanel) {
           </li>
         </template>
         <template v-else-if="data.panel === 'tasks'">
-          <li
-            v-for="task in data.records"
-            :key="task.id"
-            class="rounded-lg border border-default bg-default p-4"
-          >
+          <li v-for="task in data.records" :key="task.id" class="surface p-4">
             <p class="font-medium">{{ task.title }}</p>
             <p class="mt-1 text-sm">
               {{ staffLabel(task.status) }} · {{ staffLabel(task.priority) }}

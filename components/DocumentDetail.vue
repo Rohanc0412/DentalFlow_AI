@@ -108,9 +108,9 @@ function remove() {
   <p v-if="removed" role="status">{{ message }}</p>
   <p v-else-if="status === 'error'" role="alert" class="text-error">The document is unavailable.</p>
   <p v-else-if="!doc" role="status" class="text-muted">Loading document…</p>
-  <article v-else class="space-y-4 rounded-xl border border-default bg-default p-5">
+  <article v-else class="space-y-4 surface p-5">
     <header class="space-y-2">
-      <h2 class="text-xl font-semibold break-all">
+      <h2 class="section-title break-words">
         {{ doc.original_filename ?? 'Fictional document' }}
       </h2>
       <p v-if="doc.patientName">{{ doc.patientName }}</p>
@@ -146,7 +146,7 @@ function remove() {
         Delete document
       </UButton>
     </div>
-    <div v-if="confirmDelete" class="space-y-2">
+    <div v-if="confirmDelete" class="space-y-2 rounded-xl border border-red-200 bg-red-50 p-3">
       <p>Delete this fictional document and its processing job?</p>
       <div class="flex flex-wrap gap-2">
         <UButton color="error" :disabled="busy" @click="remove">Confirm deletion</UButton>
@@ -165,7 +165,7 @@ function remove() {
     <p v-if="error" role="alert" class="text-sm text-error">{{ error }}</p>
     <p v-if="message" role="status" class="text-sm text-success">{{ message }}</p>
     <div v-if="staff" class="grid gap-4 md:grid-cols-2">
-      <section class="min-w-0 space-y-3 rounded-lg border border-default p-4">
+      <section class="min-w-0 space-y-3 rounded-xl border border-default bg-elevated p-3 sm:p-4">
         <h3 class="font-semibold">Original document</h3>
         <UButton variant="outline" :disabled="busy" @click="prepareLink('inline')">
           {{ preview ? 'Refresh preview' : 'Load preview' }}
@@ -189,7 +189,7 @@ function remove() {
           >Open original in a new tab</UButton
         >
       </section>
-      <section class="min-w-0 space-y-3 rounded-lg border border-default p-4">
+      <section class="min-w-0 space-y-3 rounded-xl border border-default bg-elevated p-3 sm:p-4">
         <h3 class="font-semibold">Extraction preview</h3>
         <p v-if="doc.job?.status !== 'succeeded'" class="text-sm text-muted">
           Extraction will appear after processing succeeds.

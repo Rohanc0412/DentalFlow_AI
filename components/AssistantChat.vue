@@ -78,7 +78,7 @@ onBeforeUnmount(() => request?.abort())
 </script>
 
 <template>
-  <main class="min-h-screen bg-elevated px-4 py-8">
+  <main class="px-4 py-6 sm:py-9">
     <div class="mx-auto max-w-3xl space-y-5">
       <NuxtLink
         :to="{ path: '/patient/dashboard', query: { clinic: clinicId } }"
@@ -86,14 +86,14 @@ onBeforeUnmount(() => request?.abort())
       >
         Patient portal
       </NuxtLink>
-      <header class="flex flex-wrap items-start justify-between gap-3">
+      <header class="surface flex flex-wrap items-start justify-between gap-3 p-4 sm:p-6">
         <div>
           <p class="text-sm text-primary">{{ clinicName }}</p>
-          <h1 class="text-3xl font-semibold">Clinic assistant</h1>
+          <h1 class="page-title mt-1">Clinic assistant</h1>
         </div>
         <UButton color="neutral" variant="outline" @click="reset">New conversation</UButton>
       </header>
-      <p class="text-sm text-muted">
+      <p class="rounded-xl border border-teal-200 bg-teal-50 px-4 py-3 text-sm text-muted">
         Fictional demo. Ask about clinic policies only. Use synthetic information and do not use
         this assistant for clinical care.
       </p>
@@ -112,17 +112,24 @@ onBeforeUnmount(() => request?.abort())
           {{ assistance.error.value }}
         </p>
       </div>
-      <div v-if="turns.length === 0" class="flex flex-wrap gap-2" aria-label="Suggested questions">
-        <UButton
-          v-for="question in suggested"
-          :key="question"
-          variant="soft"
-          :disabled="pending || !interactive"
-          @click="ask(question)"
-        >
-          {{ question }}
-        </UButton>
-      </div>
+      <section
+        v-if="turns.length === 0"
+        aria-label="Suggested questions"
+        class="surface p-4 sm:p-6"
+      >
+        <h2 class="section-title mb-3">Suggested questions</h2>
+        <div class="flex flex-wrap gap-2">
+          <UButton
+            v-for="question in suggested"
+            :key="question"
+            variant="soft"
+            :disabled="pending || !interactive"
+            @click="ask(question)"
+          >
+            {{ question }}
+          </UButton>
+        </div>
+      </section>
 
       <ol
         v-if="turns.length"
@@ -136,15 +143,20 @@ onBeforeUnmount(() => request?.abort())
           :key="index + ':' + turn.question"
           class="space-y-2 break-words"
         >
-          <p class="ml-auto w-fit max-w-[90%] rounded-xl bg-primary/10 px-4 py-3">
+          <p
+            class="ml-auto w-fit max-w-[90%] rounded-2xl rounded-br-sm bg-clinic-dark px-4 py-3 text-white"
+          >
             <strong>You:</strong> {{ turn.question }}
           </p>
-          <article class="rounded-xl border border-default bg-default p-4">
-            <h2 class="mb-2 text-sm font-semibold">Clinic assistant</h2>
+          <article class="surface rounded-bl-sm p-4 sm:p-5">
+            <h2 class="mb-2 flex items-center gap-2 text-sm font-bold text-clinic-dark">
+              <UIcon name="i-portal-message" class="size-4" aria-hidden="true" />
+              Clinic assistant
+            </h2>
             <p>{{ turn.reply.answer }}</p>
             <ul v-if="turn.reply.sources.length" aria-label="Sources" class="mt-3 space-y-2">
               <li v-for="source in turn.reply.sources" :key="source.id">
-                <details class="rounded border border-default p-2">
+                <details class="rounded-lg border border-default bg-elevated px-3 py-2">
                   <summary class="cursor-pointer text-sm font-medium">{{ source.title }}</summary>
                   <p v-if="source.heading" class="mt-2 text-sm font-medium">{{ source.heading }}</p>
                   <blockquote class="mt-2 text-sm">{{ source.excerpt }}</blockquote>
@@ -163,14 +175,22 @@ onBeforeUnmount(() => request?.abort())
           </article>
         </li>
       </ol>
-      <p v-if="pending" role="status" class="text-sm text-muted">Searching published policies…</p>
+      <p
+        v-if="pending"
+        role="status"
+        class="surface flex items-center gap-2 px-4 py-2.5 text-sm text-muted"
+      >
+        <UIcon
+          name="i-portal-loading"
+          class="size-4 text-primary motion-safe:animate-spin"
+          aria-hidden="true"
+        />
+        Searching published policies…
+      </p>
       <p v-if="error" role="alert" class="text-sm text-error">
         {{ error }} You can resend your question.
       </p>
-      <form
-        class="space-y-2 rounded-xl border border-default bg-default p-4"
-        @submit.prevent="ask(message)"
-      >
+      <form class="surface space-y-2 p-4 sm:p-5" @submit.prevent="ask(message)">
         <label for="assistant-question" class="font-medium">Your question</label>
         <textarea
           id="assistant-question"
@@ -180,13 +200,17 @@ onBeforeUnmount(() => request?.abort())
           required
           :maxlength="MAX_ASSISTANT_QUESTION"
           :readonly="pending || !interactive"
-          class="block w-full rounded-md border border-default bg-default p-2"
+          class="block w-full rounded-lg border border-default bg-clinic-canvas p-3"
         ></textarea>
         <div class="flex flex-wrap items-center justify-between gap-2">
           <span class="text-sm text-muted"
             >{{ message.length }} / {{ MAX_ASSISTANT_QUESTION }}</span
           >
-          <UButton type="submit" :loading="pending" :disabled="!interactive || !message.trim()"
+          <UButton
+            type="submit"
+            :loading="pending"
+            :disabled="!interactive || !message.trim()"
+            trailing-icon="i-portal-arrow"
             >Send question</UButton
           >
         </div>

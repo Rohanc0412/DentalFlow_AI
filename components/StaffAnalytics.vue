@@ -96,10 +96,7 @@ function applyFilters() {
         {{ item.label }}
       </UButton>
     </div>
-    <form
-      class="flex flex-wrap items-end gap-3 rounded-xl border border-default bg-default p-4"
-      @submit.prevent="applyFilters"
-    >
+    <form class="flex flex-wrap items-end gap-3 surface p-4" @submit.prevent="applyFilters">
       <label class="grid gap-1 text-sm"
         >Date range
         <select
@@ -182,16 +179,12 @@ function applyFilters() {
         Approval reflects a staff review decision. Estimated costs use recorded live usage.
       </p>
       <dl class="grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-4">
-        <div
+        <DashboardMetric
           v-for="(value, label) in data.metrics"
           :key="label"
-          class="rounded-xl border border-default bg-default p-3 sm:p-4"
-        >
-          <dt class="text-sm font-medium">{{ label }}</dt>
-          <dd class="mt-2 text-xl font-semibold tabular-nums" :data-metric="label">
-            {{ value === null ? 'Unavailable' : value.toLocaleString('en-US') }}
-          </dd>
-        </div>
+          :label="label"
+          :value="value === null ? 'Unavailable' : value.toLocaleString('en-US')"
+        />
       </dl>
       <div class="grid min-w-0 gap-4 xl:grid-cols-2">
         <AnalyticsChart

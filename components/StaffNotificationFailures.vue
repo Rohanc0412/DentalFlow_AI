@@ -47,11 +47,7 @@ const timezone = computed(() => context.data.value?.timezone ?? 'UTC')
       No failed or uncertain sends match this selection.
     </p>
     <ul v-else class="grid gap-2">
-      <li
-        v-for="job in data.records"
-        :key="job.id"
-        class="rounded-lg border border-default bg-default p-4"
-      >
+      <li v-for="job in data.records" :key="job.id" class="surface p-4">
         <h2 class="font-semibold">
           {{ staffLabel(job.event_type) }} · {{ staffLabel(job.status) }}
         </h2>

@@ -28,8 +28,14 @@ watchEffect(async (onCleanup) => {
       datasets: [
         {
           data: entries.map(([, value]) => value),
-          backgroundColor: '#0d9488',
-          borderColor: '#0f766e',
+          backgroundColor: line.value ? 'rgba(13, 148, 136, 0.14)' : '#0d9488',
+          borderColor: '#115e59',
+          borderWidth: 2,
+          borderRadius: 5,
+          pointBackgroundColor: '#115e59',
+          pointRadius: 3,
+          tension: 0.25,
+          fill: line.value,
         },
       ],
     },
@@ -40,14 +46,18 @@ watchEffect(async (onCleanup) => {
       indexAxis: line.value ? 'x' : 'y',
       scales: line.value
         ? {
+            x: { grid: { display: false } },
             y: {
+              grid: { color: '#e2e8f0' },
               beginAtZero: true,
               ticks: { precision: 0 },
               title: { display: true, text: 'Appointments' },
             },
           }
         : {
+            y: { grid: { display: false } },
             x: {
+              grid: { color: '#e2e8f0' },
               beginAtZero: true,
               ticks: { precision: 0 },
               title: { display: true, text: 'Records' },
@@ -60,8 +70,8 @@ watchEffect(async (onCleanup) => {
 </script>
 
 <template>
-  <section class="min-w-0 rounded-xl border border-default bg-default p-4">
-    <h2 class="font-semibold">{{ label }}</h2>
+  <section class="surface min-w-0 p-4 sm:p-5">
+    <h2 class="section-title">{{ label }}</h2>
     <p v-if="!populated" class="py-4 text-sm text-muted">No matching records in this range.</p>
     <template v-else>
       <div class="relative mt-4 h-56 min-w-0">

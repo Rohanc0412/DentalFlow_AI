@@ -45,11 +45,7 @@ function applyFilter() {
     <p v-else-if="pending" role="status" class="text-muted">Loading activity…</p>
     <p v-else-if="!data?.records.length" class="text-muted">No matching activity.</p>
     <ul v-else class="grid gap-2">
-      <li
-        v-for="row in data.records"
-        :key="row.id"
-        class="rounded-lg border border-default bg-default p-4"
-      >
+      <li v-for="row in data.records" :key="row.id" class="surface p-4">
         <h2 class="font-medium">{{ staffLabel(row.action.replaceAll('.', ' ')) }}</h2>
         <p class="mt-1 text-sm">
           {{ formatClinicTime(row.created_at, timezone) }} ·

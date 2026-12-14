@@ -152,7 +152,7 @@ async function apply(action: Action) {
       <header class="flex flex-wrap items-start justify-between gap-3">
         <div>
           <p class="text-sm text-primary">{{ clinicName }}</p>
-          <h1 class="text-3xl font-semibold">Clinic knowledge</h1>
+          <h1 class="page-title">Clinic knowledge</h1>
         </div>
         <UButton :disabled="busy || !interactive" @click="select()">New document</UButton>
       </header>
@@ -166,7 +166,7 @@ async function apply(action: Action) {
         <UButton variant="outline" @click="refresh()">Retry</UButton>
       </div>
       <div class="grid gap-5 lg:grid-cols-[1fr_1.1fr]">
-        <section class="min-w-0 rounded-xl border border-default bg-default p-4">
+        <section class="min-w-0 surface p-4">
           <h2 class="mb-3 font-semibold">Policy documents</h2>
           <p v-if="!documents?.length && status === 'success'" class="text-sm text-muted">
             No documents yet.
@@ -194,7 +194,7 @@ async function apply(action: Action) {
             </li>
           </ul>
         </section>
-        <section class="min-w-0 space-y-4 rounded-xl border border-default bg-default p-4">
+        <section class="min-w-0 space-y-4 surface p-4">
           <h2 class="font-semibold">{{ selected ? 'Policy editor' : 'New policy' }}</h2>
           <p v-if="selected?.published" class="text-sm text-muted">
             Saving changes withdraws this version until the new version is ingested and published.

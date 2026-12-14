@@ -51,7 +51,7 @@ async function markRead(id?: string) {
       <header class="mt-4 flex flex-wrap items-start justify-between gap-4">
         <div>
           <p class="text-sm font-medium text-primary">{{ clinic.clinicName }}</p>
-          <h1 class="mt-1 text-3xl font-semibold tracking-tight">Notifications</h1>
+          <h1 class="mt-1 page-title">Notifications</h1>
           <p v-if="data" aria-live="polite" class="mt-2 text-sm text-muted">
             {{ data.unread }} unread
           </p>
@@ -73,11 +73,7 @@ async function markRead(id?: string) {
       <p v-else-if="!data" role="status" class="mt-6 text-muted">Loading notifications…</p>
       <p v-else-if="!data.items.length" class="mt-6 text-muted">You have no notifications.</p>
       <ul v-else class="mt-6 space-y-3" aria-label="Recent notifications">
-        <li
-          v-for="item in data.items"
-          :key="item.id"
-          class="rounded-xl border border-default bg-default p-4"
-        >
+        <li v-for="item in data.items" :key="item.id" class="surface p-4">
           <div class="flex flex-wrap items-start justify-between gap-3">
             <div>
               <p :class="{ 'font-semibold': !item.read_at }">{{ item.message }}</p>

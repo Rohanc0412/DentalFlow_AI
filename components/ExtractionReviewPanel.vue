@@ -146,7 +146,7 @@ async function save(decision: Decision) {
     <UButton variant="outline" @click="refresh()">Refresh extraction</UButton>
   </template>
   <template v-else-if="data && result">
-    <div class="space-y-2 break-words">
+    <div class="space-y-2 rounded-xl border border-default bg-default p-3 break-words">
       <UBadge variant="subtle">{{ labels[data.extraction.review_status] }}</UBadge>
       <p class="text-sm text-muted">
         {{ data.extraction.provider === 'mock' ? 'Deterministic mock' : data.extraction.provider }}
@@ -162,8 +162,10 @@ async function save(decision: Decision) {
         <strong>Ambiguous</strong>
         {{ result.ambiguousFields.map((field) => extractionFieldLabels[field]).join(', ') }}
       </p>
-      <details>
-        <summary class="cursor-pointer font-medium">Original extraction and evidence</summary>
+      <details class="rounded-lg bg-elevated p-2.5">
+        <summary class="cursor-pointer font-semibold text-primary">
+          Original extraction and evidence
+        </summary>
         <dl class="mt-2 space-y-2 text-sm">
           <div v-for="key in extractionFieldSchema.options" :key="key">
             <dt class="font-medium">{{ extractionFieldLabels[key] }}</dt>
@@ -180,7 +182,10 @@ async function save(decision: Decision) {
       </details>
     </div>
 
-    <fieldset :disabled="!editable || pending" class="space-y-3">
+    <fieldset
+      :disabled="!editable || pending"
+      class="min-w-0 space-y-3 rounded-xl border border-default bg-default p-3"
+    >
       <legend class="font-semibold">
         {{ editable ? 'Verified fields' : 'Saved review fields' }}
       </legend>
@@ -272,7 +277,7 @@ async function save(decision: Decision) {
       v-if="confirmation"
       role="group"
       aria-labelledby="review-confirmation"
-      class="space-y-2 rounded border border-default p-3"
+      class="space-y-2 rounded-xl border border-teal-200 bg-teal-50 p-3"
     >
       <p id="review-confirmation">{{ decisions[confirmation] }} for this fictional document?</p>
       <div class="flex flex-wrap gap-2">

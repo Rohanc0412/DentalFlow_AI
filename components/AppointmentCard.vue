@@ -19,14 +19,30 @@ const actions = computed(() => appointmentActions(props.appointment, props.staff
 </script>
 
 <template>
-  <article class="space-y-3 rounded-xl border border-default bg-default p-4">
+  <article class="surface space-y-3 p-4">
     <div class="flex flex-wrap items-start justify-between gap-2">
-      <h3 class="font-semibold">{{ appointment.serviceName }}</h3>
-      <UBadge :color="appointment.status === 'cancelled' ? 'neutral' : 'primary'" variant="soft">
+      <div class="flex min-w-0 items-center gap-2.5">
+        <span class="icon-tile size-8"
+          ><UIcon name="i-portal-calendar" class="size-4" aria-hidden="true"
+        /></span>
+        <h3 class="font-bold break-words">{{ appointment.serviceName }}</h3>
+      </div>
+      <UBadge
+        :color="
+          appointment.status === 'cancelled'
+            ? 'neutral'
+            : appointment.status === 'no_show'
+              ? 'warning'
+              : ['confirmed', 'completed'].includes(appointment.status)
+                ? 'success'
+                : 'primary'
+        "
+        variant="soft"
+      >
         {{ APPOINTMENT_STATUS_LABELS[appointment.status] }}
       </UBadge>
     </div>
-    <div class="space-y-1 text-sm">
+    <div class="space-y-1 border-t border-default pt-2.5 text-sm text-muted">
       <p>
         {{ formatClinicTime(appointment.startsAt, timezone) }} to
         {{ formatClinicTime(appointment.endsAt, timezone, false) }}

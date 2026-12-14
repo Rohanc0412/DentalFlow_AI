@@ -45,10 +45,7 @@ function changePage(offset: number) {
   <main class="min-h-screen bg-elevated px-4 py-8">
     <div class="mx-auto max-w-5xl space-y-5">
       <SchedulingHeader :clinic="clinic" title="Intake review queue" />
-      <form
-        class="flex flex-wrap items-end gap-3 rounded-xl border border-default bg-default p-4"
-        @submit.prevent="applySearch"
-      >
+      <form class="flex flex-wrap items-end gap-3 surface p-4" @submit.prevent="applySearch">
         <div class="min-w-0 flex-1 basis-48 space-y-1">
           <label for="intake-search" class="block text-sm font-medium"
             >Search by patient name</label
@@ -79,11 +76,7 @@ function changePage(offset: number) {
         No intake submissions match this view.
       </p>
       <ul v-else class="grid gap-3 md:grid-cols-2">
-        <li
-          v-for="form in data.forms"
-          :key="form.id"
-          class="space-y-2 rounded-xl border border-default bg-default p-4"
-        >
+        <li v-for="form in data.forms" :key="form.id" class="space-y-2 surface p-4">
           <div class="flex flex-wrap items-start justify-between gap-2">
             <h2 class="font-semibold wrap-anywhere">{{ form.patientName }}</h2>
             <UBadge variant="soft">{{ INTAKE_STATUS_LABELS[form.status] }}</UBadge>

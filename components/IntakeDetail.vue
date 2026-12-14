@@ -82,10 +82,7 @@ async function reviewed() {
       <p v-else-if="!data || (status === 'pending' && !notice)" role="status" class="text-muted">
         Loading intake…
       </p>
-      <article
-        v-if="data && !error"
-        class="space-y-5 rounded-xl border border-default bg-default p-4 sm:p-6"
-      >
+      <article v-if="data && !error" class="space-y-5 surface p-4 sm:p-6">
         <div class="space-y-1">
           <div class="flex flex-wrap items-center gap-2">
             <h2 class="text-lg font-semibold">{{ data.appointment.serviceName }}</h2>

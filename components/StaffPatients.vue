@@ -36,10 +36,7 @@ function applySearch() {
     <p v-if="error" role="alert" class="text-error">The patient list could not be loaded.</p>
     <p v-else-if="pending" role="status" class="text-muted">Loading patients…</p>
     <p v-else-if="!data?.records.length" class="text-muted">No matching patients.</p>
-    <ul
-      v-else
-      class="divide-y divide-default overflow-hidden rounded-xl border border-default bg-default"
-    >
+    <ul v-else class="divide-y divide-default overflow-hidden surface">
       <li v-for="patient in data.records" :key="patient.id">
         <NuxtLink
           :to="staffLocation(clinic, 'patients/' + patient.id)"

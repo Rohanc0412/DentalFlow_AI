@@ -27,6 +27,17 @@ async function refreshOverview() {
 }
 const live = useAppointmentRealtime(props.clinic.clinicId, refreshOverview, 'operations')
 const { pending: updating, error: updateError, submit } = useAuthForm()
+const priorityMetrics = [
+  { label: 'Appointments today', icon: 'i-portal-calendar' },
+  { label: 'Upcoming today', icon: 'i-portal-clock' },
+  { label: 'Intake awaiting review', icon: 'i-portal-clipboard' },
+  { label: 'Open tasks', icon: 'i-portal-queue' },
+]
+const additionalMetrics = computed(() =>
+  Object.entries(data.value?.overview.metrics ?? {}).filter(
+    ([label]) => !priorityMetrics.some((item) => item.label === label),
+  ),
+)
 const title = CLINIC_PORTAL_TITLES[props.clinic.role]
 useHead({ title: title + ' | DentalFlow AI' })
 
@@ -61,16 +72,19 @@ async function updateStatus(id: string, status: AppointmentStatus) {
 
 <template>
   <main class="mx-auto max-w-7xl space-y-7 px-4 py-8 sm:px-7">
-    <header class="flex flex-wrap items-end justify-between gap-4">
+    <header class="surface flex flex-wrap items-end justify-between gap-4 bg-teal-50 p-5 sm:p-6">
       <div>
         <p class="text-sm font-medium text-primary">{{ clinic.clinicName }}</p>
-        <h1 class="mt-1 text-3xl font-semibold tracking-tight">{{ title }}</h1>
+        <h1 class="page-title mt-1">{{ title }}</h1>
         <p class="mt-2 text-sm text-muted">
           Fictional demo. Use synthetic information only. For administrative use.
         </p>
       </div>
       <div class="flex flex-wrap items-center gap-3">
-        <span class="text-sm text-muted" role="status">
+        <span
+          class="rounded-full bg-default px-3 py-1 text-xs font-semibold text-muted"
+          role="status"
+        >
           {{
             live === 'live'
               ? 'Live updates active'
@@ -90,43 +104,46 @@ async function updateStatus(id: string, status: AppointmentStatus) {
     <template v-else>
       <section aria-labelledby="operations-today">
         <div class="mb-4 flex flex-wrap items-baseline justify-between gap-2">
-          <h2 id="operations-today" class="text-xl font-semibold">Daily operations</h2>
+          <h2 id="operations-today" class="section-title">Daily operations</h2>
           <p class="text-sm text-muted">
             {{ data.overview.startDay }} · {{ data.overview.timezone }}
           </p>
         </div>
         <dl class="grid grid-cols-2 gap-3 xl:grid-cols-4">
-          <div
-            v-for="(value, label) in data.overview.metrics"
-            :key="label"
-            class="rounded-xl border border-default bg-default p-3 sm:p-4"
-          >
-            <dt class="text-sm">
-              <NuxtLink
-                :to="metricLocation(label)"
-                class="font-medium text-primary hover:underline"
-                >{{ label }}</NuxtLink
-              >
-            </dt>
-            <dd class="mt-2 text-2xl font-semibold tabular-nums" :data-metric="label">
-              {{ value ?? '—' }}
-            </dd>
-          </div>
+          <DashboardMetric
+            v-for="item in priorityMetrics"
+            :key="item.label"
+            :label="item.label"
+            :value="data.overview.metrics[item.label] ?? '—'"
+            :to="metricLocation(item.label)"
+            :icon="item.icon"
+          />
         </dl>
+        <details class="surface mt-3 p-3">
+          <summary class="cursor-pointer rounded text-sm font-semibold text-primary">
+            More daily metrics
+          </summary>
+          <dl class="mt-3 grid grid-cols-2 gap-3 xl:grid-cols-4">
+            <DashboardMetric
+              v-for="[label, value] in additionalMetrics"
+              :key="label"
+              :label="label"
+              :value="value ?? '—'"
+              :to="metricLocation(label)"
+            />
+          </dl>
+        </details>
       </section>
 
       <section aria-labelledby="today-schedule" class="space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
-          <h2 id="today-schedule" class="text-xl font-semibold">Today's appointment schedule</h2>
+          <h2 id="today-schedule" class="section-title">Today's appointment schedule</h2>
           <UButton :to="staffLocation(clinic, 'appointments')" variant="outline"
             >Open schedule</UButton
           >
         </div>
         <p v-if="updateError" role="alert" class="text-error">{{ updateError }}</p>
-        <p
-          v-if="!data.schedule.appointments.length"
-          class="rounded-lg border border-default bg-default p-4 text-muted"
-        >
+        <p v-if="!data.schedule.appointments.length" class="empty-panel">
           No appointments are scheduled for this clinic day.
         </p>
         <div v-else class="grid gap-3 xl:grid-cols-2">
@@ -176,12 +193,9 @@ async function updateStatus(id: string, status: AppointmentStatus) {
       </section>
     </template>
     <div class="grid min-w-0 gap-4 xl:grid-cols-2">
-      <section
-        aria-labelledby="dashboard-work-queue"
-        class="rounded-xl border border-default bg-default p-4"
-      >
+      <section aria-labelledby="dashboard-work-queue" class="surface p-4 sm:p-5">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <h2 id="dashboard-work-queue" class="font-semibold">Work requiring attention</h2>
+          <h2 id="dashboard-work-queue" class="section-title">Work requiring attention</h2>
           <UButton :to="staffLocation(clinic, 'work-queue')" variant="link"
             >Open work queue</UButton
           >
@@ -199,10 +213,25 @@ async function updateStatus(id: string, status: AppointmentStatus) {
           <li
             v-for="item in queue.data.value.records.slice(0, 5)"
             :key="item.id"
-            class="py-2 text-sm"
+            class="flex items-start justify-between gap-3 py-2.5 text-sm"
           >
-            <p class="font-medium">{{ item.title }}</p>
-            <p v-if="item.patients" class="text-muted">{{ item.patients.name }}</p>
+            <div class="min-w-0">
+              <p class="font-semibold break-words">{{ item.title }}</p>
+              <p v-if="item.patients" class="text-muted">{{ item.patients.name }}</p>
+            </div>
+            <UBadge
+              :color="
+                item.priority === 'urgent'
+                  ? 'error'
+                  : item.priority === 'high'
+                    ? 'warning'
+                    : 'neutral'
+              "
+              variant="soft"
+              class="shrink-0 capitalize"
+            >
+              {{ item.priority }}
+            </UBadge>
           </li>
         </ul>
       </section>
