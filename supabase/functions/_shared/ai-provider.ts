@@ -25,6 +25,12 @@ export class ProviderError extends Error {
 }
 
 export type AnswerFormat = { instructions: string; name: string; schema: object }
+export type AnswerSource = {
+  citationId: string
+  title: string
+  heading: string | null
+  sentences: readonly string[]
+}
 
 export interface AIProvider {
   readonly name: ProviderName
@@ -32,7 +38,7 @@ export interface AIProvider {
   extractIntake(document: DocumentInput, signal: AbortSignal): Promise<ProviderResult>
   summarize(source: string, signal: AbortSignal): Promise<ProviderResult>
   generateAnswer(
-    source: string,
+    source: readonly AnswerSource[],
     question: string,
     signal: AbortSignal,
     format?: AnswerFormat,

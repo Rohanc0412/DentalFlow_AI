@@ -62,6 +62,8 @@ Copy-Item .env.example .env
 
 Create the local Edge worker settings, start Supabase, and add the local keys to `.env` using the [PowerShell setup guide](docs/local-setup.md). Then run `npm run dev` and open <http://127.0.0.1:3000>. Use `npm.cmd` and `npx.cmd` if PowerShell blocks the corresponding `.ps1` shims.
 
+The demo starts in mock mode. To use the OpenAI API and Claude for extraction and the patient assistant, follow the [live provider setup](docs/local-setup.md#enable-openai-and-claude-locally).
+
 | Fictional Harbor Dental account | Email                       | Local seed password suffix |
 | ------------------------------- | --------------------------- | -------------------------- |
 | Patient                         | `patient.a@example.invalid` | 1                          |

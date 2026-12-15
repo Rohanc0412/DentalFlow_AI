@@ -21,11 +21,14 @@ clinical decisions. Milestone 07 adds extraction to the existing private documen
    derives missing fields from null values. Staff verify all fields against the original,
    including quotes reported by a visual model. Processing results can contain missing or
    ambiguous data and still enter review.
-4. Prompt `intake-admin-v1` and schema `intake-extraction-v1` capture patient name, date of birth,
+4. Prompt `intake-admin-v2` and schema `intake-extraction-v1` capture patient name, date of birth,
    phone, email, reason for visit, allergies, medications, and emergency contact name and phone.
    They include missing fields, ambiguous fields, administrative summary and supporting quotes.
-   Source text is untrusted. A contradiction is flagged and its field is null. Type/format
-   validation alone does not establish accuracy.
+   An explicit absence such as “None reported” is a list item. Each quote copies one contiguous
+   passage, including when separate source lines support a single field. Source text is untrusted.
+   A contradiction is flagged and its field is null. Type/format validation alone does not
+   establish accuracy. A worker with the legacy `AI_PROMPT_VERSION=intake-admin-v1` setting runs
+   and records the current prompt.
 5. Primary success ends routing. Timeout, rate limiting and transient provider errors can retry
    within the worker deadline and then fall back. Invalid output routes to fallback without
    repeating malformed results. A token-limit rejection may try the alternate provider's

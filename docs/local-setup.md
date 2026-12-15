@@ -77,6 +77,31 @@ Get-Content -Raw supabase/seed-operations.sql |
 
 Use the actual local container name when you change the project ID. The [demo guide](demo-guide.md) creates an additional visit, intake, extracted file and notification records in the application and provides authenticated worker commands.
 
+## Enable OpenAI and Claude locally
+
+Use a disposable local stack with fictional files and policies. Live requests require separate
+approval. Enter the provider API keys directly in the ignored files and keep the existing local
+Supabase settings and worker secrets.
+
+| File                      | Settings                                                                   |
+| ------------------------- | -------------------------------------------------------------------------- |
+| `.env`                    | `NUXT_AI_MOCK_MODE=false`, `NUXT_OPENAI_API_KEY`, `NUXT_ANTHROPIC_API_KEY` |
+| `supabase/functions/.env` | `AI_MOCK_MODE=false`, `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`                |
+
+OpenAI GPT handles generation first and Claude handles eligible failures by default in both
+workflows. To select Claude first, set `NUXT_ASSISTANT_PRIMARY_PROVIDER=claude` and
+`NUXT_ASSISTANT_FALLBACK_PROVIDER=openai` in `.env`, and set `AI_PRIMARY_PROVIDER=claude` and
+`AI_FALLBACK_PROVIDER=openai` in the worker file. The assistant uses OpenAI for embeddings with
+either answer provider. Set `NUXT_OPENAI_EMBEDDING_MODEL` in `.env` and `OPENAI_EMBEDDING_MODEL`
+in the worker file to the same model, or use the default `text-embedding-3-small` in both.
+
+Restart Nuxt and reload the Edge runtime with the `functions serve` command above. Ingest and
+publish a fictional policy with live embeddings before testing `/patient/assistant`. For
+extraction, submit a fresh fictional upload and run `process-document` before opening the
+result in `/staff/documents`. Use the bounded [extraction smoke test](extraction-review.md#separately-authorized-live-provider-smoke-tests)
+and [assistant smoke test](assistant.md#separately-authorized-paid-smoke-test) to verify each
+provider separately and see its model and usage in local Studio.
+
 ## Test the application
 
 For the write-heavy browser tests, dedicate a local stack and keep the manual Nuxt port free. If the regular stack holds data, follow the [disposable stack instructions](milestone-11-testing.md#set-up-a-disposable-verification-stack) for alternate project and ports. Use `DENTALFLOW_E2E_PORT`, `DENTALFLOW_E2E_INBOX_PORT` and `DENTALFLOW_E2E_PROJECT` consistently with that configuration and the real Docker project. Load the same worker secrets into the terminal that starts Playwright. Run typecheck, build and Playwright sequentially because Nuxt generates shared files in `.nuxt`.
