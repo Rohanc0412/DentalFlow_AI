@@ -77,7 +77,7 @@ async function updateStatus(id: string, status: AppointmentStatus) {
         <p class="text-sm font-medium text-primary">{{ clinic.clinicName }}</p>
         <h1 class="page-title mt-1">{{ title }}</h1>
         <p class="mt-2 text-sm text-muted">
-          Fictional demo. Use synthetic information only. For administrative use.
+          Fictional clinic. Synthetic data only. Clinical use prohibited.
         </p>
       </div>
       <div class="flex flex-wrap items-center gap-3">

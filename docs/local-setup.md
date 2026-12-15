@@ -79,9 +79,9 @@ Use the actual local container name when you change the project ID. The [demo gu
 
 ## Enable OpenAI and Claude locally
 
-Use a disposable local stack with fictional files and policies. Live requests require separate
-approval. Enter the provider API keys directly in the ignored files and keep the existing local
-Supabase settings and worker secrets.
+Use fictional files and policies. Live verification requires approval. Enter the provider API keys
+directly in the ignored files and keep the existing local Supabase settings and worker secrets.
+Use a disposable stack for development tests and keep the interview database for its prepared fixtures.
 
 | File                      | Settings                                                                   |
 | ------------------------- | -------------------------------------------------------------------------- |
@@ -95,12 +95,18 @@ workflows. To select Claude first, set `NUXT_ASSISTANT_PRIMARY_PROVIDER=claude` 
 either answer provider. Set `NUXT_OPENAI_EMBEDDING_MODEL` in `.env` and `OPENAI_EMBEDDING_MODEL`
 in the worker file to the same model, or use the default `text-embedding-3-small` in both.
 
-Restart Nuxt and reload the Edge runtime with the `functions serve` command above. Ingest and
-publish a fictional policy with live embeddings before testing `/patient/assistant`. For
+Restart Nuxt and reload the Edge runtime with the `functions serve` command above. For an existing
+local database, check `npx.cmd --no-install supabase db push --local --dry-run` and apply any pending
+migrations to the verified loopback target with `npx.cmd --no-install supabase db push --local`.
+Ingest and publish a fictional policy with live embeddings before testing `/patient/assistant`. For
 extraction, submit a fresh fictional upload and run `process-document` before opening the
 result in `/staff/documents`. Use the bounded [extraction smoke test](extraction-review.md#separately-authorized-live-provider-smoke-tests)
 and [assistant smoke test](assistant.md#separately-authorized-paid-smoke-test) to verify each
 provider separately and see its model and usage in local Studio.
+
+After setup, the ignored files retain the settings across restarts. Start Docker Desktop, run
+`npx.cmd --no-install supabase start` and `npm.cmd run dev` from this checkout, then open the local
+app. Keep indexed policies in the local database so the assistant has sources after restarting.
 
 ## Test the application
 
@@ -135,7 +141,7 @@ Set secrets only in `.env` for Nuxt and `supabase/functions/.env` for Edge. The 
 | `NUXT_DOCUMENT_STORAGE_SECRET`                                                                                                                                               | Local Supabase secret key for uploads and signing                                                               | Required for file workflows / privileged |
 | `NUXT_DOCUMENT_LINK_SECONDS`                                                                                                                                                 | Signed link TTL in seconds, 1–120, default 60                                                                   | Optional / public policy                 |
 | `NUXT_KNOWLEDGE_WORKER_SECRET`                                                                                                                                               | Random string matching the Edge ingestion secret                                                                | Required for ingestion / secret          |
-| `AI_MOCK_MODE`, `NUXT_AI_MOCK_MODE`                                                                                                                                          | Enable deterministic assistant and embeddings locally. Nuxt override takes precedence                           | Defaults true / private config           |
+| `AI_MOCK_MODE`, `NUXT_AI_MOCK_MODE`                                                                                                                                          | Set `true` for deterministic assistant and embeddings. Nuxt override takes precedence                           | Live by default / private config         |
 | `NUXT_ALLOW_HOSTED_AI_MOCKS`                                                                                                                                                 | Explicit hosted mock mode opt-in                                                                                | Optional, false / private config         |
 | `NUXT_OPENAI_API_KEY`, `NUXT_ANTHROPIC_API_KEY`                                                                                                                              | Provider-issued keys for live answer routing and OpenAI query embeddings                                        | Live only / secret                       |
 | `OPENAI_EMBEDDING_MODEL`, `NUXT_OPENAI_EMBEDDING_MODEL`                                                                                                                      | Model ID, default `text-embedding-3-small` with 1,536 dimensions. Match Edge and reingest on mode/model changes | Optional for live / private config       |
@@ -148,7 +154,7 @@ Set secrets only in `.env` for Nuxt and `supabase/functions/.env` for Edge. The 
 | Edge variable                                                                                                                                                    | Use and format                                                                                  | Required / sensitive                              |
 | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------- |
 | `DOCUMENT_WORKER_SECRET`, `KNOWLEDGE_WORKER_SECRET`, `NOTIFICATION_WORKER_SECRET`                                                                                | Three distinct random strings, one per worker                                                   | Required for invoked worker / secret              |
-| `AI_MOCK_MODE`                                                                                                                                                   | Mock extraction and ingestion when true                                                         | Set true for demo / private config                |
+| `AI_MOCK_MODE`                                                                                                                                                   | Mock extraction and ingestion when true                                                         | Set true for mock testing / private config        |
 | `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`                                                                                                                            | Provider-issued keys for live extraction and OpenAI document embeddings                         | Live only / secret                                |
 | `OPENAI_EMBEDDING_MODEL`, `ASSISTANT_DAILY_BUDGET_MICRO_USD`                                                                                                     | Embedding model ID and ingestion budget as an integer in micro-USD                              | Optional / private config                         |
 | `AI_PRIMARY_PROVIDER`, `AI_FALLBACK_PROVIDER`, `AI_OPENAI_MODEL`, `AI_CLAUDE_MODEL`, `AI_PROMPT_VERSION`                                                         | Extraction routing, model IDs and prompt version identifier                                     | Optional / private config                         |

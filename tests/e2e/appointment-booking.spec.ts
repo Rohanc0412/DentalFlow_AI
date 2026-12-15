@@ -123,7 +123,7 @@ test('mobile booking, private staff updates, reschedule, status, and cancellatio
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375)
     await page.getByRole('button', { name: 'Confirm booking' }).click()
     await expect(page.getByText(/Appointment booked for.*9:00 AM EDT/)).toBeVisible()
-    const staffVisit = staff.getByRole('article').filter({ hasText: 'Demo exam' })
+    const staffVisit = staff.getByRole('article').filter({ hasText: 'Dental exam' })
     await expect(staffVisit).toContainText('9:00 AM EDT')
     await expect(mesa.getByText('No appointments match this view.')).toBeVisible()
     expect(

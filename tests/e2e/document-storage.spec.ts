@@ -199,7 +199,9 @@ test('mobile patient uploads and downloads; staff see the original and mock stat
       ).toBe('permanent')
       await staff.getByRole('button', { name: 'Refresh status' }).click()
       await expect(staff.getByText('Processing failed', { exact: true })).toBeVisible()
-      await expect(staff.getByText(/mock worker reported a permanent failure/)).toBeVisible()
+      await expect(
+        staff.getByText('Document processing failed or the original file was missing.'),
+      ).toBeVisible()
       await staff.getByRole('button', { name: 'Retry processing' }).click()
       await expect(
         staff.getByRole('status').filter({ hasText: 'Processing retry queued.' }),
@@ -213,7 +215,9 @@ test('mobile patient uploads and downloads; staff see the original and mock stat
         }),
       ).toBe('success')
       await staff.getByRole('button', { name: 'Refresh status' }).click()
-      await expect(staff.getByText(/Mock processing completed/)).toBeVisible()
+      await expect(
+        staff.getByText('Processing completed without an extraction record.'),
+      ).toBeVisible()
       expect(documentRow(id)).toBe(
         `ready:review_required:succeeded:2:1:${png.buffer.length}:image/png`,
       )

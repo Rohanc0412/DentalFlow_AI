@@ -9,19 +9,19 @@ create temporary table demo_accounts (
 
 insert into demo_accounts (user_id, clinic_id, role, name, email) values
   ('20000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000001',
-    'patient', 'Demo Patient A', 'patient.a@example.invalid'),
+    'patient', 'Morgan Reed', 'patient.a@example.invalid'),
   ('20000000-0000-4000-8000-000000000002', '10000000-0000-4000-8000-000000000001',
-    'staff', 'Demo Provider A', 'staff.a@example.invalid'),
+    'staff', 'Avery Ellis', 'staff.a@example.invalid'),
   ('20000000-0000-4000-8000-000000000003', '10000000-0000-4000-8000-000000000001',
-    'admin', 'Demo Admin A', 'admin.a@example.invalid'),
+    'admin', 'Casey Lane', 'admin.a@example.invalid'),
   ('20000000-0000-4000-8000-000000000004', '10000000-0000-4000-8000-000000000002',
-    'patient', 'Demo Patient B', 'patient.b@example.invalid'),
+    'patient', 'Robin Hale', 'patient.b@example.invalid'),
   ('20000000-0000-4000-8000-000000000005', '10000000-0000-4000-8000-000000000002',
-    'staff', 'Demo Provider B', 'staff.b@example.invalid'),
+    'staff', 'Jordan Quinn', 'staff.b@example.invalid'),
   ('20000000-0000-4000-8000-000000000006', '10000000-0000-4000-8000-000000000002',
-    'admin', 'Demo Admin B', 'admin.b@example.invalid'),
+    'admin', 'Riley Brooks', 'admin.b@example.invalid'),
   ('20000000-0000-4000-8000-000000000007', null,
-    null, 'Demo Unassigned Account', 'unassigned@example.invalid');
+    null, 'Unassigned account', 'unassigned@example.invalid');
 
 insert into auth.users (
   instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
@@ -57,13 +57,13 @@ select clinic_id, user_id, role from demo_accounts where clinic_id is not null;
 
 insert into public.patients (id, clinic_id, user_id, name) values
   ('30000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000001',
-    '20000000-0000-4000-8000-000000000001', 'Demo Patient A'),
+    '20000000-0000-4000-8000-000000000001', 'Morgan Reed'),
   ('30000000-0000-4000-8000-000000000002', '10000000-0000-4000-8000-000000000001',
-    null, 'Unclaimed Demo Patient A'),
+    null, 'Unclaimed patient A'),
   ('30000000-0000-4000-8000-000000000003', '10000000-0000-4000-8000-000000000002',
-    '20000000-0000-4000-8000-000000000004', 'Demo Patient B'),
+    '20000000-0000-4000-8000-000000000004', 'Robin Hale'),
   ('30000000-0000-4000-8000-000000000004', '10000000-0000-4000-8000-000000000002',
-    null, 'Unclaimed Demo Patient B');
+    null, 'Unclaimed patient B');
 
 insert into public.providers (id, clinic_id, user_id, specialization) values
   ('40000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000001',
@@ -73,13 +73,13 @@ insert into public.providers (id, clinic_id, user_id, specialization) values
 
 insert into public.services (id, clinic_id, name, duration_minutes) values
   ('50000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000001',
-    'Demo exam', 30),
+    'Dental exam', 30),
   ('50000000-0000-4000-8000-000000000002', '10000000-0000-4000-8000-000000000001',
-    'Demo cleaning', 45),
+    'Dental cleaning', 45),
   ('50000000-0000-4000-8000-000000000003', '10000000-0000-4000-8000-000000000002',
-    'Demo exam', 30),
+    'Dental exam', 30),
   ('50000000-0000-4000-8000-000000000004', '10000000-0000-4000-8000-000000000002',
-    'Demo cleaning', 45);
+    'Dental cleaning', 45);
 
 -- Each window starts at 9 a.m. in its clinic. Fixed UTC dates keep fixture comparisons stable.
 insert into public.availability (id, clinic_id, provider_id, starts_at, ends_at) values

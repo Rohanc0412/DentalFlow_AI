@@ -107,7 +107,7 @@ async function markRead(id?: string) {
           </NuxtLink>
         </li>
       </ul>
-      <p class="mt-8 text-sm text-muted">Fictional demo. Use synthetic information only.</p>
+      <p class="mt-8 text-sm text-muted">Fictional clinic. Synthetic data only.</p>
     </div>
   </main>
 </template>

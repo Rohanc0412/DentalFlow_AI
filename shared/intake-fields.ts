@@ -59,6 +59,6 @@ export const INTAKE_STEPS: { title: string; fields: IntakeFieldDefinition[] }[] 
 ]
 
 export const INTAKE_ACKNOWLEDGMENTS: Record<Acknowledgment, string> = {
-  accurate: 'I confirm that the fictional information is accurate for this demonstration.',
-  fictional: 'I confirm this form contains only synthetic data and is for demonstration only.',
+  accurate: 'I confirm the information is accurate for this fictional patient.',
+  fictional: 'I confirm this form contains only synthetic data.',
 }

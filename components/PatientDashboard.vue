@@ -63,7 +63,9 @@ function target(page: string) {
         <h2 class="page-title mt-2 break-words">
           Welcome{{ viewer?.name ? ', ' + viewer.name : '' }}
         </h2>
-        <p class="mt-2 text-sm text-muted">Fictional demo. Use synthetic information only.</p>
+        <p class="mt-2 text-sm text-muted">
+          Fictional clinic. Synthetic data only. Clinical use prohibited.
+        </p>
       </div>
       <NotificationBell :clinic-id="clinic.clinicId" />
     </header>

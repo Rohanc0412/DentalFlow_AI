@@ -91,7 +91,7 @@ export default defineNuxtConfig({
     awsRegion: 'us-east-1',
     awsNotificationFunction: '',
     openaiEmbeddingModel: process.env.OPENAI_EMBEDDING_MODEL ?? 'text-embedding-3-small',
-    aiMockMode: process.env.AI_MOCK_MODE ?? 'true',
+    aiMockMode: process.env.AI_MOCK_MODE ?? 'false',
     allowHostedAiMocks: 'false',
     assistantOpenaiModel: 'gpt-5.4-mini-2026-03-17',
     assistantClaudeModel: 'claude-haiku-4-5-20251001',

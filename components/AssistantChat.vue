@@ -94,8 +94,8 @@ onBeforeUnmount(() => request?.abort())
         <UButton color="neutral" variant="outline" @click="reset">New conversation</UButton>
       </header>
       <p class="rounded-xl border border-teal-200 bg-teal-50 px-4 py-3 text-sm text-muted">
-        Fictional demo. Ask about clinic policies only. Use synthetic information and do not use
-        this assistant for clinical care.
+        Ask about fictional clinic policies. Use synthetic information only. Clinical use is
+        prohibited.
       </p>
       <div>
         <UButton

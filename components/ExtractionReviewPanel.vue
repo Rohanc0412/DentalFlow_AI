@@ -140,7 +140,7 @@ async function save(decision: Decision) {
   <p v-if="status === 'pending'" role="status">Loading extraction…</p>
   <template v-else-if="error">
     <p v-if="error.statusCode === 404" class="text-sm text-muted">
-      Mock processing completed without an extraction record.
+      Processing completed without an extraction record.
     </p>
     <p v-else role="alert" class="text-sm text-error">The extraction could not be loaded.</p>
     <UButton variant="outline" @click="refresh()">Refresh extraction</UButton>

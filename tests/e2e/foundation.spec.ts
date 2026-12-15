@@ -17,7 +17,10 @@ test('the foundation renders in Chromium without browser or server errors', asyn
 
   expect(response?.status()).toBe(200)
   await expect(page.getByRole('heading', { level: 1, name: 'DentalFlow AI' })).toBeVisible()
-  await expect(page.getByText('Synthetic patient data only.', { exact: false })).toBeVisible()
+  await expect(
+    page.getByText('Fictional clinics. Synthetic data only. Clinical use prohibited.'),
+  ).toBeVisible()
+  await expect(page.locator('body')).not.toContainText(/\bdemo\b|demonstration/i)
   const html = await page.content()
   expect(html).not.toContain('openaiApiKey')
   expect(html).not.toContain('anthropicApiKey')

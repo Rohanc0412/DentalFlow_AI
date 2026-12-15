@@ -114,7 +114,7 @@ async function reviewed() {
           <p class="whitespace-pre-wrap wrap-anywhere text-sm">{{ correction }}</p>
         </div>
         <p class="text-sm font-medium">
-          Use fictional information only. This demonstration cannot be used for clinical care.
+          Use fictional information only. Clinical use is prohibited.
         </p>
         <p v-if="closedToChanges" class="text-sm text-muted">
           This appointment is closed to intake edits and submissions.

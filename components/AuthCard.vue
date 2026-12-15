@@ -16,7 +16,7 @@ onMounted(() => {
           <slot />
         </fieldset>
         <p class="mt-6 border-t border-default pt-4 text-xs leading-relaxed text-muted">
-          Fictional demo. Use synthetic information only. For demonstration use.
+          Fictional clinics. Synthetic data only. Clinical use prohibited.
         </p>
       </section>
     </div>

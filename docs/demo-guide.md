@@ -1,12 +1,22 @@
 # Local interview demonstration
 
+## Prepared live interview workspace
+
+Start Docker Desktop if needed. From the existing checkout, `npx.cmd --no-install supabase start` starts Supabase and its workers. Run `npm.cmd run dev` if the app is offline, then open <http://127.0.0.1:3000/login>. The private configuration already selects OpenAI with Claude fallback for AI and mock notification delivery. [Local accounts](local-setup.md#start-supabase-migrations-and-workers)
+
+- As Harbor patient, choose **Dental exam**, **Avery Ellis**, and **December 18, 2026** to show available times.
+- Ask **What are the opening hours?** in **Assistant**, expand **Opening hours**, and open **Inspect source (version 1)**.
+- As Harbor staff, open **Clinic documents**, select **Awaiting review**, and open `interview-intake.txt` to review the live OpenAI extraction.
+
+The remaining walkthrough uses a separate mock stack for repeatable practice.
+
 Use a dedicated local Supabase stack, fictional records and the mock providers. The [PowerShell setup](local-setup.md) starts Docker and Supabase, configures the three workers, loads base seeds and lists the local identities. On Docker Desktop versions with the CLI plugin, `docker desktop start` starts the engine. You can also start it from the Windows Start menu. Use `docker info` before following the setup.
 
 ## Before the interview
 
 - Open separate browser profiles for Harbor patient, Harbor staff, Harbor administrator and optionally Mesa staff. Use the fictional credentials in the [account table](local-setup.md#start-supabase-migrations-and-workers).
 - Load `supabase/seed-operations.sql` once in the dedicated stack for existing visits, tasks, a notification failure example and chart data. Fixed IDs keep replays from duplicating those rows.
-- Prepare a future Harbor window for **Demo Provider A**, four or five days out, using **Manage services and availability** in `/staff/appointments`. Use 09:00–12:00 clinic time so the example has available slots and future reminder jobs. Choose **Demo exam**.
+- Prepare a future Harbor window for **Avery Ellis**, four or five days out, using **Manage services and availability** in `/staff/appointments`. Use 09:00–12:00 clinic time so the example has available slots and future reminder jobs. Choose **Dental exam**.
 - Publish the fictional policy below. Prepare a second synthetic upload for a pending-review example if you wish to start the walkthrough from an already populated queue.
 - Run the [clinical workflow test](../tests/e2e/clinical-workflow.spec.ts) or the full browser suite before the session. Keep the [CI run](https://github.com/Rohanc0412/DentalFlow_AI/actions/runs/49178602997), [architecture](architecture.md) and [verified results](final-verification.md) bookmarked.
 
@@ -59,7 +69,7 @@ The document response should be `review_required`. Notification dispatch should 
 | Step | Page and action                                                                                                                                                          | Expected observation                                                                                                                               |
 | ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 1    | Open `/`, then `/login` as the Harbor patient                                                                                                                            | Fictional usage notice and patient portal                                                                                                          |
-| 2    | Open `/patient/book`, use Demo exam and Demo Provider A, choose the prepared day, **Find times**, select a slot and confirm                                              | New scheduled appointment. Outbox has booking confirmation and, for a sufficiently future date, two reminders                                      |
+| 2    | Open `/patient/book`, use Dental exam and Avery Ellis, choose the prepared day, **Find times**, select a slot and confirm                                                | New scheduled appointment. Outbox has booking confirmation and, for a sufficiently future date, two reminders                                      |
 | 3    | Open `/patient/appointments` and the booked visit's intake link, or use `/patient/intake`                                                                                | Editable intake draft for the visit                                                                                                                |
 | 4    | Fill sections using the [synthetic intake example](../tests/support/intake-fixture.ts). Mark both acknowledgments and submit                                             | Submitted version appears in the clinic review queue                                                                                               |
 | 5    | Open `/patient/documents`, upload the TXT file and open its detail. Run the document worker command                                                                      | Pending status before work and staff-review state after processing                                                                                 |

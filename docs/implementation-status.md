@@ -122,6 +122,76 @@ assistant unit suites now cover the revised request contracts and the existing o
 | Q.05 | PASS | `npm.cmd run test` passed 154 tests and `npm.cmd run build` completed. The disposable mock stack passed 503 pgTAP assertions and four integration tests. Generated database types matched the snapshot. The browser run initially exceeded its 60-second startup timeout. With a 120-second timeout in the disposable Playwright configuration, all 29 Chromium tests passed in 4.0 minutes. Mock retrieval again returned all expected sources for 58 supported cases and abstained on eight negative cases. |
 | Q.06 | PASS | Reviewed the project instructions, prompt version compatibility, related guides, and recorded live evidence. The CI checks remain configured. |
 
+### Live verification of `main` on 2026-12-15
+
+With owner approval, the bounded live smoke tests passed on `2d5081f` using a disposable local
+Supabase stack and fictional fixtures. Each provider ran as primary with fallback disabled. The
+extraction worker allowed one attempt per upload. Both results passed validation, entered staff
+review, preserved the reported absence of medications, and kept the original after approval.
+
+| Check | Status | Model | Observed result | Provider latency | Input / output tokens | Estimated cost |
+| --- | --- | --- | --- | ---: | ---: | ---: |
+| V07.08 | PASS | `gpt-5.4-mini-2026-03-17` | Extraction validated and approved | 2,384 ms | 640 / 301 | $0.001835 |
+| V07.08 | PASS | `claude-haiku-4-5-20251001` | Extraction validated and approved | 3,962 ms | 1,405 / 336 | $0.003085 |
+| M08.L | PASS | `text-embedding-3-small` | Ingested and published one fictional policy with a 1,536-dimensional vector | 758 ms | 11 / — | $0.000001 |
+| M08.L | PASS | `gpt-5.4-mini-2026-03-17` | Answered the supported question with one expected verbatim citation | 1,370 ms | 310 / 62 | $0.000512 |
+| M08.L | PASS | `claude-haiku-4-5-20251001` | Answered the supported paraphrase with the same citation | 1,886 ms | 544 / 64 | $0.000864 |
+| M08.L | PASS | `text-embedding-3-small` | The unsupported question returned `insufficient` with no citations and zero generation attempts | — | 7 / — | $0.000001 |
+
+The supported questions used eight and 12 query embedding tokens, respectively. The app's
+usage-based estimate for the full run was $0.006300, including embeddings. The two smoke runners
+exited 0. The disposable stack was stopped and its provider credentials were removed. Both regular
+local configuration files still have mock mode enabled. Independent owner walkthroughs remain
+pending. This tracker is the only tracked file changed for the verification.
+
+### Interview workspace on 2026-12-15
+
+The regular loopback workspace now runs the patient assistant, policy indexing and extraction with
+OpenAI primary and Claude fallback. The ignored Nuxt and Edge files share the OpenAI embedding
+model and matched worker secrets. The notification worker uses its local mock transport. The
+checked-in example explicitly opts into mocks for a fresh clone and CI continues to use mocks.
+The UI and seeded labels use product wording and retain the fictional-data and clinical-use notices.
+
+The local database was missing migrations `20261213000400` through `20261213000600`. A loopback
+dry run confirmed those three pending migrations. `supabase db push --local` applied them and
+brought the regular workspace to 15 migrations. The workspace used fixed-ID updates for the
+original fictional profiles, patients and services. Existing policy wording was revised through
+the authorized knowledge API. All 31 published fictional documents, including the existing ferry
+policy, now have 1,536-dimensional `text-embedding-3-small` vectors. A temporary quota of up to
+650,000 micro-USD covered indexing reservations. Both ignored files returned to the prior 200,000
+micro-USD setting. Reservations expire from the daily budget at midnight UTC.
+
+| Check | Status | Evidence |
+| --- | --- | --- |
+| V07.01–V07.07 | PASS | Chromium verified complete and ambiguous mock extraction, concurrent job invocation, file limits, approval and role isolation. Vitest and pgTAP covered provider error and timeout handling, fallback, validation and stale leases. |
+| V08.01, M08.L | PASS | The local authenticated knowledge workflow completed 32 live ingestions for 31 policies, including a wording correction. OpenAI reported 561 embedding tokens with a combined usage-based estimate of $0.000032. |
+| V08.02, V08.06, V08.08 | PASS | Mock Chromium checks covered failed ingestion and retry, instruction-like source text, unauthorized retrieval, and the HTTP 400 input and HTTP 429 quota responses. |
+| V08.03, V08.04 | PASS | Both clinics answered the opening-hours question via `gpt-5.4-mini-2026-03-17` and cited their own policy. Harbor's citation opened in Chromium. Answer generation and three query embeddings were estimated at $0.001478. |
+| V08.05 | PASS | The live assistant abstained on the unsupported helicopter parking question without sources or a generation attempt. |
+| V08.07 | PASS | `npm.cmd run assistant:evaluate -- --verbose` used mocks and returned all and only labeled sources for all 58 supported questions and abstained for all eight negative labels. Recall@8 was 0.9310 keyword and 1.0000 vector and hybrid for both clinics. Hybrid MRR@8 was 0.9080 for Harbor and 0.9483 for Mesa. |
+| V07.08 | PASS | The regular workspace uploaded the synthetic `interview-intake.txt` and OpenAI returned `review_required` after the missing migrations were applied. The authorized staff API confirmed the expected medication absence. The extraction used 640 input and 303 output tokens with an estimated cost of $0.001844. Claude was verified separately in the preceding smoke run. |
+| Q.01 | PASS | `npm.cmd run format:check` reported that all matched files use Prettier code style. |
+| Q.02 | PASS | `npm.cmd run lint` and `npm.cmd run typecheck` exited 0 with Nuxt 3.21.11. Deno 2.9.9 checked `process-document` and `generate-embedding` successfully. |
+| Q.03, Q.04 | PASS | Reviewed changes on `milestone-08/interview-readiness`, including the recaptured staff image. `git diff --check` passed. Both private configuration files are ignored. The public build had no matches for private configuration identifiers or credential patterns. |
+| Q.05 | PASS | `npm.cmd run test` passed 154 tests across 13 files. `npm.cmd run build` completed. A disposable local stack passed four integration tests and 503 pgTAP assertions. Generated database types matched the tracked snapshot. Chromium passed 27 of 29 checks in the first run. The two failures asserted the previous copy. With the updated assertions, the landing check passed on Nuxt dev and the document storage check passed in 8.7 seconds against the production build after a cold dev retest timed out. |
+| Q.06 | PASS | Reviewed `AGENTS.md`, `CLAUDE.md`, the first-run mock configuration, the local setup guide and the prepared walkthrough. |
+
+The Harbor scheduling API returned 11 bookable slots for the prepared December 18 morning.
+The synthetic extraction remains queued for staff review. The landing-page workspace image was
+recaptured using the prepared fictional clinic. Owner walkthroughs remain pending.
+
+Changed files include `.env.example`, `nuxt.config.ts`, `README.md`, `pages/index.vue`,
+`server/api/documents/index.post.ts`, `shared/intake-fields.ts`,
+`supabase/functions/generate-embedding/index.ts`, `supabase/seed.sql`, `supabase/seed-knowledge.sql`,
+and `scripts/assistant-evaluation.ts`. Updated Vue components are `AssistantChat.vue`, `AuthCard.vue`,
+`DocumentDetail.vue`, `DocumentPortal.vue`, `ExtractionReviewPanel.vue`, `IntakeDetail.vue`,
+`KnowledgeDocumentManager.vue`, `PatientDashboard.vue`, `PatientNotifications.vue`,
+`SchedulingHeader.vue` and `StaffDashboard.vue`. Updated Chromium fixture references are in
+`appointment-booking.spec.ts`, `document-storage.spec.ts`, `foundation.spec.ts`,
+`patient-intake.spec.ts` and `staff-operations.spec.ts`. Updated
+documentation includes `api-reference.md`, `appointments.md`, `demo-guide.md`, `intake.md`,
+`local-setup.md`, `staff-operations.md`, this tracker, and `assets/screenshots/staff-dashboard.jpg`.
+
 ## Repository and documentation review
 
 - The initial Git repository had an unborn `main` branch and zero configured remotes. The workspace

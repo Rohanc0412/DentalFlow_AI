@@ -55,7 +55,7 @@ Deno.serve(async (request) => {
   const mockSetting = workerMode(
     Deno.env.get('AI_MOCK_MODE'),
     Deno.env.get('DENO_DEPLOYMENT_ID'),
-    'true',
+    'false',
   )
   const dailyBudget = z.coerce
     .number()
@@ -67,6 +67,9 @@ Deno.serve(async (request) => {
     return respond(503, 'configuration')
   }
   const mock = mockSetting === 'true'
+  const openaiApiKey = Deno.env.get('OPENAI_API_KEY')
+  if (!mock && !openaiApiKey?.trim()) return respond(503, 'configuration')
+
   let model: string
   try {
     model = embeddingModel(mock, Deno.env.get('OPENAI_EMBEDDING_MODEL') ?? DEFAULT_EMBEDDING_MODEL)
@@ -130,7 +133,7 @@ Deno.serve(async (request) => {
       const embedded = await generateEmbeddings(
         pending.map(({ content, heading }) => (heading ? heading + '\n' + content : content)),
         model,
-        Deno.env.get('OPENAI_API_KEY'),
+        openaiApiKey,
         AbortSignal.timeout(15_000),
       )
       tokens = embedded.tokens

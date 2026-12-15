@@ -44,7 +44,7 @@ The application is a demo and is prohibited for clinical use.
 1. In the Harbor staff session, click **Clinic appointments** to open `/staff/appointments`.
    Click **Manage services and availability**, then **Provider availability**.
    Harbor administrators can open the same scheduling tools at `/admin/appointments`.
-2. Choose **Demo Provider A**. Choose an unused date at least two days ahead. Enter 9:00 a.m.
+2. Choose **Avery Ellis**. Choose an unused date at least two days ahead. Enter 9:00 a.m.
    and noon for that date under **Window starts** and **Window ends**. Click **Add availability
    window**. Expect **Availability window saved** and the new range in Harbor clinic time.
    Entering an end before the start should show a validation error.
@@ -52,7 +52,7 @@ The application is a demo and is prohibited for clinical use.
    **Live updates on**. In the Mesa staff session, open its **Clinic appointments** and choose
    the same date. Wait for **Live updates on** there too.
 4. In the Harbor patient session, click **Book an appointment** to open `/patient/book`.
-   Choose **Demo exam (30 min)**, **Demo Provider A**, and the date you opened. Click **Find times**.
+   Choose **Dental exam (30 min)**, **Avery Ellis**, and the date you opened. Click **Find times**.
    The first time should be 9:00 a.m. and the last possible start should be 11:30 a.m. The
    times should display EDT or EST as appropriate for Harbor. An unused date with no provider
    window should return an empty list.
