@@ -76,7 +76,17 @@ const selected = ref<Awaited<ReturnType<typeof getTask>>>()
 const notice = ref('')
 const loadError = ref('')
 const editing = ref(false)
+const refreshing = ref(false)
 const live = useAppointmentRealtime(clinicId, refresh, 'operations')
+
+async function refreshTasks() {
+  refreshing.value = true
+  try {
+    await refresh()
+  } finally {
+    refreshing.value = false
+  }
+}
 
 function startNew() {
   selected.value = undefined
@@ -139,7 +149,7 @@ function workflow(row: Awaited<ReturnType<typeof listTasks>>['records'][number])
       <UButton v-if="!queue" :disabled="!timezone || !directory.data.value" @click="startNew"
         >New task</UButton
       >
-      <UButton variant="outline" :loading="pending" @click="refresh()">Refresh tasks</UButton>
+      <UButton variant="outline" :loading="refreshing" @click="refreshTasks">Refresh tasks</UButton>
       <UButton v-if="patientId" :to="staffLocation(clinic, 'tasks')" variant="outline"
         >Clear patient filter</UButton
       >
@@ -226,7 +236,7 @@ function workflow(row: Awaited<ReturnType<typeof listTasks>>['records'][number])
     </div>
 
     <p v-if="error" role="alert" class="text-error">Tasks could not be loaded.</p>
-    <p v-else-if="pending" role="status" class="text-muted">Loading tasks…</p>
+    <p v-else-if="pending && !data" role="status" class="text-muted">Loading tasks…</p>
     <p v-else-if="!data?.records.length" class="text-muted">No tasks match these filters.</p>
     <ul v-else class="grid gap-2">
       <li

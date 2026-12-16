@@ -1862,3 +1862,58 @@ and fetches the current list on renewal.
   test data. Resetting that disposable database resolved both failures. Reviewed
   `git status --short`, `git diff --stat`, and `git diff --check`. This UI fix changes
   `components/AppointmentBoard.vue` and this entry.
+
+#### Staff dashboard work queue refresh
+
+The work queue shows its loading message before the first result and keeps its rows visible during
+subsequent refreshes.
+
+- V10.06 · PASS · Chromium held the initial queue request and verified its loading message.
+  After the live stream renewed, Chromium held the background request and verified that the queue
+  row remained visible at the same position.
+- Q.01–Q.06 · PASS · Formatting in the verification checkout, lint, typecheck, production
+  build, 154 unit tests, and both staff operations Chromium tests passed. Reviewed
+  `git status --short`, `git diff --stat`, and `git diff --check`. The fix changes
+  `components/StaffDashboard.vue` and this entry.
+
+#### Live refresh audit
+
+Audited the appointment board, staff dashboards, and administrative Tasks and Work Queue views
+that subscribe to the live stream. Task rows now remain visible during routine refreshes. The task
+and overview buttons show progress for clicks, and trend charts keep their current drawing when
+the refreshed values are identical.
+
+- V10.06 · PASS · Chromium held requests across live renewals on Tasks, Work Queue, and the
+  dashboard. Existing rows stayed visible and in position and the refresh buttons stayed steady.
+  The dashboard chart kept its existing drawing for identical results and redrew after values
+  changed.
+- Q.01–Q.06 · PASS · Formatting in the verification checkout, lint, typecheck, production
+  build, 154 unit tests, and both staff operations Chromium tests passed. Reviewed
+  `git status --short`, `git diff --stat`, and `git diff --check`. The audit changed
+  `components/StaffTasks.vue`, `components/StaffDashboard.vue`,
+  `components/AnalyticsChart.vue`, and this entry.
+
+#### Appointment count labels
+
+The dashboard labels the daily total **Appointments today (including cancellations)** and the
+future scheduled or confirmed count **Remaining visits today**.
+
+- V10.03 · PASS · Chromium verified both labels and their corresponding API values and
+  destination filters at 375 and 1440 pixels.
+- Q.01–Q.06 · PASS · Formatting, lint, typecheck, production build, 154 unit tests, and
+  three staff workflow and accessibility Chromium tests passed. Reviewed `git status --short`,
+  `git diff --stat`, and `git diff --check`. The wording change updates
+  `components/StaffDashboard.vue`, the two affected browser specs, and this entry.
+
+#### Patient portal refresh audit
+
+- V04.06 · PASS · At 375 pixels, Chromium held the background fetch after a live stream renewal
+  on both Visits and Intake. The appointment cards stayed visible at the same position. The
+  Overview appointment card also stayed in place across a 23-second observation.
+- Patient Documents · PASS · `components/DocumentPortal.vue` keeps loaded rows visible while
+  a refresh is in progress. Chromium paused the manual Documents request at 375 pixels and
+  verified that the existing row stayed visible in the same position.
+- Q.01–Q.06 · PASS · Formatting, lint, typecheck, production build, 154 unit tests, and four
+  patient accessibility and private document Chromium tests passed. Reviewed
+  `git status --short`, `git diff --stat`, and `git diff --check`. The patient portal fix
+  changes `components/DocumentPortal.vue` and this entry.

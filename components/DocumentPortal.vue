@@ -121,9 +121,7 @@ const listLocation = computed(() => ({
         <p v-if="listStatus === 'error'" role="alert" class="text-error">
           Documents could not be loaded.
         </p>
-        <p v-else-if="listStatus !== 'success'" role="status" class="text-muted">
-          Loading documents…
-        </p>
+        <p v-else-if="!data" role="status" class="text-muted">Loading documents…</p>
         <p v-else-if="!data?.documents.length" class="text-muted">No documents found.</p>
         <ul v-else class="grid gap-3 sm:grid-cols-2">
           <li v-for="doc in data.documents" :key="doc.id" class="min-w-0 surface p-4">

@@ -60,7 +60,7 @@ test('staff see a new authorized appointment live and can follow it to a patient
     await page.goto(dashboard)
     await expect(page.getByRole('heading', { name: 'Staff portal' })).toBeVisible()
     await expect(page.getByText('Live updates active', { exact: true })).toBeVisible()
-    const today = page.locator('[data-metric="Appointments today"]')
+    const today = page.locator('[data-metric="Appointments today (including cancellations)"]')
     const created = await patient.request.post('/api/appointments', {
       headers: origin,
       data: { clinicId: HARBOR, providerId: PROVIDER, serviceId: SERVICE, startsAt },
@@ -174,7 +174,9 @@ test('mobile clinic staff can filter analytics and assign and close an administr
     await expect(page.getByText('The clinic overview could not be loaded.')).toBeVisible()
     await page.unroute(overviewRequest)
     await page.getByRole('button', { name: 'Refresh overview' }).click()
-    await expect(page.locator('[data-metric="Appointments today"]')).toBeVisible()
+    await expect(
+      page.locator('[data-metric="Appointments today (including cancellations)"]'),
+    ).toBeVisible()
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(375)
     await openMenuItem('Patients')
     await page.getByLabel('Patient name').fill('Morgan Reed')

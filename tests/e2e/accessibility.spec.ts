@@ -99,7 +99,11 @@ test('staff analytics fits all widths and the mobile menu responds to the keyboa
     await inspect(page, `/staff/analytics?clinic=${harbor}`, 'Appointments')
   }
   await page.setViewportSize({ width: 375, height: 812 })
-  await inspect(page, `/staff/dashboard?clinic=${harbor}`, 'Appointments today')
+  await inspect(
+    page,
+    `/staff/dashboard?clinic=${harbor}`,
+    'Appointments today (including cancellations)',
+  )
   const menu = page.getByRole('button', { name: 'Menu', exact: true })
   await expect(menu).toBeEnabled()
   await menu.press('Enter')

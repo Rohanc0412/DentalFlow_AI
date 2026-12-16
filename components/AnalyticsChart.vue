@@ -5,13 +5,22 @@ import { staffLabel } from '~/shared/staff-navigation'
 const props = defineProps<{ label: string; values: Record<string, number> }>()
 const canvas = useTemplateRef('canvas')
 const line = computed(() => props.label.includes('by clinic day'))
-const points = computed(() => Object.entries(props.values).sort(([a], [b]) => a.localeCompare(b)))
+const points = computed<[string, number][]>((previous) => {
+  const entries = Object.entries(props.values).sort(([a], [b]) => a.localeCompare(b))
+  if (!previous || previous.length !== entries.length) return entries
+  return entries.every(
+    ([label, value], index) => previous[index]?.[0] === label && previous[index]?.[1] === value,
+  )
+    ? previous
+    : entries
+})
 const populated = computed(() => points.value.some(([, count]) => count > 0))
 let chart: ChartInstance | undefined
 
 watchEffect(async (onCleanup) => {
   const element = canvas.value
   const entries = points.value
+  const isLine = line.value
   if (!element || !entries.length) return
   let cancelled = false
   onCleanup(() => {
@@ -22,20 +31,20 @@ watchEffect(async (onCleanup) => {
   const { default: Chart } = await import('chart.js/auto')
   if (cancelled) return
   chart = new Chart(element, {
-    type: line.value ? 'line' : 'bar',
+    type: isLine ? 'line' : 'bar',
     data: {
       labels: entries.map(([label]) => staffLabel(label)),
       datasets: [
         {
           data: entries.map(([, value]) => value),
-          backgroundColor: line.value ? 'rgba(13, 148, 136, 0.14)' : '#0d9488',
+          backgroundColor: isLine ? 'rgba(13, 148, 136, 0.14)' : '#0d9488',
           borderColor: '#115e59',
           borderWidth: 2,
           borderRadius: 5,
           pointBackgroundColor: '#115e59',
           pointRadius: 3,
           tension: 0.25,
-          fill: line.value,
+          fill: isLine,
         },
       ],
     },
@@ -43,8 +52,8 @@ watchEffect(async (onCleanup) => {
       responsive: true,
       maintainAspectRatio: false,
       animation: false,
-      indexAxis: line.value ? 'x' : 'y',
-      scales: line.value
+      indexAxis: isLine ? 'x' : 'y',
+      scales: isLine
         ? {
             x: { grid: { display: false } },
             y: {

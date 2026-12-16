@@ -22,14 +22,27 @@ const trend = useFetch<AnalyticsResult>('/api/analytics/appointments', {
   query: { clinicId: props.clinic.clinicId, preset: 'week' },
   server: false,
 })
+const refreshing = ref(false)
 async function refreshOverview() {
   await Promise.all([refresh(), queue.refresh(), trend.refresh()])
+}
+async function refreshManually() {
+  refreshing.value = true
+  try {
+    await refreshOverview()
+  } finally {
+    refreshing.value = false
+  }
 }
 const live = useAppointmentRealtime(props.clinic.clinicId, refreshOverview, 'operations')
 const { pending: updating, error: updateError, submit } = useAuthForm()
 const priorityMetrics = [
-  { label: 'Appointments today', icon: 'i-portal-calendar' },
-  { label: 'Upcoming today', icon: 'i-portal-clock' },
+  {
+    label: 'Appointments today',
+    displayLabel: 'Appointments today (including cancellations)',
+    icon: 'i-portal-calendar',
+  },
+  { label: 'Upcoming today', displayLabel: 'Remaining visits today', icon: 'i-portal-clock' },
   { label: 'Intake awaiting review', icon: 'i-portal-clipboard' },
   { label: 'Open tasks', icon: 'i-portal-queue' },
 ]
@@ -93,7 +106,7 @@ async function updateStatus(id: string, status: AppointmentStatus) {
                 : 'Connecting live updates'
           }}
         </span>
-        <UButton variant="outline" :loading="pending" @click="refreshOverview"
+        <UButton variant="outline" :loading="refreshing" @click="refreshManually"
           >Refresh overview</UButton
         >
       </div>
@@ -113,7 +126,7 @@ async function updateStatus(id: string, status: AppointmentStatus) {
           <DashboardMetric
             v-for="item in priorityMetrics"
             :key="item.label"
-            :label="item.label"
+            :label="item.displayLabel ?? item.label"
             :value="data.overview.metrics[item.label] ?? '—'"
             :to="metricLocation(item.label)"
             :icon="item.icon"
@@ -203,7 +216,11 @@ async function updateStatus(id: string, status: AppointmentStatus) {
         <p v-if="queue.error.value" role="alert" class="text-sm text-error">
           The queue could not be loaded.
         </p>
-        <p v-else-if="queue.pending.value" role="status" class="text-sm text-muted">
+        <p
+          v-else-if="queue.pending.value && !queue.data.value"
+          role="status"
+          class="text-sm text-muted"
+        >
           Loading work queue…
         </p>
         <p v-else-if="!queue.data.value?.records.length" class="text-sm text-muted">
