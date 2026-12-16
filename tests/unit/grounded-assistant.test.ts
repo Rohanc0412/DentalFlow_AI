@@ -5,6 +5,8 @@ import {
   generateEmbeddings,
 } from '../../supabase/functions/_shared/embedding.service'
 import { ProviderError, type AIProvider } from '../../supabase/functions/_shared/ai-provider'
+import { readAIConfig } from '../../supabase/functions/_shared/ai-config'
+import { createHttpProvider } from '../../supabase/functions/_shared/http-ai.provider'
 import {
   buildAssistantContext,
   hasConflictingPolicies,
@@ -108,6 +110,7 @@ describe('retrieval and grounded answers', () => {
     for (const evidence of [
       [{ citationId: 'invented', quote: hours.content }],
       [{ citationId: 'hours', quote: 'Harbor is open on Sundays.' }],
+      Array.from({ length: 5 }, () => valid.evidence[0]),
       [],
     ])
       expect(() => validateGroundedAnswer({ status: 'answered', evidence }, context)).toThrow(
@@ -182,11 +185,24 @@ describe('retrieval and grounded answers', () => {
     expect(primary).toHaveBeenCalledTimes(1)
     expect(fallback).toHaveBeenCalledTimes(1)
     const [primaryArgs, fallbackArgs] = [primary.mock.calls[0], fallback.mock.calls[0]]
+    expect(primaryArgs?.[0]).toEqual([
+      {
+        citationId: hours.chunk_id,
+        title: hours.title,
+        heading: hours.heading,
+        sentences: [hours.content],
+      },
+    ])
     expect([primaryArgs?.[0], primaryArgs?.[1], primaryArgs?.[3]]).toEqual([
       fallbackArgs?.[0],
       fallbackArgs?.[1],
       fallbackArgs?.[3],
     ])
+    expect(primaryArgs?.[3]?.instructions).toContain('at most 4 evidence quotes')
+    expect(primaryArgs?.[3]?.schema).toMatchObject({
+      properties: { evidence: { type: 'array' } },
+    })
+    expect(primaryArgs?.[3]?.schema).not.toHaveProperty('properties.evidence.maxItems')
     expect(record.mock.calls.map((call) => call.at(-1))).toEqual(['invalid_output', 'answered'])
     fallback.mockClear()
     primary.mockResolvedValueOnce({
@@ -203,5 +219,41 @@ describe('retrieval and grounded answers', () => {
       { status: 'answered' },
     )
     expect(fallback).not.toHaveBeenCalled()
+  })
+
+  it('sends policy sentences to Claude as a JSON array and validates its citation', async () => {
+    const config = readAIConfig({ AI_MOCK_MODE: 'false' })
+    if (!config) throw new Error('Invalid test provider configuration')
+    const request = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(Response.json({ input_tokens: 20 }))
+      .mockResolvedValueOnce(
+        Response.json({
+          model: config.AI_CLAUDE_MODEL,
+          stop_reason: 'end_turn',
+          content: [{ type: 'text', text: JSON.stringify(valid) }],
+        }),
+      )
+    const provider = createHttpProvider('claude', 'test-placeholder', config, request)
+    const result = await routeGroundedAnswer(
+      'When is Harbor open?',
+      [{ ...hours, sentences: [hours.content] }],
+      [provider],
+      signal(),
+      vi.fn(),
+    )
+    expect(result).toMatchObject({ status: 'answered', answer: hours.content })
+    const payload = JSON.parse(String(request.mock.calls[1]?.[1]?.body))
+    expect(JSON.parse(payload.messages[0].content[0].text)).toEqual({
+      question: 'When is Harbor open?',
+      source: [
+        {
+          citationId: hours.chunk_id,
+          title: hours.title,
+          heading: hours.heading,
+          sentences: [hours.content],
+        },
+      ],
+    })
   })
 })

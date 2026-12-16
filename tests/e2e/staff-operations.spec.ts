@@ -77,9 +77,9 @@ test('staff see a new authorized appointment live and can follow it to a patient
           })
           .and(page.locator('[href*="' + appointment + '"]')),
       })
-      await expect(card).toContainText('Demo Patient A')
+      await expect(card).toContainText('Morgan Reed')
       await card.getByRole('link', { name: 'Patient documents' }).click()
-      await expect(page.getByRole('heading', { name: 'Demo Patient A' })).toBeVisible()
+      await expect(page.getByRole('heading', { name: 'Morgan Reed' })).toBeVisible()
     } else {
       await expect(today).toBeVisible()
       await page.getByRole('link', { name: 'Patients', exact: true }).click()
@@ -177,10 +177,10 @@ test('mobile clinic staff can filter analytics and assign and close an administr
     await expect(page.locator('[data-metric="Appointments today"]')).toBeVisible()
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(375)
     await openMenuItem('Patients')
-    await page.getByLabel('Patient name').fill('Demo Patient A')
+    await page.getByLabel('Patient name').fill('Morgan Reed')
     await page.getByRole('button', { name: 'Search patients' }).click()
-    await page.getByRole('link', { name: 'Demo Patient A', exact: true }).click()
-    await expect(page.getByRole('heading', { name: 'Demo Patient A' })).toBeVisible()
+    await page.getByRole('link', { name: 'Morgan Reed', exact: true }).click()
+    await expect(page.getByRole('heading', { name: 'Morgan Reed' })).toBeVisible()
     await openMenuItem('Tasks')
     await page.getByRole('button', { name: 'New task' }).click()
     await editor.getByLabel('Title').fill(title)
@@ -196,7 +196,7 @@ test('mobile clinic staff can filter analytics and assign and close an administr
     if (!createdId) throw new Error('The task response omitted its ID.')
     const task = page.getByRole('listitem').filter({ hasText: title })
     await expect(task).toContainText('Urgent')
-    await expect(task).toContainText('Demo Provider A')
+    await expect(task).toContainText('Avery Ellis')
     await task.getByRole('button', { name: 'Edit task' }).click()
     await editor.getByRole('combobox', { name: 'Status', exact: true }).selectOption('in_progress')
     await editor.getByRole('button', { name: 'Save task' }).click()
@@ -229,7 +229,7 @@ test('mobile clinic staff can filter analytics and assign and close an administr
     expect(
       (
         await page.request.get('/api/staff/patients', {
-          params: { clinicId: HARBOR, page: 2, search: 'Demo Patient A' },
+          params: { clinicId: HARBOR, page: 2, search: 'Morgan Reed' },
         })
       ).status(),
     ).toBe(200)

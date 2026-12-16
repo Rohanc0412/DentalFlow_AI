@@ -8,7 +8,7 @@ export default defineEventHandler(async (event) => {
   if (!documentUploadsEnabled(event)) {
     throw createError({
       statusCode: 403,
-      statusMessage: 'Document uploads are disabled for this demo.',
+      statusMessage: 'Document uploads are unavailable.',
     })
   }
   await enforceApiRateLimit(event, client, 'document_upload')

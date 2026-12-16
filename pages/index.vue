@@ -57,7 +57,7 @@ const features = [
           class="mx-auto grid max-w-7xl items-center gap-9 px-4 py-12 sm:px-8 sm:py-16 lg:grid-cols-[0.95fr_1.15fr] lg:gap-12 lg:py-20"
         >
           <div>
-            <p class="text-sm font-semibold text-clinic-dark">Dental practice management demo</p>
+            <p class="text-sm font-semibold text-clinic-dark">Dental practice management</p>
             <h1
               class="mt-3 text-4xl leading-none font-bold tracking-tight text-clinic-ink sm:text-5xl"
             >
@@ -82,10 +82,7 @@ const features = [
                 class="mt-0.5 size-4 shrink-0 text-clinic-dark"
                 aria-hidden="true"
               />
-              <span
-                >Synthetic patient data only. For demonstration use. Clinical use is
-                prohibited.</span
-              >
+              <span>Fictional clinics. Synthetic data only. Clinical use prohibited.</span>
             </p>
           </div>
           <figure
@@ -125,7 +122,7 @@ const features = [
         class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-5 sm:px-8"
       >
         <p class="font-semibold">DentalFlow AI</p>
-        <p class="text-sm text-muted">Fictional clinic operations portfolio project</p>
+        <p class="text-sm text-muted">Fictional clinics</p>
       </div>
     </footer>
   </div>

@@ -9,7 +9,15 @@ import {
 import { extractionOutputSchema } from './intake-extraction.schema.ts'
 import { extractionPrompt } from './intake-extraction.prompt.ts'
 
-const responseFormat = z.toJSONSchema(extractionOutputSchema)
+const responseFormat = z.toJSONSchema(extractionOutputSchema, {
+  override: ({ jsonSchema }) => {
+    // Zod adds safe-integer bounds to the page field, which Claude's API rejects.
+    if (jsonSchema.type === 'integer') {
+      delete jsonSchema.minimum
+      delete jsonSchema.maximum
+    }
+  },
+})
 delete responseFormat.$schema
 const tokenCountSchema = z.object({ input_tokens: z.number().int().nonnegative() })
 const usageSchema = tokenCountSchema.extend({ output_tokens: z.number().int().nonnegative() })

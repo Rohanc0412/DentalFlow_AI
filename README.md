@@ -62,6 +62,8 @@ Copy-Item .env.example .env
 
 Create the local Edge worker settings, start Supabase, and add the local keys to `.env` using the [PowerShell setup guide](docs/local-setup.md). Then run `npm run dev` and open <http://127.0.0.1:3000>. Use `npm.cmd` and `npx.cmd` if PowerShell blocks the corresponding `.ps1` shims.
 
+The assistant defaults to live OpenAI with Claude fallback when the mode is omitted. The checked-in example opts into mocks so a fresh clone can run without provider credentials. Follow the [live provider setup](docs/local-setup.md#enable-openai-and-claude-locally) to configure both runtimes and index the policies.
+
 | Fictional Harbor Dental account | Email                       | Local seed password suffix |
 | ------------------------------- | --------------------------- | -------------------------- |
 | Patient                         | `patient.a@example.invalid` | 1                          |
@@ -87,4 +89,4 @@ Run integration and Playwright on a disposable stack with its worker settings. T
 
 ## Status and limitations
 
-The implemented application runs locally with real local Auth, Postgres, Storage and Realtime, plus deterministic mock AI and notification adapters. Cloud deployment and comparative benchmarking are deferred. Live provider behavior, model quality at scale, delivery and distributed performance require separate evidence. Future work includes labeled evaluations, a controlled hosted demo and approved SES delivery verification. See the [implementation tracker](docs/implementation-status.md) and [evaluation scope](docs/evaluation.md).
+The application uses local Auth, Postgres, Storage and Realtime. The interview workspace uses live AI and mock notification delivery. Automated verification uses deterministic AI and notification adapters. Cloud deployment, comparative benchmarking and SES delivery verification are deferred. See the [implementation tracker](docs/implementation-status.md) and [evaluation scope](docs/evaluation.md).

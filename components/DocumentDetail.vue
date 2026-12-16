@@ -26,8 +26,8 @@ onUnmounted(() => {
 })
 
 const failureLabels: Record<string, string> = {
-  temporary: 'The mock worker reported a temporary processing failure.',
-  permanent: 'The mock worker reported a permanent failure or the original was missing.',
+  temporary: 'Document processing failed temporarily.',
+  permanent: 'Document processing failed or the original file was missing.',
   lease_expired: 'The worker lease expired on the final attempt.',
   unsupported_document: 'The document type is unsupported.',
   document_limit: 'The document exceeds processing limits.',

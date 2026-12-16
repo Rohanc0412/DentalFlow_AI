@@ -1,12 +1,40 @@
 # Local interview demonstration
 
+## Prepared live interview workspace
+
+Start Docker Desktop if needed. From this checkout, run `npx.cmd --no-install supabase start` and
+`npm.cmd run dev` if the services are offline, then open <http://127.0.0.1:3000/login>.
+The prepared local logins and rehearsal details are in
+`%LOCALAPPDATA%\DentalFlowAI-Interview\walkthrough.md`. Keep that file private.
+
+- As the dedicated Harbor email patient, choose **Comprehensive Dental Exam** and **Dr. Maya Patel**.
+  Harbor booking windows are available on December 17, 18, and 21. Use December 21 for the main
+  walkthrough. If demonstrating booking, rescheduling, and cancellation emails, wait for each
+  email before making the next change so the outbox can dispatch the earlier event.
+- Ask **Where is the reception desk at Harbor Dental?**, expand **Arrival and check-in**, and open
+  the versioned source. Ask about helicopter parking to show how the assistant handles a question
+  outside the policy library.
+- As Harbor staff, open **Clinic documents** and select **Awaiting review** to inspect
+  `interview-intake-openai.txt`. Use the synthetic text file in the private walkthrough folder
+  for a fresh upload. Show staff approval or correction separately from the original extraction.
+- Open tasks, analytics, and admin activity. Switch to a Mesa account to show clinic-specific
+  records and policy answers.
+
+On the prepared workspace, OpenAI handles extraction and embeddings, and Claude handles assistant
+answers. The local notification scheduler checks due jobs once per minute while its AWS session
+is valid. Only the verified recipient on the deployed Lambda allowlist can receive SES emails.
+The inbox is the evidence of receipt. The application records SES acceptance separately.
+
+The remaining walkthrough uses a separate mock stack for repeatable practice and references the
+committed seed labels.
+
 Use a dedicated local Supabase stack, fictional records and the mock providers. The [PowerShell setup](local-setup.md) starts Docker and Supabase, configures the three workers, loads base seeds and lists the local identities. On Docker Desktop versions with the CLI plugin, `docker desktop start` starts the engine. You can also start it from the Windows Start menu. Use `docker info` before following the setup.
 
 ## Before the interview
 
 - Open separate browser profiles for Harbor patient, Harbor staff, Harbor administrator and optionally Mesa staff. Use the fictional credentials in the [account table](local-setup.md#start-supabase-migrations-and-workers).
 - Load `supabase/seed-operations.sql` once in the dedicated stack for existing visits, tasks, a notification failure example and chart data. Fixed IDs keep replays from duplicating those rows.
-- Prepare a future Harbor window for **Demo Provider A**, four or five days out, using **Manage services and availability** in `/staff/appointments`. Use 09:00–12:00 clinic time so the example has available slots and future reminder jobs. Choose **Demo exam**.
+- Prepare a future Harbor window for **Avery Ellis**, four or five days out, using **Manage services and availability** in `/staff/appointments`. Use 09:00–12:00 clinic time so the example has available slots and future reminder jobs. Choose **Dental exam**.
 - Publish the fictional policy below. Prepare a second synthetic upload for a pending-review example if you wish to start the walkthrough from an already populated queue.
 - Run the [clinical workflow test](../tests/e2e/clinical-workflow.spec.ts) or the full browser suite before the session. Keep the [CI run](https://github.com/Rohanc0412/DentalFlow_AI/actions/runs/49178602997), [architecture](architecture.md) and [verified results](final-verification.md) bookmarked.
 
@@ -59,7 +87,7 @@ The document response should be `review_required`. Notification dispatch should 
 | Step | Page and action                                                                                                                                                          | Expected observation                                                                                                                               |
 | ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 1    | Open `/`, then `/login` as the Harbor patient                                                                                                                            | Fictional usage notice and patient portal                                                                                                          |
-| 2    | Open `/patient/book`, use Demo exam and Demo Provider A, choose the prepared day, **Find times**, select a slot and confirm                                              | New scheduled appointment. Outbox has booking confirmation and, for a sufficiently future date, two reminders                                      |
+| 2    | Open `/patient/book`, use Dental exam and Avery Ellis, choose the prepared day, **Find times**, select a slot and confirm                                                | New scheduled appointment. Outbox has booking confirmation and, for a sufficiently future date, two reminders                                      |
 | 3    | Open `/patient/appointments` and the booked visit's intake link, or use `/patient/intake`                                                                                | Editable intake draft for the visit                                                                                                                |
 | 4    | Fill sections using the [synthetic intake example](../tests/support/intake-fixture.ts). Mark both acknowledgments and submit                                             | Submitted version appears in the clinic review queue                                                                                               |
 | 5    | Open `/patient/documents`, upload the TXT file and open its detail. Run the document worker command                                                                      | Pending status before work and staff-review state after processing                                                                                 |

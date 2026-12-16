@@ -11,6 +11,6 @@ defineProps<{ clinic: ClinicMembership; title: string }>()
     >
     <p class="text-sm font-medium text-primary">{{ clinic.clinicName }}</p>
     <h1 class="page-title">{{ title }}</h1>
-    <p class="text-sm text-muted">Fictional demo. Use synthetic information only.</p>
+    <p class="text-sm text-muted">Fictional clinic. Synthetic data only.</p>
   </header>
 </template>

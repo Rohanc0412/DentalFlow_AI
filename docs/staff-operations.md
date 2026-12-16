@@ -129,14 +129,14 @@ cross-tenant cache. The milestone specification does not require CSV export.
    cards with the schedule and the SQL below. Open a visit and go to the existing appointment
    detail or patient document panel. For a confirmed appointment, test **Check in**. Expect the
    existing appointment workflow to change the status and the dashboard to reflect the update.
-5. Open `/staff/patients`, search **Demo Patient A**, then open the profile. Use **Upcoming
+5. Open `/staff/patients`, search **Morgan Reed**, then open the profile. Use **Upcoming
    appointments**, **Appointment history**, **Intake**, **Documents** and **Tasks**. All results
    stay scoped to that patient and clinic. Start and submit intake as the synthetic patient
    using the [intake walkthrough](intake.md). The **Intake awaiting review** link opens the
    matching pending queue. Run the [mock extraction walkthrough](extraction-review.md) to create
    a review item and a failed job. Expect a single queue entry per review or terminal job, a
    document deep link, and a failure task that closes after successful retry.
-6. Open `/staff/tasks`, select **New task**, choose **Urgent**, assign **Demo Provider A** and
+6. Open `/staff/tasks`, select **New task**, choose **Urgent**, assign **Avery Ellis** and
    set a clinic-local due time in the past. Use a fictional note. Save and filter for overdue
    tasks. Edit it to **In progress**, save, then edit to **Completed**. Expect the work queue to
    exclude it and the task history to retain it. To check edit conflicts, open the same task in

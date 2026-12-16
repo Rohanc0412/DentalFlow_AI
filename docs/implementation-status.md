@@ -9,6 +9,189 @@ The milestone PDFs and [shared coding standards](CODING_STANDARDS.md) define the
 approval gates. The records below preserve the historical outcomes, approvals and explicit
 Milestone 15 scope exception.
 
+## Live AI provider follow-up on 2026-12-15
+
+The owner requested live OpenAI and Claude support for the existing Milestone 07 extraction and
+Milestone 08 assistant workflows. On `milestone-07/live-ai-providers`, the shared extraction
+adapter omits JSON Schema integer bounds rejected by Claude and keeps the runtime page check.
+The assistant sends a schema compatible with both providers, prompts for at most four evidence
+quotes, and enforces the limit and citation checks in the application. It records prompt
+version `grounded-policy-v2`. Both workflows retain OpenAI as the default primary and Claude
+as the default fallback. The [live setup guide](local-setup.md#enable-openai-and-claude-locally)
+documents private credentials and distinct Nuxt and Edge settings.
+
+Changed files are `.env.example`, `README.md`, `docs/local-setup.md`,
+`docs/implementation-status.md`, `server/services/grounded-answer.service.ts`,
+`supabase/functions/_shared/http-ai.provider.ts`, `tests/unit/document-extraction.test.ts`, and
+`tests/unit/grounded-assistant.test.ts`.
+
+| Check | Status | Evidence |
+| --- | --- | --- |
+| V07.01, V07.02 | PASS | `extraction-review.spec.ts` verified that complete and ambiguous fictional TXT uploads reached review with the expected fields and flags using the local mock worker. |
+| V07.03 | PASS | `document-extraction.test.ts` passed the injected failure, timeout and fallback cases. Mock HTTP assertions verified both generation and token-count URLs, the shared payload and the nullable integer schema sent to both APIs. |
+| V07.04, V07.05 | PASS | Playwright verified one concurrent completion and an idle duplicate, one mock PDF extraction and oversized TXT rejection. Vitest and pgTAP passed file validation and stale lease checks. |
+| V07.06, V07.07 | PASS | Playwright and pgTAP verified staff approval with preserved original data, denied unauthorized worker/review calls and checked tenant isolation. |
+| V07.08, M08.L | PASS | OpenAI passed after replacing its key. Claude passed after the extraction and answer corrections documented below. See the historical failures and later retests for the scope of each run. |
+| V08.01, V08.02 | PASS | `grounded-assistant.spec.ts` checked 1,536-dimensional ingestion, an expected 503 from a failed mock ingestion and successful retry. pgTAP passed atomic ingestion settlement checks. |
+| V08.03, V08.04 | PASS | Browser and unit cases passed rendered citations and current evidence validation. Browser and pgTAP denied unpublished or cross-clinic access. Vitest verified equivalent fallback prompts and rejected over-limit evidence. |
+| V08.05, V08.06 | PASS | Browser and unit checks passed for urgent, clinical and unsupported questions and for instruction-like policy content. The mock evaluation abstained on all eight negative labels. |
+| V08.07 | PASS | `npm.cmd run assistant:evaluate -- --verbose` evaluated 29 positive labels per clinic and returned all and only labeled sources for all 58. Mock Recall@8 was 0.9310 keyword and 1.0000 vector and hybrid for both clinics. Hybrid MRR@8 was 0.9425 for Harbor and 0.9080 for Mesa. |
+| V08.08 | PASS | Playwright observed HTTP 400 for oversized input and HTTP 429 after quota exhaustion. pgTAP verified usage reservations and budget denial. |
+| Q.01 | PASS | `npm.cmd run format:check` exited 0 with `All matched files use Prettier code style!`. |
+| Q.02 | PASS | `npm.cmd run lint` and `npm.cmd run typecheck` exited 0 using Nuxt 3.21.11. `npx.cmd --yes deno@2.9.9 check --no-lock --config supabase/functions/deno.json supabase/functions/process-document/index.ts supabase/functions/generate-embedding/index.ts` checked both entries and exited 0. |
+| Q.03 | PASS | `git status --short --branch --untracked-files=all` and `git diff --stat` showed only the eight scoped tracked files listed above. |
+| Q.04 | PASS | Full diff review and `git diff --check` passed. Pattern scans found zero credential matches in added lines and zero private provider config or credential matches in `.output/public`. |
+| Q.05 | PASS | `npm.cmd run test` passed 152 tests across 13 files. `npm.cmd run build` printed `Build complete!`. On the disposable stack, 15 migrations and two seeds applied, generated types matched the committed snapshot, `supabase test db --local` passed 503 assertions, `npm.cmd run test:integration` passed four tests and `npm.cmd run test:e2e -- --workers=1` passed 29 Chromium tests in 2.3 minutes. All provider traffic in these automated checks used mocks. |
+| Q.06 | PASS | Reviewed `AGENTS.md`, `CLAUDE.md`, the provider guides and the tracker. CI already enforces formatting, lint, types and tests. |
+| M07.M, M08.M | BLOCKED | Independent Project Owner walkthroughs remain pending. |
+
+### Live smoke test
+
+The run used a disposable local Supabase stack, fictional intake and policy fixtures, one
+provider per extraction job, and disabled fallback and extraction retries. The regular local
+stack stayed in mock mode.
+
+| Check | Status | Redacted evidence |
+| --- | --- | --- |
+| V07.08 OpenAI extraction | FAIL | The worker recorded `configuration` after 297 ms for configured model `gpt-5.4-mini-2026-03-17`. Token and cost fields stayed null. An OpenAI model lookup independently returned 401 `invalid_api_key`. |
+| V07.08 Claude extraction | FAIL | Claude returned usage for `claude-haiku-4-5-20251001`. The worker recorded `invalid_output` after 6,809 ms with 1,309 input tokens and 331 output tokens, or $0.002964 estimated inference cost. The worker created no extraction for staff review. The sanitized outcome does not identify which validation check failed. |
+| M08.L OpenAI ingestion and answers | BLOCKED | `text-embedding-3-small` ingestion recorded `ingestion_failed` after 251 ms with no token usage. A model lookup returned 401 `invalid_api_key`. The run stopped before an assistant generation request. |
+| M08.L Claude answers | BLOCKED | The assistant uses OpenAI for embeddings even when Claude generates the answer. The invalid OpenAI key blocked policy ingestion and the Claude assistant test was not sent. |
+
+With the replacement OpenAI key, both model lookups returned HTTP 200. Live extraction passed
+with `gpt-5.4-mini-2026-03-17`. The provider attempt took 3,408 ms and used 568 input tokens and
+302 output tokens, with an estimated cost of $0.001785. The complete fictional fixture passed
+validation, entered staff review, and was approved with the original extraction preserved.
+The failed Claude extraction from the first run remains open.
+
+OpenAI policy ingestion and the grounded assistant also passed with the replacement key. The
+published fictional policy had one 1,536-dimensional `text-embedding-3-small` vector. Ingestion
+recorded 14 tokens and 816 ms. The query used eight embedding tokens, and
+`gpt-5.4-mini-2026-03-17` returned the expected citation in 1,516 ms with 244 input tokens and
+59 output tokens. The estimated generation cost was $0.000449. The first rejected ingestion
+left an 11,000 micro-USD reservation. A subsequent ingestion attempt reached the disposable
+daily reservation limit before making a provider request. The final smoke run used a larger
+disposable reservation allowance while keeping the number of approved vendor requests bounded.
+
+Claude answer routing reached `claude-haiku-4-5-20251001` after successful OpenAI query embedding
+and retrieval of one context chunk. Claude returned `insufficient` on a supported paraphrase and
+produced no citation. The attempt took 2,217 ms with 484 input tokens and 12 output tokens, or
+$0.000544 estimated generation cost. This verifies live Claude connectivity and leaves the
+supported answer criterion failed. The unrelated question correctly returned `insufficient` with
+no sources after a seven-token OpenAI query embedding and zero generation attempts. The
+replacement-key run recorded $0.002782 in estimated inference cost across the successful OpenAI
+extraction, live embeddings and both answer attempts. This is usage-based estimation without a
+vendor billing export.
+
+### Claude extraction and grounded answer correction
+
+An owner-approved live diagnostic with fictional inputs reproduced the two failures. Claude
+returned an empty `medications` list for an explicit “None reported” and combined separate
+emergency contact lines into a non-verbatim quote. It also abstained on a supported policy
+paraphrase. The diagnostic recorded 1,309 input and 331 output tokens for extraction and 479
+input and 13 output tokens for the answer, with $0.003508 in estimated inference cost.
+
+`intake-admin-v2` requests one or more items for populated medication and allergy lists and
+specifies contiguous citations and how to record explicit absence. The worker accepts the legacy
+prompt setting and records the version it sends. `grounded-policy-v3` sends source chunks as a
+JSON array and explains how an exact sentence can support a paraphrase. Application validation
+continues to enforce verbatim evidence, clinic-scoped citations and authorized staff review.
+
+| Check | Status | Evidence |
+| --- | --- | --- |
+| V07.08 | PASS | OpenAI passed in the replacement-key run above. The fixed Claude worker produced a valid extraction for staff review, preserved the explicit medication absence and kept the original after approval. Claude Haiku 4.5 took 6,581 ms for the provider attempt with 1,405 input and 336 output tokens, with $0.003085 estimated inference cost. |
+| M08.L | PASS | OpenAI ingestion and the OpenAI answer passed above. Claude Haiku 4.5 answered the previously declined paraphrase with the expected verbatim citation in 1,697 ms, using 541 input and 60 output tokens. Claude generation was estimated at $0.000841 and the 12-token OpenAI query embedding at $0.000001. The unrelated question and abstention were verified above. |
+
+The diagnostic and retest together recorded $0.007435 in estimated inference cost. The earlier
+OpenAI live results preceded these shared request changes. The current OpenAI request shape was
+checked with injected HTTP responses. The regular local stack stayed in mock mode, and the
+disposable live stack was stopped with the live credentials removed from its worker file.
+
+Files updated for this correction were `.env.example`, `docs/assistant.md`,
+`docs/extraction-review.md`, `docs/implementation-status.md`,
+`server/services/grounded-answer.service.ts`, and the shared Edge `ai-config.ts`, `ai-provider.ts`,
+`intake-extraction.prompt.ts` and `intake-extraction.schema.ts`. The extraction and grounded
+assistant unit suites now cover the revised request contracts and the existing output checks.
+
+| Check | Status | Correction recheck evidence |
+| --- | --- | --- |
+| Q.01 | PASS | `npm.cmd run format:check` reported `All matched files use Prettier code style!`. |
+| Q.02 | PASS | `npm.cmd run lint`, `npm.cmd run typecheck` on Nuxt 3.21.11, and Deno 2.9.9 checks of `process-document` and `generate-embedding` exited 0. |
+| Q.03 | PASS | Reviewed `git status --short --branch --untracked-files=all` and `git diff --stat`. Files were scoped to the existing provider follow-up and the correction listed above. |
+| Q.04 | PASS | Reviewed the full diff and ran `git diff --check`. The public build scan found zero private provider config names or credential patterns. |
+| Q.05 | PASS | `npm.cmd run test` passed 154 tests and `npm.cmd run build` completed. The disposable mock stack passed 503 pgTAP assertions and four integration tests. Generated database types matched the snapshot. The browser run initially exceeded its 60-second startup timeout. With a 120-second timeout in the disposable Playwright configuration, all 29 Chromium tests passed in 4.0 minutes. Mock retrieval again returned all expected sources for 58 supported cases and abstained on eight negative cases. |
+| Q.06 | PASS | Reviewed the project instructions, prompt version compatibility, related guides, and recorded live evidence. The CI checks remain configured. |
+
+### Live verification of `main` on 2026-12-15
+
+With owner approval, the bounded live smoke tests passed on `2d5081f` using a disposable local
+Supabase stack and fictional fixtures. Each provider ran as primary with fallback disabled. The
+extraction worker allowed one attempt per upload. Both results passed validation, entered staff
+review, preserved the reported absence of medications, and kept the original after approval.
+
+| Check | Status | Model | Observed result | Provider latency | Input / output tokens | Estimated cost |
+| --- | --- | --- | --- | ---: | ---: | ---: |
+| V07.08 | PASS | `gpt-5.4-mini-2026-03-17` | Extraction validated and approved | 2,384 ms | 640 / 301 | $0.001835 |
+| V07.08 | PASS | `claude-haiku-4-5-20251001` | Extraction validated and approved | 3,962 ms | 1,405 / 336 | $0.003085 |
+| M08.L | PASS | `text-embedding-3-small` | Ingested and published one fictional policy with a 1,536-dimensional vector | 758 ms | 11 / — | $0.000001 |
+| M08.L | PASS | `gpt-5.4-mini-2026-03-17` | Answered the supported question with one expected verbatim citation | 1,370 ms | 310 / 62 | $0.000512 |
+| M08.L | PASS | `claude-haiku-4-5-20251001` | Answered the supported paraphrase with the same citation | 1,886 ms | 544 / 64 | $0.000864 |
+| M08.L | PASS | `text-embedding-3-small` | The unsupported question returned `insufficient` with no citations and zero generation attempts | — | 7 / — | $0.000001 |
+
+The supported questions used eight and 12 query embedding tokens, respectively. The app's
+usage-based estimate for the full run was $0.006300, including embeddings. The two smoke runners
+exited 0. The disposable stack was stopped and its provider credentials were removed. Both regular
+local configuration files still have mock mode enabled. Independent owner walkthroughs remain
+pending. This tracker is the only tracked file changed for the verification.
+
+### Interview workspace on 2026-12-15
+
+The regular loopback workspace now runs the patient assistant, policy indexing and extraction with
+OpenAI primary and Claude fallback. The ignored Nuxt and Edge files share the OpenAI embedding
+model and matched worker secrets. The notification worker uses its local mock transport. The
+checked-in example explicitly opts into mocks for a fresh clone and CI continues to use mocks.
+The UI and seeded labels use product wording and retain the fictional-data and clinical-use notices.
+
+The local database was missing migrations `20261213000400` through `20261213000600`. A loopback
+dry run confirmed those three pending migrations. `supabase db push --local` applied them and
+brought the regular workspace to 15 migrations. The workspace used fixed-ID updates for the
+original fictional profiles, patients and services. Existing policy wording was revised through
+the authorized knowledge API. All 31 published fictional documents, including the existing ferry
+policy, now have 1,536-dimensional `text-embedding-3-small` vectors. A temporary quota of up to
+650,000 micro-USD covered indexing reservations. Both ignored files returned to the prior 200,000
+micro-USD setting. Reservations expire from the daily budget at midnight UTC.
+
+| Check | Status | Evidence |
+| --- | --- | --- |
+| V07.01–V07.07 | PASS | Chromium verified complete and ambiguous mock extraction, concurrent job invocation, file limits, approval and role isolation. Vitest and pgTAP covered provider error and timeout handling, fallback, validation and stale leases. |
+| V08.01, M08.L | PASS | The local authenticated knowledge workflow completed 32 live ingestions for 31 policies, including a wording correction. OpenAI reported 561 embedding tokens with a combined usage-based estimate of $0.000032. |
+| V08.02, V08.06, V08.08 | PASS | Mock Chromium checks covered failed ingestion and retry, instruction-like source text, unauthorized retrieval, and the HTTP 400 input and HTTP 429 quota responses. |
+| V08.03, V08.04 | PASS | Both clinics answered the opening-hours question via `gpt-5.4-mini-2026-03-17` and cited their own policy. Harbor's citation opened in Chromium. Answer generation and three query embeddings were estimated at $0.001478. |
+| V08.05 | PASS | The live assistant abstained on the unsupported helicopter parking question without sources or a generation attempt. |
+| V08.07 | PASS | `npm.cmd run assistant:evaluate -- --verbose` used mocks and returned all and only labeled sources for all 58 supported questions and abstained for all eight negative labels. Recall@8 was 0.9310 keyword and 1.0000 vector and hybrid for both clinics. Hybrid MRR@8 was 0.9080 for Harbor and 0.9483 for Mesa. |
+| V07.08 | PASS | The regular workspace uploaded the synthetic `interview-intake.txt` and OpenAI returned `review_required` after the missing migrations were applied. The authorized staff API confirmed the expected medication absence. The extraction used 640 input and 303 output tokens with an estimated cost of $0.001844. Claude was verified separately in the preceding smoke run. |
+| Q.01 | PASS | `npm.cmd run format:check` reported that all matched files use Prettier code style. |
+| Q.02 | PASS | `npm.cmd run lint` and `npm.cmd run typecheck` exited 0 with Nuxt 3.21.11. Deno 2.9.9 checked `process-document` and `generate-embedding` successfully. |
+| Q.03, Q.04 | PASS | Reviewed changes on `milestone-08/interview-readiness`, including the recaptured staff image. `git diff --check` passed. Both private configuration files are ignored. The public build had no matches for private configuration identifiers or credential patterns. |
+| Q.05 | PASS | `npm.cmd run test` passed 154 tests across 13 files. `npm.cmd run build` completed. A disposable local stack passed four integration tests and 503 pgTAP assertions. Generated database types matched the tracked snapshot. Chromium passed 27 of 29 checks in the first run. The two failures asserted the previous copy. With the updated assertions, the landing check passed on Nuxt dev and the document storage check passed in 8.7 seconds against the production build after a cold dev retest timed out. |
+| Q.06 | PASS | Reviewed `AGENTS.md`, `CLAUDE.md`, the first-run mock configuration, the local setup guide and the prepared walkthrough. |
+
+The Harbor scheduling API returned 11 bookable slots for the prepared December 18 morning.
+The synthetic extraction remains queued for staff review. The landing-page workspace image was
+recaptured using the prepared fictional clinic. Owner walkthroughs remain pending.
+
+Changed files include `.env.example`, `nuxt.config.ts`, `README.md`, `pages/index.vue`,
+`server/api/documents/index.post.ts`, `shared/intake-fields.ts`,
+`supabase/functions/generate-embedding/index.ts`, `supabase/seed.sql`, `supabase/seed-knowledge.sql`,
+and `scripts/assistant-evaluation.ts`. Updated Vue components are `AssistantChat.vue`, `AuthCard.vue`,
+`DocumentDetail.vue`, `DocumentPortal.vue`, `ExtractionReviewPanel.vue`, `IntakeDetail.vue`,
+`KnowledgeDocumentManager.vue`, `PatientDashboard.vue`, `PatientNotifications.vue`,
+`SchedulingHeader.vue` and `StaffDashboard.vue`. Updated Chromium fixture references are in
+`appointment-booking.spec.ts`, `document-storage.spec.ts`, `foundation.spec.ts`,
+`patient-intake.spec.ts` and `staff-operations.spec.ts`. Updated
+documentation includes `api-reference.md`, `appointments.md`, `demo-guide.md`, `intake.md`,
+`local-setup.md`, `staff-operations.md`, this tracker, and `assets/screenshots/staff-dashboard.jpg`.
+
 ## Repository and documentation review
 
 - The initial Git repository had an unborn `main` branch and zero configured remotes. The workspace
@@ -1014,7 +1197,8 @@ advisories. No work was committed or pushed. M08 remains open until M08.L and M0
 [Milestone 09 specification](milestones/09_aws_notification_outbox.pdf)
 
 **State** · Implemented on `milestone-09/aws-notification-outbox`. Local functional checks passed.
-Live AWS verification and independent owner confirmation are pending.
+An approved local booking reached SES. Hosted verification and independent owner confirmation are
+pending.
 
 **Dependencies** · 08 for sequence, 04 for transactional outbox, and SAM CLI for local verification  
 **Completion criteria** · Extend event handling for confirmations, appointment changes and intake reminders. Use atomic due-job claims, safe retries, Supabase Cron and a secured dispatcher. Build a mock sender and an allowlisted SESv2 Lambda with scoped IAM. Track acceptance and uncertain sends.
@@ -1136,6 +1320,27 @@ The disposable local project had zero notification rows or jobs after cleanup an
 was disabled. It was stopped without backup. The npm dependency check still reported the baseline
 15 moderate advisories. This is a local mock checkpoint. No resources were deployed, no real
 mail was sent, and no changes were committed or pushed.
+
+#### Local booking with live SES on 2026-12-15
+
+| Check | Result | Evidence |
+| ----- | ------ | -------- |
+| SAM packaging and sandbox deployment | PASS | `sam validate --lint` and `sam build` passed in a clean temporary copy. CloudFormation reported `UPDATE_COMPLETE` after the SES policy update. The dispatcher invoked the Lambda with temporary credentials, and an empty payload returned `failed/invalid_payload`. The dispatcher IAM user had zero long-lived keys after setup. |
+| Local booking to SES acceptance | PASS | The isolated portal returned HTTP 201 for a fictional booking. The dispatcher reported `provider=ses`, `claimed=1`, `accepted=1`, `failed=0`, and `uncertain=0`. PostgreSQL recorded one attempt, `accepted_at`, a provider message ID, and a null `delivered_at`. CloudWatch showed an accepted booking confirmation. |
+| Inbox receipt and hosted V09.07 procedure | BLOCKED | Inbox receipt awaits confirmation. The approved test used a local portal and Supabase stack with a placeholder HTTPS link. |
+
+The first isolated booking was saved, and its email was definitively rejected by SES. The
+sandbox evaluates IAM permissions for the recipient identity. The deployment copy added the one
+verified recipient's identity ARN alongside the sender ARN and retained both exact email conditions.
+It omitted reserved concurrency because the account quota was 10. The subsequent booking produced
+the single accepted test email. Supabase Cron stayed disabled. The AWS settings for the regular
+local worker are in an ignored worker environment file and use an expiring scoped session.
+
+IAM simulation allowed both identity resources for the approved recipient and denied the unlisted
+recipient. Lint, typecheck, the production build and all 154 tests across 13 files passed.
+`format:check` first hit an access error in an ignored SAM scratch directory, then passed in the
+clean copy with the updated tracker. `git diff --check` passed. This tracker entry is the only
+tracked file change.
 
 ### 10 · Staff operations and analytics
 
@@ -1610,3 +1815,28 @@ During the merge review, [hosted CI](https://github.com/Rohanc0412/DentalFlow_AI
 caught a definition-list accessibility error on the loaded analytics page at 1920 px. The shared
 metric card now gives each definition group direct term and description children. The accessibility
 suite waits for the metrics to render on analytics and the staff dashboard before scanning.
+
+### December 16 interview workspace
+
+**State** · Ready for the local interview. The setup refreshed the approved loopback project on
+December 15, 2026, using the already deployed SES sandbox sender. The live delivery result will
+come from an appointment event during the interview.
+
+| Check | Status | Evidence |
+| --- | --- | --- |
+| Local reset and role setup | PASS | Local Storage deleted one old object through the Storage API. `npx.cmd --no-install supabase db reset` replayed 15 migrations and both seed files. The prepared stack had seven accounts and zero old Storage records. Chromium verified all seven sign-ins and the expected patient, staff and admin portals. The Harbor slot API returned 15, 11 and 11 slots for December 17, 18 and 21. |
+| V07.08 | PASS | OpenAI `gpt-5.4-mini-2026-03-17` used 638 input and 303 output tokens, estimated at $0.001842, and remains available for review. Claude `claude-haiku-4-5-20251001` used 1,401 input and 333 output tokens, estimated at $0.003066. Staff approved a correction and verified that the original stayed intact. |
+| V08.01, V08.03–V08.05, M08.L | PASS | Authenticated clinic staff published 19 policies per clinic. Each of the 38 chunks has a 1,536-dimensional live `text-embedding-3-small` vector. OpenAI cited Opening hours and Claude cited Arrival and check-in. Source requests returned HTTP 200 for Harbor and HTTP 404 from Mesa. The unsupported question returned `insufficient` with zero citations. Actual usage-based app estimates for indexing, extraction and answer checks totaled $0.006593. |
+| V08.07 | PASS | `npm.cmd run assistant:evaluate -- --verbose` ran on the disposable mock stack. Each clinic passed 29 supported questions and four abstentions. Hybrid Recall@8 was 1.0000 for both clinics. Hybrid MRR@8 was 0.9080 for Harbor and 0.9483 for Mesa. |
+| Local automatic dispatch | PASS | The disposable scheduler accepted one mock confirmation on its first attempt and left delivery unset. An expired schedule disabled itself and left the test job pending. The once-per-minute live schedule recorded a successful empty run. The secured worker returned HTTP 200 with `provider=ses` and `claimed=0`. |
+| Live SES credentials | PASS | AWS verified the deployed Lambda permission with a no-send DryRun (HTTP 204), and the scoped IAM user had zero access keys after the exchange. The AWS session expires at 06:09 UTC on December 17. |
+| Live SES delivery | BLOCKED | A fresh SES acceptance and inbox receipt await an actual interview appointment event. |
+| Q.01 | PASS | `npm.cmd run format:check` passed in the clean verification checkout with the documentation changes. The main checkout traversal hit an access error in a pre-existing ignored SAM scratch path. |
+| Q.02 | PASS | `npm.cmd run lint` and `npm.cmd run typecheck` exited 0 on Nuxt 3.21.11. |
+| Q.03, Q.04, Q.06 | PASS | Reviewed `git status --short`, `git diff --stat`, `git diff --check`, and the full documentation diff. Changes for this setup are this entry and the live walkthrough in `docs/demo-guide.md`. Account details, policy exports and worker settings are private. |
+| Q.05 | PASS | 154 unit tests, four mock-stack integration tests, 503 pgTAP assertions and 29 Chromium tests passed. The Nuxt production build completed. The first browser run hit the development server startup timeout, and the built-server run passed in 1.3 minutes. |
+
+The prepared stack uses Harbor Dental and Mesa Dental, synthetic patient names, and ordinary service
+labels. OpenAI is primary for extraction and Claude is primary for assistant answers. The local
+schedule uses the dedicated Docker gateway with the dispatcher token in Vault. The hosted schedule
+definition remains separate.

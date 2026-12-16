@@ -157,8 +157,8 @@ async function apply(action: Action) {
         <UButton :disabled="busy || !interactive" @click="select()">New document</UButton>
       </header>
       <p class="text-sm text-muted">
-        Fictional demo. Add approved administrative policies using synthetic content only. Keep
-        patient files out of this workspace.
+        Add approved administrative policies for fictional clinics. Keep patient files out of this
+        workspace.
       </p>
       <p v-if="status === 'pending'" role="status">Loading documents…</p>
       <div v-else-if="status === 'error'" class="flex items-center gap-3">

@@ -149,7 +149,8 @@ from public.assistant_usage order by created_at desc limit 15;
   five chunks under a 2,100-token context budget. The 0.25 cosine gate is a configurable
   provisional threshold and is paired with lexical evidence checks. Tune these settings only
   with labeled evidence.
-- The versioned grounded policy prompt asks OpenAI or Claude to select exact evidence sentences.
+- The `grounded-policy-v3` prompt gives OpenAI or Claude a structured list of source chunks and
+  asks the provider to select exact evidence sentences, including matches to paraphrased questions.
   The server reconstructs the display answer from validated retrieved sentences, and RLS
   rechecks every citation after generation. A syntactically valid citation alone is not proof
   of relevance. Lexical relevance and same-title conflict checks are conservative heuristics.

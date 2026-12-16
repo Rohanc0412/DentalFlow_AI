@@ -91,7 +91,7 @@ test('mobile patient draft, required fields, staff correction, resubmission, and
       signIn(staff, 'staff.a', 2, 'staff'),
     ])
     await page.getByRole('link', { name: 'My appointments' }).click()
-    const visit = page.getByRole('article').filter({ hasText: 'Demo cleaning' })
+    const visit = page.getByRole('article').filter({ hasText: 'Dental cleaning' })
     await expect(visit.getByText('Intake · Not started')).toBeVisible()
     await visit.getByRole('button', { name: 'Start intake' }).click()
     await expect(page.getByRole('heading', { name: 'Personal information' })).toBeVisible()
@@ -137,7 +137,7 @@ test('mobile patient draft, required fields, staff correction, resubmission, and
     await page.getByRole('link', { name: 'Back to my intake' }).click()
     await page
       .getByRole('article')
-      .filter({ hasText: 'Demo cleaning' })
+      .filter({ hasText: 'Dental cleaning' })
       .getByRole('link', { name: 'Resume intake draft' })
       .click()
     await expect(page.getByLabel('Full name')).toHaveValue(INTAKE_FIXTURE.fullName)
@@ -168,11 +168,11 @@ test('mobile patient draft, required fields, staff correction, resubmission, and
     expect(await otherPatient.text()).not.toContain(INTAKE_FIXTURE.fullName)
 
     await staff.getByRole('link', { name: 'Intake review' }).click()
-    await staff.getByLabel('Search by patient name').fill('Demo Patient A')
+    await staff.getByLabel('Search by patient name').fill('Morgan Reed')
     await staff.getByRole('button', { name: 'Search', exact: true }).click()
     await staff.getByLabel('Intake status').selectOption('submitted')
     await expect(staff.getByText('Required fields complete')).toBeVisible()
-    await expect(staff.getByText(/Demo cleaning/)).toBeVisible()
+    await expect(staff.getByText(/Dental cleaning/)).toBeVisible()
     await staff.getByRole('link', { name: 'Open intake' }).click()
     await expect(staff.getByText(INTAKE_FIXTURE.visitReason, { exact: true })).toBeVisible()
     await staff.getByRole('button', { name: 'Start review' }).click()

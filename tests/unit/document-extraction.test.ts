@@ -63,6 +63,7 @@ describe('synthetic extraction and validation', () => {
     { dateOfBirth: '2024-02-30' },
     { email: 'bad-email' },
     { phone: '123-456-ABCDE' },
+    { medications: [] },
     { administrativeSummary: null },
     { unexpected: 'field' },
     { evidence: [{ field: 'email', quote: 'Invented quote', page: null }] },
@@ -133,6 +134,9 @@ describe('provider request contracts', () => {
     expect(readAIConfig(hosted)).toBeNull()
     expect(readAIConfig({ ...hosted, AI_MOCK_MODE: 'true' })?.AI_MOCK_MODE).toBe('true')
     expect(readAIConfig({ ...hosted, AI_MOCK_MODE: 'false' })?.AI_MOCK_MODE).toBe('false')
+    expect(readAIConfig({ AI_PROMPT_VERSION: 'intake-admin-v1' })?.AI_PROMPT_VERSION).toBe(
+      'intake-admin-v2',
+    )
   })
 
   it('validates settings and surfaces missing credentials without sending a request', async () => {
@@ -191,8 +195,25 @@ describe('provider request contracts', () => {
       expect(result).toEqual({ ...mock, model: 'observed' })
       const count = request.mock.calls[0]
       const generation = request.mock.calls[1]
-      expect(count?.[0]).toMatch(name === 'openai' ? /input_tokens$/ : /count_tokens$/)
+      const endpoint =
+        name === 'openai'
+          ? 'https://api.openai.com/v1/responses'
+          : 'https://api.anthropic.com/v1/messages'
+      expect(generation?.[0]).toBe(endpoint)
+      expect(count?.[0]).toBe(endpoint + (name === 'openai' ? '/input_tokens' : '/count_tokens'))
       const payload = JSON.parse(String(generation?.[1]?.body))
+      const schema =
+        name === 'openai' ? payload.text.format.schema : payload.output_config.format.schema
+      expect(schema.properties.evidence.items.properties.page).toEqual({
+        type: ['integer', 'null'],
+      })
+      const nonemptyOrNull = { anyOf: [{ type: 'array', minItems: 1 }, { type: 'null' }] }
+      expect(schema.properties.allergies).toMatchObject(nonemptyOrNull)
+      expect(schema.properties.medications).toMatchObject(nonemptyOrNull)
+      const instructions = name === 'openai' ? payload.instructions : payload.system
+      expect(instructions).toContain('preserve that wording as a single list item')
+      expect(instructions).toContain('cite each line separately')
+      expect(payload).toMatchObject(JSON.parse(String(count?.[1]?.body)))
       if (name === 'openai') {
         expect(payload).toMatchObject({
           store: false,

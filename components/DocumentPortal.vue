@@ -84,7 +84,7 @@ const listLocation = computed(() => ({
             :clinic-id="clinic.clinicId"
             @uploaded="refresh()"
           />
-          <p v-else class="text-sm text-muted">Document uploads are disabled for this demo.</p>
+          <p v-else class="text-sm text-muted">Document uploads are unavailable.</p>
         </template>
         <div class="flex flex-wrap items-end gap-3">
           <UButton v-if="staff" variant="outline" @click="showReviewQueue">

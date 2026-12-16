@@ -106,7 +106,7 @@ for patient, staff and unauthorized checks.
 ### Run the workflow
 
 1. **V05.01.** As the Harbor patient, open `/patient/appointments` or `/patient/intake`. Select
-   the confirmed Demo exam on March 12, 2030, or book a new exam on that date through `/patient/book`.
+   the confirmed Dental exam on March 12, 2030, or book a new exam on that date through `/patient/book`.
    The appointment displays **Intake · Not started**. Select **Start intake**, verify the prefilled
    name and email, enter `Fictional Juniper` as the name, and select **Save draft**. Reload.
    The name should persist. Return to `/patient/intake` and select **Resume intake draft**.
@@ -131,7 +131,7 @@ for patient, staff and unauthorized checks.
    `202-555-0101`. Verify **Previous** and **Next** preserve entries. On **Review and submit**,
    try submitting without acknowledgments and expect field errors. Check both boxes, submit and
    accept the confirmation. Expect **Submitted** and version 1. As Harbor staff, open
-   `/staff/intake`, search for `Demo Patient A`, filter by **Submitted** and open the matching
+   `/staff/intake`, search for `Morgan Reed`, filter by **Submitted** and open the matching
    visit. Verify the appointment, submission date, original version and required-field results.
    The Harbor admin can open the same queue at `/admin/intake`.
 4. **V05.04.** Select **Start review** and verify **Under review**. Enter
