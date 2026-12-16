@@ -21,7 +21,7 @@ The prepared local logins and rehearsal details are in
   records and policy answers.
 
 On the prepared workspace, OpenAI handles extraction and embeddings, and Claude handles assistant
-answers. The local notification scheduler checks due jobs once per minute while its AWS session
+answers. The local notification scheduler checks due jobs every 20 seconds while its AWS session
 is valid. Only the verified recipient on the deployed Lambda allowlist can receive SES emails.
 The inbox is the evidence of receipt. The application records SES acceptance separately.
 

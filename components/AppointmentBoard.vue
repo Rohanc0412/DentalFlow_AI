@@ -279,7 +279,7 @@ async function updateStatus(visit: Appointment, next: AppointmentStatus) {
       <p v-if="listing.error.value" role="alert" class="text-error">
         Appointments could not be loaded. Try refreshing.
       </p>
-      <p v-else-if="listing.pending.value" role="status" class="text-muted">
+      <p v-else-if="listing.pending.value && !listing.data.value" role="status" class="text-muted">
         Loading appointments…
       </p>
       <p v-else-if="byDay.size === 0" class="text-muted">No appointments match this view.</p>

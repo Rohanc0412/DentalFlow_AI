@@ -1840,3 +1840,25 @@ The prepared stack uses Harbor Dental and Mesa Dental, synthetic patient names, 
 labels. OpenAI is primary for extraction and Claude is primary for assistant answers. The local
 schedule uses the dedicated Docker gateway with the dispatcher token in Vault. The hosted schedule
 definition remains separate.
+
+On December 16, the local interview schedule moved from one minute to 20 seconds.
+`cron.job` reported an active `20 seconds` interval, and two successful runs in
+`cron.job_run_details` started 20 seconds apart. The queue was empty at the time of the change.
+The demo guide and private scheduler helper now use the same interval. The guide passed
+`npx.cmd --no-install prettier --check docs/demo-guide.md`, and `git diff --check` passed.
+
+#### Appointment board background refresh
+
+The appointment board shows its loading message before the first result. Existing cards stay in
+place while the list refetches after a live connection renews. The connection still reauthorizes
+and fetches the current list on renewal.
+
+- V04.06 · PASS · Chromium observed a second live stream request, held the resulting appointments
+  fetch, and verified that the loading message stayed hidden and the card's position stayed fixed.
+  A held initial request still showed loading feedback.
+- Q.01–Q.06 · PASS · Formatting in the verification checkout, lint, typecheck, production build,
+  154 unit tests, 503 pgTAP assertions, and four appointment and staff Chromium tests passed.
+  The reused verification database first failed two notification assertions because of leftover
+  test data. Resetting that disposable database resolved both failures. Reviewed
+  `git status --short`, `git diff --stat`, and `git diff --check`. This UI fix changes
+  `components/AppointmentBoard.vue` and this entry.
