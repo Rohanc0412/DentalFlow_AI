@@ -1197,7 +1197,8 @@ advisories. No work was committed or pushed. M08 remains open until M08.L and M0
 [Milestone 09 specification](milestones/09_aws_notification_outbox.pdf)
 
 **State** · Implemented on `milestone-09/aws-notification-outbox`. Local functional checks passed.
-Live AWS verification and independent owner confirmation are pending.
+An approved local booking reached SES. Hosted verification and independent owner confirmation are
+pending.
 
 **Dependencies** · 08 for sequence, 04 for transactional outbox, and SAM CLI for local verification  
 **Completion criteria** · Extend event handling for confirmations, appointment changes and intake reminders. Use atomic due-job claims, safe retries, Supabase Cron and a secured dispatcher. Build a mock sender and an allowlisted SESv2 Lambda with scoped IAM. Track acceptance and uncertain sends.
@@ -1319,6 +1320,27 @@ The disposable local project had zero notification rows or jobs after cleanup an
 was disabled. It was stopped without backup. The npm dependency check still reported the baseline
 15 moderate advisories. This is a local mock checkpoint. No resources were deployed, no real
 mail was sent, and no changes were committed or pushed.
+
+#### Local booking with live SES on 2026-12-15
+
+| Check | Result | Evidence |
+| ----- | ------ | -------- |
+| SAM packaging and sandbox deployment | PASS | `sam validate --lint` and `sam build` passed in a clean temporary copy. CloudFormation reported `UPDATE_COMPLETE` after the SES policy update. The dispatcher invoked the Lambda with temporary credentials, and an empty payload returned `failed/invalid_payload`. The dispatcher IAM user had zero long-lived keys after setup. |
+| Local booking to SES acceptance | PASS | The isolated portal returned HTTP 201 for a fictional booking. The dispatcher reported `provider=ses`, `claimed=1`, `accepted=1`, `failed=0`, and `uncertain=0`. PostgreSQL recorded one attempt, `accepted_at`, a provider message ID, and a null `delivered_at`. CloudWatch showed an accepted booking confirmation. |
+| Inbox receipt and hosted V09.07 procedure | BLOCKED | Inbox receipt awaits confirmation. The approved test used a local portal and Supabase stack with a placeholder HTTPS link. |
+
+The first isolated booking was saved, and its email was definitively rejected by SES. The
+sandbox evaluates IAM permissions for the recipient identity. The deployment copy added the one
+verified recipient's identity ARN alongside the sender ARN and retained both exact email conditions.
+It omitted reserved concurrency because the account quota was 10. The subsequent booking produced
+the single accepted test email. Supabase Cron stayed disabled. The AWS settings for the regular
+local worker are in an ignored worker environment file and use an expiring scoped session.
+
+IAM simulation allowed both identity resources for the approved recipient and denied the unlisted
+recipient. Lint, typecheck, the production build and all 154 tests across 13 files passed.
+`format:check` first hit an access error in an ignored SAM scratch directory, then passed in the
+clean copy with the updated tracker. `git diff --check` passed. This tracker entry is the only
+tracked file change.
 
 ### 10 · Staff operations and analytics
 
@@ -1793,3 +1815,28 @@ During the merge review, [hosted CI](https://github.com/Rohanc0412/DentalFlow_AI
 caught a definition-list accessibility error on the loaded analytics page at 1920 px. The shared
 metric card now gives each definition group direct term and description children. The accessibility
 suite waits for the metrics to render on analytics and the staff dashboard before scanning.
+
+### December 16 interview workspace
+
+**State** · Ready for the local interview. The setup refreshed the approved loopback project on
+December 15, 2026, using the already deployed SES sandbox sender. The live delivery result will
+come from an appointment event during the interview.
+
+| Check | Status | Evidence |
+| --- | --- | --- |
+| Local reset and role setup | PASS | Local Storage deleted one old object through the Storage API. `npx.cmd --no-install supabase db reset` replayed 15 migrations and both seed files. The prepared stack had seven accounts and zero old Storage records. Chromium verified all seven sign-ins and the expected patient, staff and admin portals. The Harbor slot API returned 15, 11 and 11 slots for December 17, 18 and 21. |
+| V07.08 | PASS | OpenAI `gpt-5.4-mini-2026-03-17` used 638 input and 303 output tokens, estimated at $0.001842, and remains available for review. Claude `claude-haiku-4-5-20251001` used 1,401 input and 333 output tokens, estimated at $0.003066. Staff approved a correction and verified that the original stayed intact. |
+| V08.01, V08.03–V08.05, M08.L | PASS | Authenticated clinic staff published 19 policies per clinic. Each of the 38 chunks has a 1,536-dimensional live `text-embedding-3-small` vector. OpenAI cited Opening hours and Claude cited Arrival and check-in. Source requests returned HTTP 200 for Harbor and HTTP 404 from Mesa. The unsupported question returned `insufficient` with zero citations. Actual usage-based app estimates for indexing, extraction and answer checks totaled $0.006593. |
+| V08.07 | PASS | `npm.cmd run assistant:evaluate -- --verbose` ran on the disposable mock stack. Each clinic passed 29 supported questions and four abstentions. Hybrid Recall@8 was 1.0000 for both clinics. Hybrid MRR@8 was 0.9080 for Harbor and 0.9483 for Mesa. |
+| Local automatic dispatch | PASS | The disposable scheduler accepted one mock confirmation on its first attempt and left delivery unset. An expired schedule disabled itself and left the test job pending. The once-per-minute live schedule recorded a successful empty run. The secured worker returned HTTP 200 with `provider=ses` and `claimed=0`. |
+| Live SES credentials | PASS | AWS verified the deployed Lambda permission with a no-send DryRun (HTTP 204), and the scoped IAM user had zero access keys after the exchange. The AWS session expires at 06:09 UTC on December 17. |
+| Live SES delivery | BLOCKED | A fresh SES acceptance and inbox receipt await an actual interview appointment event. |
+| Q.01 | PASS | `npm.cmd run format:check` passed in the clean verification checkout with the documentation changes. The main checkout traversal hit an access error in a pre-existing ignored SAM scratch path. |
+| Q.02 | PASS | `npm.cmd run lint` and `npm.cmd run typecheck` exited 0 on Nuxt 3.21.11. |
+| Q.03, Q.04, Q.06 | PASS | Reviewed `git status --short`, `git diff --stat`, `git diff --check`, and the full documentation diff. Changes for this setup are this entry and the live walkthrough in `docs/demo-guide.md`. Account details, policy exports and worker settings are private. |
+| Q.05 | PASS | 154 unit tests, four mock-stack integration tests, 503 pgTAP assertions and 29 Chromium tests passed. The Nuxt production build completed. The first browser run hit the development server startup timeout, and the built-server run passed in 1.3 minutes. |
+
+The prepared stack uses Harbor Dental and Mesa Dental, synthetic patient names, and ordinary service
+labels. OpenAI is primary for extraction and Claude is primary for assistant answers. The local
+schedule uses the dedicated Docker gateway with the dispatcher token in Vault. The hosted schedule
+definition remains separate.

@@ -2,13 +2,31 @@
 
 ## Prepared live interview workspace
 
-Start Docker Desktop if needed. From the existing checkout, `npx.cmd --no-install supabase start` starts Supabase and its workers. Run `npm.cmd run dev` if the app is offline, then open <http://127.0.0.1:3000/login>. The private configuration already selects OpenAI with Claude fallback for AI and mock notification delivery. [Local accounts](local-setup.md#start-supabase-migrations-and-workers)
+Start Docker Desktop if needed. From this checkout, run `npx.cmd --no-install supabase start` and
+`npm.cmd run dev` if the services are offline, then open <http://127.0.0.1:3000/login>.
+The prepared local logins and rehearsal details are in
+`%LOCALAPPDATA%\DentalFlowAI-Interview\walkthrough.md`. Keep that file private.
 
-- As Harbor patient, choose **Dental exam**, **Avery Ellis**, and **December 18, 2026** to show available times.
-- Ask **What are the opening hours?** in **Assistant**, expand **Opening hours**, and open **Inspect source (version 1)**.
-- As Harbor staff, open **Clinic documents**, select **Awaiting review**, and open `interview-intake.txt` to review the live OpenAI extraction.
+- As the dedicated Harbor email patient, choose **Comprehensive Dental Exam** and **Dr. Maya Patel**.
+  Harbor booking windows are available on December 17, 18, and 21. Use December 21 for the main
+  walkthrough. If demonstrating booking, rescheduling, and cancellation emails, wait for each
+  email before making the next change so the outbox can dispatch the earlier event.
+- Ask **Where is the reception desk at Harbor Dental?**, expand **Arrival and check-in**, and open
+  the versioned source. Ask about helicopter parking to show how the assistant handles a question
+  outside the policy library.
+- As Harbor staff, open **Clinic documents** and select **Awaiting review** to inspect
+  `interview-intake-openai.txt`. Use the synthetic text file in the private walkthrough folder
+  for a fresh upload. Show staff approval or correction separately from the original extraction.
+- Open tasks, analytics, and admin activity. Switch to a Mesa account to show clinic-specific
+  records and policy answers.
 
-The remaining walkthrough uses a separate mock stack for repeatable practice.
+On the prepared workspace, OpenAI handles extraction and embeddings, and Claude handles assistant
+answers. The local notification scheduler checks due jobs once per minute while its AWS session
+is valid. Only the verified recipient on the deployed Lambda allowlist can receive SES emails.
+The inbox is the evidence of receipt. The application records SES acceptance separately.
+
+The remaining walkthrough uses a separate mock stack for repeatable practice and references the
+committed seed labels.
 
 Use a dedicated local Supabase stack, fictional records and the mock providers. The [PowerShell setup](local-setup.md) starts Docker and Supabase, configures the three workers, loads base seeds and lists the local identities. On Docker Desktop versions with the CLI plugin, `docker desktop start` starts the engine. You can also start it from the Windows Start menu. Use `docker info` before following the setup.
 
